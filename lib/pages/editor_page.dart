@@ -209,12 +209,7 @@ class _EditorPageState extends ConsumerState<EditorPage> {
 
   Future<void> _openFrameSheet() async {
     final pro = ref.read(proProvider).pro;
-    final template = await showFramesSheet(
-      context,
-      current: draft.template,
-      pro: pro,
-    );
-    if (template != null) draft.setTemplate(template);
+    await showFramesSheet(context, draft: draft, pro: pro);
   }
 
   Future<void> _export() async {

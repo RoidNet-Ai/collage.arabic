@@ -21,6 +21,17 @@ extension CollageShapeInfo on CollageShape {
   };
 }
 
+/// The ratio a shape is called by, shown on the picker so nobody has to read a
+/// shape name to know what they are choosing.
+extension CollageShapeRatio on CollageShape {
+  String get ratio => switch (this) {
+    CollageShape.square => '1:1',
+    CollageShape.portrait => '4:5',
+    CollageShape.story => '9:16',
+    CollageShape.wide => '16:9',
+  };
+}
+
 /// A caption face. Two are free, two come with Pro: Arabic display faces are
 /// the point of this app, so the free pair is the readable one plus the
 /// classic naskh, not a single placeholder font.

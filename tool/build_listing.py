@@ -29,6 +29,7 @@ Build a photo collage in a minute: pick your photos, choose a frame, fit each pi
 ✅ Fit every photo in its frame: drag to move it, pinch to zoom, reset whenever you want
 ✅ Save your photo collage as JPG or PNG at up to 4096 px on the long side
 ✅ Six free background colours, plus eight more with Pro
+✅ Square, 4:5, 9:16 and 16:9 shapes for feed posts and stories
 ✅ Everything runs on your phone: no account, no upload, no watermark
 
 🖼️ A photo collage maker that takes Arabic seriously
@@ -81,6 +82,7 @@ PLAY_FULL_AR = """🎨 دمج الصور — كولاج بتعليق عربي و
 ✅ اضبط كل صورة داخل قالبها: اسحب لتحريكها، واقرص للتكبير، وأعد الضبط متى شئت
 ✅ احفظ دمج الصور بصيغة JPG أو PNG حتى 4096 بكسل على الضلع الأطول
 ✅ ستة ألوان خلفية مجانية، وثمانية أخرى مع برو
+✅ أشكال 1:1 و4:5 و9:16 و16:9 للمنشورات والستوري
 ✅ كل شيء على هاتفك: بلا حساب، وبلا رفع، وبلا علامة مائية
 
 🖼️ تطبيق دمج الصور يهتم بالعربية فعلاً
@@ -147,6 +149,7 @@ FRAMES AND CROPPING
 - 24 frames, 12 of them free, from two photos to sixteen
 - Drag a photo to move it, pinch to zoom, reset the crop whenever you want
 - Swap two frames when the order is not what you meant
+- Square, 4:5, 9:16 and 16:9 shapes for feed posts and stories
 
 CAPTIONS
 - Almarai and Amiri caption fonts free, Tajawal and Aref Ruqaa with Pro
@@ -185,6 +188,7 @@ IOS_DESC_AR = """دمج الصور بالعربي يصمم لك كولاجاً �
 - 24 قالباً، منها 12 مجاناً، من صورتين حتى 16 صورة
 - اسحب الصورة لتحريكها، واقرص للتكبير، وأعد ضبط القص متى شئت
 - استبدل قالبين إذا لم يكن الترتيب كما أردت
+- أشكال 1:1 و4:5 و9:16 و16:9 للمنشورات والستوري
 
 التعليق
 - خطا المراعي وأميري مجاناً، وتجوال وعارف رقعة مع برو

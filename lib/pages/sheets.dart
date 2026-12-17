@@ -31,23 +31,50 @@ Future<T?> _sheet<T>(
 
 /// The frame picker inside the editor. Locked frames stay visible and lead to
 /// the one paywall instead of being hidden.
-Future<CollageTemplate?> showFramesSheet(
+Future<void> showFramesSheet(
   BuildContext context, {
-  required CollageTemplate current,
+  required CollageDraft draft,
   required bool pro,
 }) {
-  return _sheet<CollageTemplate>(
+  return _sheet<void>(
     context,
     builder: (sheet) => SizedBox(
-      height: MediaQuery.sizeOf(sheet).height * 0.62,
-      child: Column(
+      height: MediaQuery.sizeOf(sheet).height * 0.72,
+      child: ListenableBuilder(
+        listenable: draft,
+        builder: (context, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 6),
             child: Text(
               context.l.templatesTitle,
               style: Theme.of(sheet).textTheme.titleMedium,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  context.l.shape,
+                  style: Theme.of(sheet).textTheme.labelLarge,
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final shape in CollageShape.values)
+                      ChoiceChip(
+                        label: Text(shape.ratio),
+                        selected: draft.shape == shape,
+                        onSelected: (_) => draft.setShape(shape),
+                      ),
+                  ],
+                ),
+              ],
             ),
           ),
           Expanded(
@@ -66,13 +93,17 @@ Future<CollageTemplate?> showFramesSheet(
                 return TemplateThumb(
                   template: template,
                   locked: locked,
-                  selected: template.id == current.id,
-                  onTap: () => Navigator.of(sheet).pop(locked ? null : template),
+                  selected: template.id == draft.template.id,
+                  onTap: () {
+                    if (locked) return;
+                    draft.setTemplate(template);
+                  },
                 );
               },
             ),
           ),
         ],
+        ),
       ),
     ),
   );

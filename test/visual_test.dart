@@ -88,6 +88,27 @@ void main() {
           .writeAsBytesSync(result!.bytes);
     }
     expect(result!.width, greaterThan(900));
+
+    // The same collage at story size, to prove the shape reaches the file.
+    draft.setShape(CollageShape.story);
+    final story = await tester.runAsync(
+      () => renderCollage(
+        spec: draft.spec,
+        photos: draft.photos,
+        longSide: 1400,
+        format: CollageFormat.jpg,
+        rtl: true,
+      ),
+    );
+    expect(story!.height, 1400);
+    // The caption band adds height, so the file is a little taller than the
+    // 9:16 collage area itself; it must still be clearly narrower than 4:5.
+    expect(story.width / story.height, lessThan(0.6));
+    expect(story.width, lessThan(result.width));
+    if (const bool.fromEnvironment('VISUAL_QA')) {
+      File('/downloads/collage-12-export-story.jpg')
+          .writeAsBytesSync(story.bytes);
+    }
   });
 }
 

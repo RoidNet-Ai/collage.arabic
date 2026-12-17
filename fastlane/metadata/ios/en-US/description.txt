@@ -6,6 +6,7 @@ FRAMES AND CROPPING
 - 24 frames, 12 of them free, from two photos to sixteen
 - Drag a photo to move it, pinch to zoom, reset the crop whenever you want
 - Swap two frames when the order is not what you meant
+- Square, 4:5, 9:16 and 16:9 shapes for feed posts and stories
 
 CAPTIONS
 - Almarai and Amiri caption fonts free, Tajawal and Aref Ruqaa with Pro

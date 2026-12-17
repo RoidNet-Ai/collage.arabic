@@ -43,16 +43,18 @@ Future<void> pumpEditor(
 }) async {
   tester.platformDispatcher.localeTestValue = Locale(locale);
   addTearDown(tester.platformDispatcher.clearLocaleTestValue);
+  // The boundary sits above the MaterialApp so a modal sheet is captured too.
   await tester.pumpWidget(
-    ProviderScope(
-      child: MaterialApp(
-        locale: Locale(locale),
-        supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        theme: buildTheme(Brightness.light),
-        home: RepaintBoundary(
-          key: boundary,
-          child: EditorPage(template: template, debugPhotos: photos),
+    RepaintBoundary(
+      key: boundary,
+      child: ProviderScope(
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          locale: Locale(locale),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          theme: buildTheme(Brightness.light),
+          home: EditorPage(template: template, debugPhotos: photos),
         ),
       ),
     ),
@@ -123,6 +125,35 @@ void main() {
     expect(find.text('الصور'), findsOneWidget);
     expect(find.text('القالب'), findsOneWidget);
     await shot(tester, boundary, 'collage-05-editor-ar.png', pixelRatio: 1);
+  });
+
+  testWidgets('the shape picker changes the ratio of the collage', (
+    tester,
+  ) async {
+    await tester.runAsync(loadAppFonts);
+    phone(tester);
+    await pumpEditor(
+      tester,
+      template: Templates.byId('duo_rows'),
+      photos: [
+        await syntheticPhoto(tester, colour: const Color(0xFFB33A2E), label: 1),
+      ],
+    );
+
+    await tester.tap(find.text('القالب'));
+    await tester.pumpAndSettle();
+    expect(find.text('4:5'), findsOneWidget);
+    await tester.tap(find.text('9:16'));
+    await tester.pumpAndSettle();
+    final selected = tester.widget<ChoiceChip>(
+      find.ancestor(of: find.text('9:16'), matching: find.byType(ChoiceChip)),
+    );
+    expect(selected.selected, isTrue);
+    await shot(tester, boundary, 'collage-10-shape-picker-ar.png', pixelRatio: 1);
+
+    await tester.tapAt(const Offset(12, 12));
+    await tester.pumpAndSettle();
+    await shot(tester, boundary, 'collage-11-editor-story-ar.png', pixelRatio: 1);
   });
 
   testWidgets('a Pro frame is marked and does not open for a free user', (

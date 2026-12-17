@@ -95,6 +95,24 @@ void main() {
     expect(decoded.getPixel(160, 320).r, greaterThan(0xD0));
   });
 
+  test('every shape saves at its own ratio', () {
+    final draft = CollageDraft(
+      template: Templates.byId('duo_rows'),
+      rtl: true,
+    );
+    for (final shape in CollageShape.values) {
+      draft.setShape(shape);
+      final size = canvasSizeFor(draft.spec, 900);
+      final longest = size.width > size.height ? size.width : size.height;
+      expect(longest, 900, reason: '${shape.name} keeps the longest side');
+      expect(
+        size.width / size.height,
+        closeTo(shape.aspect, 0.01),
+        reason: '${shape.name} saves at ${shape.aspect}',
+      );
+    }
+  });
+
   testWidgets('a caption adds a band under the photos', (tester) async {
     await tester.runAsync(loadAppFonts);
     final draft = CollageDraft(
