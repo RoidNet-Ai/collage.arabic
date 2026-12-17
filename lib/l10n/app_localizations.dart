@@ -116,7 +116,7 @@ abstract class AppLocalizations {
   /// No description provided for @heroBody.
   ///
   /// In en, this message translates to:
-  /// **'Pick photos, choose a frame, fit each picture, then save. Your photos stay on your phone: it works without internet, and with no account.'**
+  /// **'Pick photos, choose a frame, fit each picture, then save.'**
   String get heroBody;
 
   /// No description provided for @startCollage.

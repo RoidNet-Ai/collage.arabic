@@ -18,8 +18,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get heroTitle => 'دمج صورك في دقيقة';
 
   @override
-  String get heroBody =>
-      'اختر صورك، واختر القالب، واضبط كل صورة، ثم احفظ. صورك تبقى على هاتفك: يعمل بلا إنترنت، وبلا حساب.';
+  String get heroBody => 'اختر صورك، واختر القالب، واضبط كل صورة، ثم احفظ.';
 
   @override
   String get startCollage => 'ابدأ دمج الصور';

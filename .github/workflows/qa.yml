@@ -1,0 +1,43 @@
+name: QA
+
+# Read-only quality gate: analyze, test, and the store listing guard. It builds
+# nothing and uploads nothing, so it needs no secrets and touches no store.
+# Dispatch it by hand; it can be put on push later if that is wanted.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qa-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      FLUTTER_VERSION: '3.50.3'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Set up Flutter
+        run: |
+          git clone --quiet --depth 1 --branch "$FLUTTER_VERSION" \
+            https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "FLUTTER_ROOT=$RUNNER_TEMP/flutter" >> "$GITHUB_ENV"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Install packages
+        run: flutter pub get
+      - name: Analyze
+        run: flutter analyze
+      # The whole suite in one process. A local crash that looked like a
+      # codegen problem was orphaned flutter_tester processes from killed runs
+      # holding half a gigabyte on a 2 GB box; with those gone the suite is
+      # green here in 23 seconds, and a hosted runner has far more room.
+      - name: Test
+        run: flutter test
+      - name: Store listing guard
+        run: python3 tool/listing_guard.py

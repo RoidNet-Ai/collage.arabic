@@ -20,7 +20,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get heroBody =>
-      'Pick photos, choose a frame, fit each picture, then save. Your photos stay on your phone: it works without internet, and with no account.';
+      'Pick photos, choose a frame, fit each picture, then save.';
 
   @override
   String get startCollage => 'Start a collage';
