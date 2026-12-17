@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../app_config.dart';
+import '../collage/crop.dart';
 import '../collage/draft.dart';
 import '../collage/export.dart';
 import '../collage/model.dart';
+import '../collage/stickers.dart';
 import '../collage/template_thumb.dart';
 import '../collage/templates.dart';
 import '../ui_shared.dart';
@@ -293,14 +295,16 @@ Future<void> showCropSheet(
       listenable: draft,
       builder: (context, _) {
         final crop = draft.crops[index];
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                context.l.frame((index + 1).toString()),
+        final adjust = draft.adjustAt(index);
+        return SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  context.l.frame((index + 1).toString()),
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               const SizedBox(height: 6),
@@ -327,7 +331,73 @@ Future<void> showCropSheet(
                   Text(context.num((crop.zoom * 100).round())),
                 ],
               ),
+              const SizedBox(height: 4),
+              Text(
+                context.l.adjustments,
+                style: Theme.of(context).textTheme.labelLarge,
+              ),
+              _AdjustSlider(
+                label: context.l.brightness,
+                value: adjust.brightness,
+                onChanged: (value) =>
+                    draft.setAdjust(index, adjust.withBrightness(value)),
+              ),
+              _AdjustSlider(
+                label: context.l.contrast,
+                value: adjust.contrast,
+                onChanged: (value) =>
+                    draft.setAdjust(index, adjust.withContrast(value)),
+              ),
+              _AdjustSlider(
+                label: context.l.warmth,
+                value: adjust.warmth,
+                onChanged: (value) =>
+                    draft.setAdjust(index, adjust.withWarmth(value)),
+              ),
+              Row(
+                children: [
+                  TextButton.icon(
+                    onPressed: () => draft.rotatePhoto(index),
+                    icon: const Icon(Icons.rotate_90_degrees_cw_outlined, size: 18),
+                    label: Text(context.l.rotate),
+                  ),
+                  TextButton.icon(
+                    onPressed: () => draft.flipPhoto(index),
+                    icon: const Icon(Icons.flip_outlined, size: 18),
+                    label: Text(context.l.flip),
+                  ),
+                  const Spacer(),
+                  IconButton(
+                    tooltip: context.l.resetAdjust,
+                    onPressed: () => draft.resetAdjust(index),
+                    icon: const Icon(Icons.restart_alt, size: 20),
+                  ),
+                ],
+              ),
+              Text(
+                context.l.stickers,
+                style: Theme.of(context).textTheme.labelLarge,
+              ),
               const SizedBox(height: 8),
+              SizedBox(
+                height: 56,
+                child: ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: Stickers.all.length + 1,
+                  separatorBuilder: (_, _) => const SizedBox(width: 8),
+                  itemBuilder: (context, i) {
+                    final id = i == 0 ? null : Stickers.all[i - 1];
+                    final chosen = draft.stickerAt(index) == id;
+                    return _StickerChip(
+                      id: id,
+                      colour: draft.captionColour,
+                      selected: chosen,
+                      onTap: () => draft.setSticker(index, id),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 12),
               Row(
                 children: [
                   Expanded(
@@ -351,6 +421,7 @@ Future<void> showCropSheet(
                 ],
               ),
             ],
+          ),
           ),
         );
       },
@@ -483,4 +554,107 @@ class _Swatch extends StatelessWidget {
       ),
     );
   }
+}
+
+class _AdjustSlider extends StatelessWidget {
+  const _AdjustSlider({
+    required this.label,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final String label;
+  final double value;
+  final ValueChanged<double> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        SizedBox(
+          width: 96,
+          child: Text(label, style: Theme.of(context).textTheme.bodySmall),
+        ),
+        Expanded(
+          child: Slider(
+            value: value,
+            min: PhotoAdjust.min,
+            max: PhotoAdjust.max,
+            onChanged: onChanged,
+          ),
+        ),
+        SizedBox(
+          width: 34,
+          child: Text(
+            context.num((value * 100).round()),
+            textAlign: TextAlign.end,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _StickerChip extends StatelessWidget {
+  const _StickerChip({
+    required this.id,
+    required this.colour,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String? id;
+  final Color colour;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        width: 52,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: selected ? scheme.primary : scheme.outlineVariant,
+            width: selected ? 2 : 1,
+          ),
+        ),
+        child: Center(
+          child: id == null
+              ? Icon(Icons.block, size: 20, color: scheme.onSurfaceVariant)
+              : CustomPaint(
+                  size: const Size(30, 30),
+                  painter: _StickerPainter(id: id!, colour: colour),
+                ),
+        ),
+      ),
+    );
+  }
+}
+
+class _StickerPainter extends CustomPainter {
+  const _StickerPainter({required this.id, required this.colour});
+
+  final String id;
+  final Color colour;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // The painter draws a sticker in the bottom-right corner of the rect it is
+    // given, so the rect is grown up and to the left of the chip itself.
+    paintSticker(
+      canvas,
+      Rect.fromLTWH(-size.width * 2, -size.height * 2, size.width * 3, size.height * 3),
+      id,
+      colour,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_StickerPainter old) => old.id != id || old.colour != colour;
 }

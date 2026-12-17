@@ -21,18 +21,24 @@ void main() {
     final counts = <String, String>{
       'n': '${Templates.all.length}',
       'free': '${Templates.free.length}',
+      'proframes': '${Templates.pro.length}',
       'photos': '$mostPhotos',
       'sizes': '${AppConfig.exportSides.length}',
       'fonts': '${CaptionFont.all.length}',
+      'freefonts': '${CaptionFont.all.where((f) => !f.pro).length}',
       'colours': '${freeBackgrounds.length + proBackgrounds.length}',
+      'freecolours': '${freeBackgrounds.length}',
     };
 
-    expect(counts['n'], '24');
-    expect(counts['free'], '12');
+    expect(counts['n'], '36');
+    expect(counts['free'], '18');
+    expect(counts['proframes'], '18');
     expect(counts['photos'], '16');
     expect(counts['sizes'], '4');
-    expect(counts['fonts'], '4');
-    expect(counts['colours'], '14');
+    expect(counts['fonts'], '8');
+    expect(counts['colours'], '22');
+    expect(counts['freefonts'], '4');
+    expect(counts['freecolours'], '10');
 
     final file = File('store/counts.json');
     file.parent.createSync(recursive: true);

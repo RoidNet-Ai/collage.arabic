@@ -44,11 +44,15 @@ class _CollageAppState extends ConsumerState<CollageApp>
       GoRoute(path: '/frames', builder: (_, _) => const FramesPage()),
       GoRoute(
         path: '/editor',
-        builder: (_, state) => EditorPage(
-          template: state.extra is CollageTemplate
-              ? state.extra! as CollageTemplate
-              : Templates.free[4],
-        ),
+        builder: (_, state) {
+          final extra = state.extra;
+          if (extra is EditorArgs) {
+            return EditorPage(template: extra.template, setup: extra.setup);
+          }
+          return EditorPage(
+            template: extra is CollageTemplate ? extra : Templates.free[4],
+          );
+        },
       ),
       GoRoute(
         path: '/done',

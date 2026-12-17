@@ -32,9 +32,9 @@ extension CollageShapeRatio on CollageShape {
   };
 }
 
-/// A caption face. Two are free, two come with Pro: Arabic display faces are
-/// the point of this app, so the free pair is the readable one plus the
-/// classic naskh, not a single placeholder font.
+/// A caption face. Four are free, four come with Pro: Arabic display faces are
+/// the point of this app, so the free half is readable type (a sans, a naskh,
+/// a modern sans and a kufi) rather than a single placeholder font.
 class CaptionFont {
   const CaptionFont(this.id, this.family, {this.pro = false});
 
@@ -45,15 +45,19 @@ class CaptionFont {
   static const all = <CaptionFont>[
     CaptionFont('almarai', 'Almarai'),
     CaptionFont('amiri', 'Amiri'),
+    CaptionFont('cairo', 'Cairo'),
+    CaptionFont('reemkufi', 'ReemKufi'),
     CaptionFont('tajawal', 'Tajawal', pro: true),
     CaptionFont('aref', 'ArefRuqaa', pro: true),
+    CaptionFont('rakkas', 'Rakkas', pro: true),
+    CaptionFont('messiri', 'ElMessiri', pro: true),
   ];
 
   static CaptionFont byId(String id) =>
       all.firstWhere((f) => f.id == id, orElse: () => all.first);
 }
 
-/// The background palette. The first six are free; the rest are part of Pro,
+/// The background palette. The first ten are free; the rest are part of Pro,
 /// because a collage studio is mostly a matter of paper.
 const freeBackgrounds = <Color>[
   Color(0xFFFBF4EA),
@@ -62,6 +66,10 @@ const freeBackgrounds = <Color>[
   Color(0xFFEDE6DC),
   Color(0xFFE8C7BE),
   Color(0xFFCBD8C7),
+  Color(0xFFF1E4C9),
+  Color(0xFFDCE4EC),
+  Color(0xFFE9DCE8),
+  Color(0xFFE2E6D6),
 ];
 
 const proBackgrounds = <Color>[
@@ -73,6 +81,10 @@ const proBackgrounds = <Color>[
   Color(0xFF3E4C59),
   Color(0xFFD4A373),
   Color(0xFF2F3E46),
+  Color(0xFF8C5E3C),
+  Color(0xFF4A5D6B),
+  Color(0xFF6B4F6B),
+  Color(0xFF3F5145),
 ];
 
 const captionColours = <Color>[
@@ -113,6 +125,8 @@ class CollageSpec {
     required this.shape,
     required this.background,
     required this.crops,
+    this.adjusts = const [],
+    this.stickers = const [],
     required this.caption,
     required this.fontFamily,
     required this.captionScale,
@@ -123,6 +137,15 @@ class CollageSpec {
   final CollageShape shape;
   final Color background;
   final List<Crop> crops;
+
+  /// One per frame, parallel to [crops]; an empty list means every photo is
+  /// shown as it came off the camera.
+  final List<PhotoAdjust> adjusts;
+
+  /// A sticker id per frame, or null for none. Stickers are drawn from code,
+  /// so nothing here loads an asset.
+  final List<String?> stickers;
+
   final String caption;
   final String fontFamily;
   final double captionScale;

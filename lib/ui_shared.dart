@@ -5,6 +5,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'app_config.dart';
+import 'collage/model.dart';
+import 'collage/templates.dart';
 import 'collage/files.dart';
 import 'l10n/app_localizations.dart';
 import 'upgrade/pro_store.dart';
@@ -100,6 +102,40 @@ class RecentsNotifier extends AsyncNotifier<List<RecentCollage>> {
     await CollageFiles.remove(entry);
     await refresh();
   }
+}
+
+/// The setup of the last collage saved here, read once and refreshed after a
+/// save, so the home screen can offer the same frame again in one tap.
+final lastSetupProvider = AsyncNotifierProvider<LastSetupNotifier, LastSetup?>(
+  LastSetupNotifier.new,
+);
+
+class LastSetupNotifier extends AsyncNotifier<LastSetup?> {
+  @override
+  Future<LastSetup?> build() => CollageFiles.loadSetup();
+
+  Future<void> refresh() async {
+    state = AsyncData(await CollageFiles.loadSetup());
+  }
+}
+
+/// The sentences that name a count take it from the app's own data, so a
+/// number in the interface cannot drift from what ships.
+extension CopyCounts on AppLocalizations {
+  String get framesIntro =>
+      templatesIntro(Templates.all.length, Templates.free.length);
+
+  String get proMore => proTeaser(
+    Templates.pro.length,
+    CaptionFont.all.where((f) => f.pro).length,
+  );
+
+  String get proFramesBenefit => benefitFrames(Templates.pro.length);
+
+  String get proLocked => proLockedBody(
+    Templates.pro.length,
+    CaptionFont.all.where((f) => f.pro).length,
+  );
 }
 
 extension L10n on BuildContext {

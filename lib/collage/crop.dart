@@ -88,3 +88,79 @@ Offset imageOrigin({required Size image, required Size cell, required Crop crop}
     (cell.height - image.height * s) / 2 + shift.dy,
   );
 }
+
+/// How one photo is adjusted inside its frame, on top of the crop: light,
+/// contrast and warmth, plus quarter turns and a mirror. Every number is
+/// resolution-free, so the editor and the exported file apply the same ones.
+class PhotoAdjust {
+  const PhotoAdjust({
+    this.brightness = 0,
+    this.contrast = 0,
+    this.warmth = 0,
+    this.quarterTurns = 0,
+    this.flipH = false,
+  });
+
+  /// -0.4 (darker) to 0.4 (lighter), in fractions of full range.
+  final double brightness;
+
+  /// -0.4 (flat) to 0.4 (punchy).
+  final double contrast;
+
+  /// -0.4 (cooler) to 0.4 (warmer).
+  final double warmth;
+
+  /// Clockwise quarter turns: 0 to 3.
+  final int quarterTurns;
+
+  final bool flipH;
+
+  static const min = -0.4;
+  static const max = 0.4;
+
+  bool get isDefault =>
+      brightness == 0 && contrast == 0 && warmth == 0 && quarterTurns == 0 && !flipH;
+
+  bool get isRotated => quarterTurns.isOdd;
+
+  PhotoAdjust copyWith({
+    double? brightness,
+    double? contrast,
+    double? warmth,
+    int? quarterTurns,
+    bool? flipH,
+  }) => PhotoAdjust(
+    brightness: brightness ?? this.brightness,
+    contrast: contrast ?? this.contrast,
+    warmth: warmth ?? this.warmth,
+    quarterTurns: quarterTurns ?? this.quarterTurns,
+    flipH: flipH ?? this.flipH,
+  );
+
+  PhotoAdjust withBrightness(double value) =>
+      copyWith(brightness: value.clamp(min, max));
+
+  PhotoAdjust withContrast(double value) => copyWith(contrast: value.clamp(min, max));
+
+  PhotoAdjust withWarmth(double value) => copyWith(warmth: value.clamp(min, max));
+
+  PhotoAdjust rotated() => copyWith(quarterTurns: (quarterTurns + 1) % 4);
+
+  PhotoAdjust flipped() => copyWith(flipH: !flipH);
+
+  /// The colour matrix handed to the painter, or null when the photo is left
+  /// alone. Light and contrast work on every channel; warmth lifts red and
+  /// drops blue, which is what makes a warm paper look warm.
+  List<double>? get colourMatrix {
+    if (brightness == 0 && contrast == 0 && warmth == 0) return null;
+    final scale = 1 + contrast;
+    final lift = 128 * (1 - scale) + brightness * 255;
+    final warm = warmth * 60;
+    return <double>[
+      scale, 0, 0, 0, lift + warm, //
+      0, scale, 0, 0, lift, //
+      0, 0, scale, 0, lift - warm, //
+      0, 0, 0, 1, 0, //
+    ];
+  }
+}

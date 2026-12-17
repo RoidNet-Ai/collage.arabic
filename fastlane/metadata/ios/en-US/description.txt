@@ -3,18 +3,18 @@ Arabic Photo Collage makes a collage with Arabic captions and saves it at full q
 Pick your photos, choose a frame, fit each picture, write a caption, and save. The app is built for Arabic first: photos fill the frames from right to left, so the first picture you choose lands top-right, and the caption shapes with a real Arabic font instead of falling apart letter by letter. An English caption stays left to right when you mix both languages.
 
 FRAMES AND CROPPING
-- 24 frames, 12 of them free, from two photos to sixteen
+- 36 frames, 18 of them free, from two photos to sixteen
 - Drag a photo to move it, pinch to zoom, reset the crop whenever you want
 - Swap two frames when the order is not what you meant
 - Square, 4:5, 9:16 and 16:9 shapes for feed posts and stories
 
 CAPTIONS
-- Almarai and Amiri caption fonts free, Tajawal and Aref Ruqaa with Pro
+- 4 Arabic caption fonts free, 8 in all
 - Caption colour and size, set to match the paper
 - Arabic and English captions in the same collage
 
 PAPER
-- Six free background colours, eight more with Pro
+- 10 free background colours, more with Pro
 - Light and dark appearance, Arabic and English interface
 
 SAVING
@@ -24,8 +24,8 @@ SAVING
 
 PRO
 - Remove all ads
-- 12 more frames
-- Two more caption fonts
+- 18 more frames
+- 8 caption fonts
 - All background colours
 
 Everything happens on your phone. Your photos are read, arranged and saved locally; the app has no server of its own and no account to create.

@@ -28,8 +28,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get templatesTitle => 'القوالب';
 
   @override
-  String get templatesIntro =>
-      '24 قالباً، منها 12 مجاناً، وكلها تُحفظ بجودة أصلية.';
+  String templatesIntro(int frames, int free) {
+    return '$frames قالباً، منها $free مجاناً، وكلها تُحفظ بجودة أصلية.';
+  }
 
   @override
   String get free => 'مجاني';
@@ -38,8 +39,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pro => 'برو';
 
   @override
-  String get proTeaser =>
-      '12 قالباً إضافياً، وخطان إضافيان، وجميع الألوان، ومن دون إعلانات.';
+  String proTeaser(int proframes, int profonts) {
+    return '$proframes قالباً إضافياً، و$profonts خطوط إضافية، وجميع الألوان، ومن دون إعلانات.';
+  }
 
   @override
   String get recent => 'أحدث التصاميم';
@@ -276,7 +278,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get benefitAds => 'إزالة جميع الإعلانات';
 
   @override
-  String get benefitFrames => '12 قالباً إضافياً';
+  String benefitFrames(int proframes) {
+    return '$proframes قالباً إضافياً';
+  }
 
   @override
   String get benefitFonts => 'خطان إضافيان للتعليق';
@@ -321,8 +325,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get proLockedTitle => 'هذا القالب ضمن برو';
 
   @override
-  String get proLockedBody =>
-      'القوالب المجانية تبقى مجانية. برو يضيف 12 قالباً وخطين إضافيين وجميع ألوان الخلفية، ويزيل الإعلانات.';
+  String proLockedBody(int proframes, int profonts) {
+    return 'القوالب المجانية تبقى مجانية. برو يضيف $proframes قالباً و$profonts خطوط إضافية وجميع ألوان الخلفية، ويزيل الإعلانات.';
+  }
 
   @override
   String get seePro => 'عرض برو';
@@ -479,4 +484,31 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get adLabel => 'إعلان';
+
+  @override
+  String get adjustments => 'التعديل';
+
+  @override
+  String get brightness => 'الإضاءة';
+
+  @override
+  String get contrast => 'التباين';
+
+  @override
+  String get warmth => 'الدفء';
+
+  @override
+  String get flip => 'انعكاس';
+
+  @override
+  String get resetAdjust => 'إعادة ضبط التعديل';
+
+  @override
+  String get stickers => 'الملصقات';
+
+  @override
+  String get reuseTitle => 'القالب نفسه، صور جديدة';
+
+  @override
+  String get reuseBody => 'بلمسة واحدة: آخر قالب وشكل وتعليق، وتختار الصور.';
 }

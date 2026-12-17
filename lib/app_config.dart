@@ -26,6 +26,10 @@ abstract final class AppConfig {
   static const themeKey = 'app.theme';
   static const recentsKey = 'app.recents';
 
+  /// The frame, shape and caption style of the last collage saved here, so the
+  /// next one can start from it with one tap.
+  static const lastSetupKey = 'app.lastSetup';
+
   /// Export sizes offered, longest side in pixels. Every size is free: the
   /// promise is a complete first save at original quality, so quality is
   /// never what the paid tier sells.

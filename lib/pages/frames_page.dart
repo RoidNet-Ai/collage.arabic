@@ -32,7 +32,7 @@ class FramesPage extends ConsumerWidget {
                   14,
                 ),
                 child: Text(
-                  l.templatesIntro,
+                  l.framesIntro,
                   style: Theme.of(context).textTheme.bodyMedium?.copyWith(
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
@@ -53,12 +53,40 @@ class FramesPage extends ConsumerWidget {
                 delegate: SliverChildBuilderDelegate((context, index) {
                   final template = Templates.all[index];
                   final locked = template.pro && !store.pro;
-                  return TemplateThumb(
+                  final thumb = TemplateThumb(
                     template: template,
                     locked: locked,
                     onTap: () => locked
                         ? _locked(context)
                         : context.push('/editor', extra: template),
+                  );
+                  if (!template.forStory) return thumb;
+                  return Stack(
+                    children: [
+                      Positioned.fill(child: thumb),
+                      Positioned(
+                        top: 6,
+                        left: 6,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.surface.withValues(alpha: 0.9),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 5,
+                              vertical: 2,
+                            ),
+                            child: Text(
+                              '9:16',
+                              style: Theme.of(context).textTheme.labelSmall,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   );
                 }, childCount: Templates.all.length),
               ),
@@ -84,7 +112,7 @@ class FramesPage extends ConsumerWidget {
             Text(l.proLockedTitle, style: Theme.of(sheet).textTheme.titleMedium),
             const SizedBox(height: 8),
             Text(
-              l.proLockedBody,
+              l.proLocked,
               style: Theme.of(sheet).textTheme.bodyMedium?.copyWith(
                 color: Theme.of(sheet).colorScheme.onSurfaceVariant,
               ),

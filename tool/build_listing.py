@@ -3,10 +3,12 @@
 
 Run from the repo root: python3 tool/build_listing.py
 """
+import json
 import pathlib
 import sys
 
 META = pathlib.Path('fastlane/metadata')
+COUNTS = json.loads(pathlib.Path('store/counts.json').read_text(encoding='utf-8'))
 
 PLAY_TITLE_MAX = 30
 PLAY_SHORT_MAX = 80
@@ -24,11 +26,11 @@ PLAY_FULL_EN = """🎨 Arabic Photo Collage Maker — frames, Arabic captions, f
 
 Build a photo collage in a minute: pick your photos, choose a frame, fit each picture, and save the collage at full quality. This photo collage maker is built for Arabic first, so captions shape correctly from right to left and the first photo lands in the top-right frame the way Arabic reads.
 
-✅ 24 photo collage frames: 12 free, from two photos to sixteen
+✅ {n} photo collage frames: {free} free, from two photos to sixteen
 ✅ Arabic captions in real Arabic fonts, and English captions that stay left to right
 ✅ Fit every photo in its frame: drag to move it, pinch to zoom, reset whenever you want
 ✅ Save your photo collage as JPG or PNG at up to 4096 px on the long side
-✅ Six free background colours, plus eight more with Pro
+✅ {freecolours} free background colours, plus more with Pro
 ✅ Square, 4:5, 9:16 and 16:9 shapes for feed posts and stories
 ✅ Everything runs on your phone: it works without internet, with no account, no upload, no watermark
 
@@ -37,7 +39,7 @@ Build a photo collage in a minute: pick your photos, choose a frame, fit each pi
 Most collage makers treat Arabic as an afterthought: the caption comes out disconnected, and the photos fill the frames left to right even when the whole page reads the other way. This photo collage app places your pictures right to left, shapes the caption with the Arabic font you choose, and keeps an English caption reading left to right when you mix both.
 
 ✅ Photo order that follows the language: first photo top-right in Arabic, top-left in English
-✅ Almarai and Amiri caption fonts free; Tajawal and Aref Ruqaa with Pro
+✅ {freefonts} Arabic caption fonts free, {fonts} in all
 ✅ Caption colour and size you can set to match the paper
 ✅ Swap any two frames when the order is not what you meant
 
@@ -61,8 +63,8 @@ Export at 1080, 2048, 3072 or 4096 px on the longest side. Every size is free, i
 ⭐ Pro
 
 ✅ Remove all ads
-✅ 12 more photo collage frames
-✅ Two more caption fonts
+✅ {proframes} more photo collage frames
+✅ {fonts} caption fonts
 ✅ All background colours
 
 📥 Start your first photo collage
@@ -77,11 +79,11 @@ PLAY_FULL_AR = """🎨 دمج الصور — صور مدموجة بتعليق ع
 
 ادمج صورك في دقيقة: اختر صورك، واختر القالب، واضبط كل صورة، ثم احفظ دمج الصور بجودة أصلية. تطبيق دمج الصور هذا مبني للعربية أولاً، فيظهر التعليق متصلاً من اليمين إلى اليسار، وتأتي الصورة الأولى في القالب الأيمن العلوي كما تُقرأ العربية.
 
-✅ 24 قالب دمج صور: 12 مجاناً، من صورتين حتى 16 صورة
+✅ {n} قالب دمج صور: {free} مجاناً، من صورتين حتى 16 صورة
 ✅ تعليق عربي بخطوط عربية حقيقية، وتعليق إنجليزي يبقى من اليسار إلى اليمين
 ✅ اضبط كل صورة داخل قالبها: اسحب لتحريكها، واقرص للتكبير، وأعد الضبط متى شئت
 ✅ احفظ دمج الصور بصيغة JPG أو PNG حتى 4096 بكسل على الضلع الأطول
-✅ ستة ألوان خلفية مجانية، وثمانية أخرى مع برو
+✅ {freecolours} ألوان خلفية مجانية، وأكثر مع برو
 ✅ أشكال 1:1 و4:5 و9:16 و16:9 للمنشورات والستوري
 ✅ كل شيء على هاتفك: يعمل بلا إنترنت، وبلا حساب، وبلا رفع، وبلا علامة مائية
 
@@ -115,7 +117,7 @@ PLAY_FULL_AR = """🎨 دمج الصور — صور مدموجة بتعليق ع
 
 ✅ إزالة جميع الإعلانات
 ✅ 12 قالب دمج صور إضافياً
-✅ خطان إضافيان للتعليق
+✅ {fonts} خطوط للتعليق، منها {freefonts} مجاناً
 ✅ جميع ألوان الخلفية
 
 📥 ابدأ أول دمج صور لك
@@ -125,12 +127,12 @@ PLAY_FULL_AR = """🎨 دمج الصور — صور مدموجة بتعليق ع
 للدعم والاستفسارات: info@roidnet.com"""
 
 PLAY_CHANGELOG_EN = """First release.
-- 24 photo collage frames, 12 of them free
+- {n} photo collage frames, {free} of them free
 - Arabic captions in Arabic fonts, right-to-left photo order
 - Per-photo crop with drag and pinch
 - Save as JPG or PNG up to 4096 px on the device"""
 PLAY_CHANGELOG_AR = """الإصدار الأول.
-- 24 قالب دمج صور، منها 12 مجاناً
+- {n} قالب دمج صور، منها {free} مجاناً
 - تعليق عربي بخطوط عربية، وترتيب صور من اليمين إلى اليسار
 - قص كل صورة بالسحب والقرص
 - حفظ بصيغة JPG أو PNG حتى 4096 بكسل على الجهاز"""
@@ -146,18 +148,18 @@ IOS_DESC_EN = """Arabic Photo Collage makes a collage with Arabic captions and s
 Pick your photos, choose a frame, fit each picture, write a caption, and save. The app is built for Arabic first: photos fill the frames from right to left, so the first picture you choose lands top-right, and the caption shapes with a real Arabic font instead of falling apart letter by letter. An English caption stays left to right when you mix both languages.
 
 FRAMES AND CROPPING
-- 24 frames, 12 of them free, from two photos to sixteen
+- {n} frames, {free} of them free, from two photos to sixteen
 - Drag a photo to move it, pinch to zoom, reset the crop whenever you want
 - Swap two frames when the order is not what you meant
 - Square, 4:5, 9:16 and 16:9 shapes for feed posts and stories
 
 CAPTIONS
-- Almarai and Amiri caption fonts free, Tajawal and Aref Ruqaa with Pro
+- {freefonts} Arabic caption fonts free, {fonts} in all
 - Caption colour and size, set to match the paper
 - Arabic and English captions in the same collage
 
 PAPER
-- Six free background colours, eight more with Pro
+- {freecolours} free background colours, more with Pro
 - Light and dark appearance, Arabic and English interface
 
 SAVING
@@ -167,8 +169,8 @@ SAVING
 
 PRO
 - Remove all ads
-- 12 more frames
-- Two more caption fonts
+- {proframes} more frames
+- {fonts} caption fonts
 - All background colours
 
 Everything happens on your phone. Your photos are read, arranged and saved locally; the app has no server of its own and no account to create.
@@ -196,7 +198,7 @@ IOS_DESC_AR = """دمج الصور بالعربي يجمع صورك في صور�
 - تعليق عربي وإنجليزي في الصورة المدموجة نفسها
 
 الخلفية
-- ستة ألوان مجانية، وثمانية أخرى مع برو
+- {freecolours} ألوان مجانية، وأكثر مع برو
 - مظهر فاتح وداكن، وواجهة عربية وإنجليزية
 
 الحفظ
@@ -206,8 +208,8 @@ IOS_DESC_AR = """دمج الصور بالعربي يجمع صورك في صور�
 
 برو
 - إزالة جميع الإعلانات
-- 12 قالباً إضافياً
-- خطان إضافيان للتعليق
+- {proframes} قالباً إضافياً
+- {fonts} خطوط للتعليق، منها {freefonts} مجاناً
 - جميع ألوان الخلفية
 
 كل شيء يحدث على هاتفك. تُقرأ صورك وتُرتب وتُحفظ محلياً؛ ولا يوجد خادم خاص بالتطبيق ولا حساب تُنشئه.
@@ -216,12 +218,12 @@ IOS_DESC_AR = """دمج الصور بالعربي يجمع صورك في صور�
 شروط الاستخدام: https://roidnet.com/links/app-terms.html"""
 
 IOS_NOTES_EN = """Version 1.0
-- 24 frames with Arabic captions, right-to-left photo order
+- {n} frames with Arabic captions, right-to-left photo order
 - Per-photo crop with drag and pinch
 - Save as JPG or PNG up to 4096 px, on the device
 - Arabic and English interface, light and dark"""
 IOS_NOTES_AR = """الإصدار 1.0
-- 24 قالباً مع تعليق عربي وترتيب صور من اليمين إلى اليسار
+- {n} قالباً مع تعليق عربي وترتيب صور من اليمين إلى اليسار
 - قص كل صورة بالسحب والقرص
 - حفظ بصيغة JPG أو PNG حتى 4096 بكسل على الجهاز
 - واجهة عربية وإنجليزية، ومظهر فاتح وداكن"""
@@ -278,24 +280,24 @@ def main():
 
     write('android/en-US/title.txt', PLAY_TITLE_EN)
     write('android/en-US/short_description.txt', PLAY_SHORT_EN)
-    write('android/en-US/full_description.txt', PLAY_FULL_EN)
+    write('android/en-US/full_description.txt', PLAY_FULL_EN.format(**COUNTS))
     write('android/en-US/changelogs/default.txt', PLAY_CHANGELOG_EN)
     write('android/ar/title.txt', PLAY_TITLE_AR)
     write('android/ar/short_description.txt', PLAY_SHORT_AR)
-    write('android/ar/full_description.txt', PLAY_FULL_AR)
+    write('android/ar/full_description.txt', PLAY_FULL_AR.format(**COUNTS))
     write('android/ar/changelogs/default.txt', PLAY_CHANGELOG_AR)
 
     write('ios/en-US/name.txt', IOS_NAME_EN)
     write('ios/en-US/subtitle.txt', IOS_SUBTITLE_EN)
     write('ios/en-US/keywords.txt', IOS_KEYWORDS_EN)
-    write('ios/en-US/promotional_text.txt', IOS_PROMO_EN)
-    write('ios/en-US/description.txt', IOS_DESC_EN)
+    write('ios/en-US/promotional_text.txt', IOS_PROMO_EN.format(**COUNTS))
+    write('ios/en-US/description.txt', IOS_DESC_EN.format(**COUNTS))
     write('ios/en-US/release_notes.txt', IOS_NOTES_EN)
     write('ios/ar-SA/name.txt', IOS_NAME_AR)
     write('ios/ar-SA/subtitle.txt', IOS_SUBTITLE_AR)
     write('ios/ar-SA/keywords.txt', IOS_KEYWORDS_AR)
-    write('ios/ar-SA/promotional_text.txt', IOS_PROMO_AR)
-    write('ios/ar-SA/description.txt', IOS_DESC_AR)
+    write('ios/ar-SA/promotional_text.txt', IOS_PROMO_AR.format(**COUNTS))
+    write('ios/ar-SA/description.txt', IOS_DESC_AR.format(**COUNTS))
     write('ios/ar-SA/release_notes.txt', IOS_NOTES_AR)
 
     print('listing written')

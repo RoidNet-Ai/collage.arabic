@@ -36,6 +36,10 @@ flutter:
     - assets/fonts/OFL-Amiri.txt
     - assets/fonts/OFL-ArefRuqaa.txt
     - assets/fonts/OFL-Tajawal.txt
+    - assets/fonts/OFL-cairo.txt
+    - assets/fonts/OFL-reemkufi.txt
+    - assets/fonts/OFL-rakkas.txt
+    - assets/fonts/OFL-elmessiri.txt
   fonts:
     - family: Almarai
       fonts:
@@ -59,3 +63,15 @@ flutter:
         - asset: assets/fonts/ArefRuqaa-Regular.ttf
         - asset: assets/fonts/ArefRuqaa-Bold.ttf
           weight: 700
+    - family: Cairo
+      fonts:
+        - asset: assets/fonts/Cairo-Variable.ttf
+    - family: ReemKufi
+      fonts:
+        - asset: assets/fonts/ReemKufi-Variable.ttf
+    - family: Rakkas
+      fonts:
+        - asset: assets/fonts/Rakkas-Regular.ttf
+    - family: ElMessiri
+      fonts:
+        - asset: assets/fonts/ElMessiri-Variable.ttf

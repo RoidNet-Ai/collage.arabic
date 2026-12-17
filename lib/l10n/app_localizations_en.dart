@@ -29,8 +29,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get templatesTitle => 'Frames';
 
   @override
-  String get templatesIntro =>
-      '24 frames, 12 of them free, and every one saves at full quality.';
+  String templatesIntro(int frames, int free) {
+    return '$frames frames, $free of them free, and every one saves at full quality.';
+  }
 
   @override
   String get free => 'Free';
@@ -39,8 +40,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get pro => 'Pro';
 
   @override
-  String get proTeaser =>
-      '12 more frames, two more fonts, every colour, and no ads.';
+  String proTeaser(int proframes, int profonts) {
+    return '$proframes more frames, $profonts more fonts, every colour, and no ads.';
+  }
 
   @override
   String get recent => 'Recent collages';
@@ -278,7 +280,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get benefitAds => 'Remove all ads';
 
   @override
-  String get benefitFrames => '12 extra frames';
+  String benefitFrames(int proframes) {
+    return '$proframes extra frames';
+  }
 
   @override
   String get benefitFonts => 'Two more caption fonts';
@@ -323,8 +327,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get proLockedTitle => 'This frame is part of Pro';
 
   @override
-  String get proLockedBody =>
-      'Free frames stay free. Pro adds 12 more frames, two more fonts, every background colour, and removes ads.';
+  String proLockedBody(int proframes, int profonts) {
+    return 'Free frames stay free. Pro adds $proframes more frames, $profonts more fonts, every background colour, and removes ads.';
+  }
 
   @override
   String get seePro => 'See Pro';
@@ -473,4 +478,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adLabel => 'Ad';
+
+  @override
+  String get adjustments => 'Adjust';
+
+  @override
+  String get brightness => 'Light';
+
+  @override
+  String get contrast => 'Contrast';
+
+  @override
+  String get warmth => 'Warmth';
+
+  @override
+  String get flip => 'Flip';
+
+  @override
+  String get resetAdjust => 'Reset the adjustments';
+
+  @override
+  String get stickers => 'Stickers';
+
+  @override
+  String get reuseTitle => 'Same frame, new photos';
+
+  @override
+  String get reuseBody =>
+      'One tap brings back your last frame, shape and caption.';
 }

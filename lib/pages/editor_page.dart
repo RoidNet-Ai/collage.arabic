@@ -33,7 +33,11 @@ class EditorPage extends ConsumerStatefulWidget {
     this.debugCaption,
     this.debugShape,
     this.debugSelect = false,
+    this.setup,
   });
+
+  /// A setup to open with, from the one-tap "same frame, new photos" card.
+  final LastSetup? setup;
 
   final CollageTemplate template;
 
@@ -75,6 +79,23 @@ class _EditorPageState extends ConsumerState<EditorPage> {
       rtl: Directionality.of(context) == TextDirection.rtl,
     );
     final debugPhotos = widget.debugPhotos;
+    final setup = widget.setup;
+    if (!_seeded && setup != null) {
+      _seeded = true;
+      draft.setTemplate(setup.template);
+      draft.setShape(setup.shape);
+      draft.setBackground(setup.background);
+      draft.setCaption(setup.caption);
+      draft.setFont(
+        CaptionFont.all.firstWhere(
+          (f) => f.family == setup.fontFamily,
+          orElse: () => CaptionFont.all.first,
+        ),
+      );
+      draft.setCaptionScale(setup.captionScale);
+      draft.setCaptionColour(setup.captionColour);
+      draft.clearTouched();
+    }
     if (!_seeded && debugPhotos != null && debugPhotos.isNotEmpty) {
       _seeded = true;
       if (widget.debugShape != null) draft.setShape(widget.debugShape!);
@@ -273,7 +294,9 @@ class _EditorPageState extends ConsumerState<EditorPage> {
         result: result,
       );
       draft.markSaved();
+      await CollageFiles.keepSetup(draft.spec);
       unawaited(ref.read(recentsProvider.notifier).refresh());
+      unawaited(ref.read(lastSetupProvider.notifier).refresh());
       if (!mounted) return;
       setState(() => _busy = false);
       notice(context, l.saved);
@@ -565,4 +588,13 @@ class _SwapBar extends StatelessWidget {
       ),
     );
   }
+}
+
+/// What the editor can be opened with: a frame, and optionally the setup of
+/// the last collage so the same shape and caption come back in one tap.
+class EditorArgs {
+  const EditorArgs({required this.template, this.setup});
+
+  final CollageTemplate template;
+  final LastSetup? setup;
 }

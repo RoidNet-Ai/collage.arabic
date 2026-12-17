@@ -134,8 +134,8 @@ abstract class AppLocalizations {
   /// No description provided for @templatesIntro.
   ///
   /// In en, this message translates to:
-  /// **'24 frames, 12 of them free, and every one saves at full quality.'**
-  String get templatesIntro;
+  /// **'{frames} frames, {free} of them free, and every one saves at full quality.'**
+  String templatesIntro(int frames, int free);
 
   /// No description provided for @free.
   ///
@@ -152,8 +152,8 @@ abstract class AppLocalizations {
   /// No description provided for @proTeaser.
   ///
   /// In en, this message translates to:
-  /// **'12 more frames, two more fonts, every colour, and no ads.'**
-  String get proTeaser;
+  /// **'{proframes} more frames, {profonts} more fonts, every colour, and no ads.'**
+  String proTeaser(int proframes, int profonts);
 
   /// No description provided for @recent.
   ///
@@ -614,8 +614,8 @@ abstract class AppLocalizations {
   /// No description provided for @benefitFrames.
   ///
   /// In en, this message translates to:
-  /// **'12 extra frames'**
-  String get benefitFrames;
+  /// **'{proframes} extra frames'**
+  String benefitFrames(int proframes);
 
   /// No description provided for @benefitFonts.
   ///
@@ -692,8 +692,8 @@ abstract class AppLocalizations {
   /// No description provided for @proLockedBody.
   ///
   /// In en, this message translates to:
-  /// **'Free frames stay free. Pro adds 12 more frames, two more fonts, every background colour, and removes ads.'**
-  String get proLockedBody;
+  /// **'Free frames stay free. Pro adds {proframes} more frames, {profonts} more fonts, every background colour, and removes ads.'**
+  String proLockedBody(int proframes, int profonts);
 
   /// No description provided for @seePro.
   ///
@@ -946,6 +946,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ad'**
   String get adLabel;
+
+  /// No description provided for @adjustments.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust'**
+  String get adjustments;
+
+  /// No description provided for @brightness.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get brightness;
+
+  /// No description provided for @contrast.
+  ///
+  /// In en, this message translates to:
+  /// **'Contrast'**
+  String get contrast;
+
+  /// No description provided for @warmth.
+  ///
+  /// In en, this message translates to:
+  /// **'Warmth'**
+  String get warmth;
+
+  /// No description provided for @flip.
+  ///
+  /// In en, this message translates to:
+  /// **'Flip'**
+  String get flip;
+
+  /// No description provided for @resetAdjust.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset the adjustments'**
+  String get resetAdjust;
+
+  /// No description provided for @stickers.
+  ///
+  /// In en, this message translates to:
+  /// **'Stickers'**
+  String get stickers;
+
+  /// No description provided for @reuseTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Same frame, new photos'**
+  String get reuseTitle;
+
+  /// No description provided for @reuseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'One tap brings back your last frame, shape and caption.'**
+  String get reuseBody;
 }
 
 class _AppLocalizationsDelegate

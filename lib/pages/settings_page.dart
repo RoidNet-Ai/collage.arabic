@@ -71,7 +71,7 @@ class SettingsPage extends ConsumerWidget {
               builder: (context, _) => StudioTile(
                 icon: Icons.auto_awesome_outlined,
                 title: l.proTitle,
-                subtitle: store.pro ? l.proOwned : l.proTeaser,
+                subtitle: store.pro ? l.proOwned : l.proMore,
                 trailing: store.pro
                     ? Icon(
                         Icons.check_circle,

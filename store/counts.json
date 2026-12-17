@@ -1,8 +1,11 @@
 {
-  "n": "24",
-  "free": "12",
+  "n": "36",
+  "free": "18",
+  "proframes": "18",
   "photos": "16",
   "sizes": "4",
-  "fonts": "4",
-  "colours": "14"
+  "fonts": "8",
+  "freefonts": "4",
+  "colours": "22",
+  "freecolours": "10"
 }

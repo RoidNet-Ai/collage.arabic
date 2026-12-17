@@ -4,9 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:collage_arabic/collage/templates.dart';
 
 void main() {
-  test('twelve free frames and twelve Pro frames, all ids unique', () {
-    expect(Templates.free.length, 12);
-    expect(Templates.pro.length, 12);
+  test('eighteen free frames and eighteen Pro frames, all ids unique', () {
+    expect(Templates.free.length, 18);
+    expect(Templates.pro.length, 18);
     final ids = Templates.all.map((t) => t.id).toList();
     expect(ids.toSet().length, ids.length);
     expect(Templates.pro.every((t) => t.pro), isTrue);

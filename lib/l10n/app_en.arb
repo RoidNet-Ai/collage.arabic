@@ -12,14 +12,32 @@
   "@startCollage": {},
   "templatesTitle": "Frames",
   "@templatesTitle": {},
-  "templatesIntro": "24 frames, 12 of them free, and every one saves at full quality.",
-  "@templatesIntro": {},
+  "templatesIntro": "{frames} frames, {free} of them free, and every one saves at full quality.",
+  "@templatesIntro": {
+    "placeholders": {
+      "frames": {
+        "type": "int"
+      },
+      "free": {
+        "type": "int"
+      }
+    }
+  },
   "free": "Free",
   "@free": {},
   "pro": "Pro",
   "@pro": {},
-  "proTeaser": "12 more frames, two more fonts, every colour, and no ads.",
-  "@proTeaser": {},
+  "proTeaser": "{proframes} more frames, {profonts} more fonts, every colour, and no ads.",
+  "@proTeaser": {
+    "placeholders": {
+      "proframes": {
+        "type": "int"
+      },
+      "profonts": {
+        "type": "int"
+      }
+    }
+  },
   "recent": "Recent collages",
   "@recent": {},
   "recentEmpty": "Collages you save stay here, ready to send again.",
@@ -178,8 +196,14 @@
   "@proOwned": {},
   "benefitAds": "Remove all ads",
   "@benefitAds": {},
-  "benefitFrames": "12 extra frames",
-  "@benefitFrames": {},
+  "benefitFrames": "{proframes} extra frames",
+  "@benefitFrames": {
+    "placeholders": {
+      "proframes": {
+        "type": "int"
+      }
+    }
+  },
   "benefitFonts": "Two more caption fonts",
   "@benefitFonts": {},
   "benefitColours": "Every background colour",
@@ -216,8 +240,17 @@
   },
   "proLockedTitle": "This frame is part of Pro",
   "@proLockedTitle": {},
-  "proLockedBody": "Free frames stay free. Pro adds 12 more frames, two more fonts, every background colour, and removes ads.",
-  "@proLockedBody": {},
+  "proLockedBody": "Free frames stay free. Pro adds {proframes} more frames, {profonts} more fonts, every background colour, and removes ads.",
+  "@proLockedBody": {
+    "placeholders": {
+      "proframes": {
+        "type": "int"
+      },
+      "profonts": {
+        "type": "int"
+      }
+    }
+  },
   "seePro": "See Pro",
   "@seePro": {},
   "notNow": "Not now",
@@ -319,5 +352,14 @@
   "seeAll": "See all",
   "@seeAll": {},
   "adLabel": "Ad",
-  "@adLabel": {}
+  "@adLabel": {},
+  "adjustments": "Adjust",
+  "brightness": "Light",
+  "contrast": "Contrast",
+  "warmth": "Warmth",
+  "flip": "Flip",
+  "resetAdjust": "Reset the adjustments",
+  "stickers": "Stickers",
+  "reuseTitle": "Same frame, new photos",
+  "reuseBody": "One tap brings back your last frame, shape and caption."
 }

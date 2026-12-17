@@ -32,12 +32,18 @@ class CollageTemplate {
     required this.frames,
     this.pro = false,
     this.style = CollageStyle.flat,
+    this.forStory = false,
   });
 
   final String id;
   final List<Frame> frames;
   final bool pro;
   final CollageStyle style;
+
+  /// Drawn for a tall 9:16 canvas rather than being a 4:5 layout stretched to
+  /// fit one, so the frame sheet can say so instead of letting a story look
+  /// like an afterthought.
+  final bool forStory;
 
   int get photoCount => frames.length;
 
@@ -49,9 +55,9 @@ class CollageTemplate {
   }
 }
 
-/// The twelve free frames and the twelve Pro ones. Every layout is drawn from
-/// plain rectangles, so no template depends on an image asset and every one
-/// prints at any resolution.
+/// The eighteen free frames and the eighteen Pro ones. Every layout is drawn
+/// from plain rectangles, so no template depends on an image asset and every
+/// one prints at any resolution.
 abstract final class Templates {
   static final free = <CollageTemplate>[
     CollageTemplate(id: 'duo_columns', frames: [Frame(0, 0, .5, 1), Frame(.5, 0, .5, 1)]),
@@ -122,6 +128,52 @@ abstract final class Templates {
       id: 'paper_stack',
       style: CollageStyle.paper,
       frames: [Frame(.03, .02, .58, .55), Frame(.33, .2, .6, .56), Frame(.09, .42, .58, .52)],
+    ),
+    CollageTemplate(
+      id: 'story_duo_stack',
+      forStory: true,
+      frames: [Frame(0, 0, 1, .56), Frame(0, .56, 1, .44)],
+    ),
+    CollageTemplate(
+      id: 'story_trio_stack',
+      forStory: true,
+      frames: [
+        Frame(0, 0, 1, 1 / 3),
+        Frame(0, 1 / 3, 1, 1 / 3),
+        Frame(0, 2 / 3, 1, 1 / 3),
+      ],
+    ),
+    CollageTemplate(
+      id: 'story_hero_two',
+      forStory: true,
+      frames: [
+        Frame(0, 0, 1, .62),
+        Frame(0, .62, .5, .38),
+        Frame(.5, .62, .5, .38),
+      ],
+    ),
+    CollageTemplate(
+      id: 'column_trio_hero',
+      frames: [Frame(0, 0, .5, 1), Frame(.5, 0, .5, .5), Frame(.5, .5, .5, .5)],
+    ),
+    CollageTemplate(
+      id: 'quad_stack_wide',
+      frames: [
+        Frame(0, 0, 1, .4),
+        Frame(0, .4, .5, .3),
+        Frame(.5, .4, .5, .3),
+        Frame(0, .7, 1, .3),
+      ],
+    ),
+    CollageTemplate(
+      id: 'five_band',
+      frames: [
+        Frame(0, 0, 1, .36),
+        Frame(0, .36, .5, .32),
+        Frame(.5, .36, .5, .32),
+        Frame(0, .68, .5, .32),
+        Frame(.5, .68, .5, .32),
+      ],
     ),
   ];
 
@@ -230,6 +282,56 @@ abstract final class Templates {
       frames: [
         for (var r = 0; r < 4; r++)
           for (var c = 0; c < 4; c++) Frame(c / 4, r / 4, .25, .25),
+      ],
+    ),
+    CollageTemplate(
+      id: 'story_quad_stack',
+      pro: true,
+      forStory: true,
+      frames: [for (var i = 0; i < 4; i++) Frame(0, i / 4, 1, .25)],
+    ),
+    CollageTemplate(
+      id: 'story_hero_three',
+      pro: true,
+      forStory: true,
+      frames: [
+        Frame(0, 0, 1, .5),
+        Frame(0, .5, 1 / 3, .5),
+        Frame(1 / 3, .5, 1 / 3, .5),
+        Frame(2 / 3, .5, 1 / 3, .5),
+      ],
+    ),
+    CollageTemplate(
+      id: 'story_six_rows',
+      pro: true,
+      forStory: true,
+      frames: [for (var i = 0; i < 6; i++) Frame(0, i / 6, 1, 1 / 6)],
+    ),
+    CollageTemplate(
+      id: 'nine_hero',
+      pro: true,
+      frames: [
+        Frame(0, 0, 1, .4),
+        for (var r = 0; r < 2; r++)
+          for (var c = 0; c < 4; c++) Frame(c / 4, .4 + r * .3, .25, .3),
+      ],
+    ),
+    CollageTemplate(
+      id: 'eight_stack',
+      pro: true,
+      frames: [
+        for (var r = 0; r < 4; r++)
+          for (var c = 0; c < 2; c++) Frame(c / 2, r / 4, .5, .25),
+      ],
+    ),
+    CollageTemplate(
+      id: 'paper_trio_tilt',
+      pro: true,
+      style: CollageStyle.paper,
+      frames: [
+        Frame(.02, .02, .62, .6),
+        Frame(.34, .22, .62, .58),
+        Frame(.1, .5, .62, .48),
       ],
     ),
   ];

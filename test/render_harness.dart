@@ -19,6 +19,10 @@ Future<void> loadAppFonts() async {
     ('Amiri', 'assets/fonts/Amiri-Regular.ttf'),
     ('Tajawal', 'assets/fonts/Tajawal-Regular.ttf'),
     ('ArefRuqaa', 'assets/fonts/ArefRuqaa-Regular.ttf'),
+    ('Cairo', 'assets/fonts/Cairo-Variable.ttf'),
+    ('ReemKufi', 'assets/fonts/ReemKufi-Variable.ttf'),
+    ('Rakkas', 'assets/fonts/Rakkas-Regular.ttf'),
+    ('ElMessiri', 'assets/fonts/ElMessiri-Variable.ttf'),
     ('MaterialIcons', 'assets/fonts/MaterialIcons-Regular.otf'),
   ]) {
     final file = File(path);

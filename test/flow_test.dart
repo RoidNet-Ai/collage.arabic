@@ -82,7 +82,7 @@ void main() {
     expect(find.text('Frames'), findsOneWidget);
     // The grid builds lazily, so only the visible frames exist as widgets.
     expect(find.byType(TemplateThumb), findsWidgets);
-    expect(Templates.all.length, 24);
+    expect(Templates.all.length, 36);
     await shot(tester, boundary, 'collage-02-frames-en.png', pixelRatio: 1);
 
     await tester.tap(find.byType(TemplateThumb).first);
@@ -168,10 +168,13 @@ void main() {
     final locked = find.byWidgetPredicate(
       (widget) => widget is TemplateThumb && widget.locked,
     );
+    // The Pro frames sit below the eighteen free ones, and the grid builds
+    // lazily, so scroll until one exists.
+    for (var i = 0; i < 12 && locked.evaluate().isEmpty; i++) {
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
+      await tester.pumpAndSettle();
+    }
     expect(locked, findsWidgets);
-    // The Pro frames sit below the free ones in the grid.
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -700));
-    await tester.pumpAndSettle();
     await tester.ensureVisible(locked.first);
     await tester.pumpAndSettle();
     await tester.tap(locked.first);

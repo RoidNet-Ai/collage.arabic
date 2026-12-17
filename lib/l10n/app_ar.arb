@@ -12,14 +12,32 @@
   "@startCollage": {},
   "templatesTitle": "القوالب",
   "@templatesTitle": {},
-  "templatesIntro": "24 قالباً، منها 12 مجاناً، وكلها تُحفظ بجودة أصلية.",
-  "@templatesIntro": {},
+  "templatesIntro": "{frames} قالباً، منها {free} مجاناً، وكلها تُحفظ بجودة أصلية.",
+  "@templatesIntro": {
+    "placeholders": {
+      "frames": {
+        "type": "int"
+      },
+      "free": {
+        "type": "int"
+      }
+    }
+  },
   "free": "مجاني",
   "@free": {},
   "pro": "برو",
   "@pro": {},
-  "proTeaser": "12 قالباً إضافياً، وخطان إضافيان، وجميع الألوان، ومن دون إعلانات.",
-  "@proTeaser": {},
+  "proTeaser": "{proframes} قالباً إضافياً، و{profonts} خطوط إضافية، وجميع الألوان، ومن دون إعلانات.",
+  "@proTeaser": {
+    "placeholders": {
+      "proframes": {
+        "type": "int"
+      },
+      "profonts": {
+        "type": "int"
+      }
+    }
+  },
   "recent": "أحدث التصاميم",
   "@recent": {},
   "recentEmpty": "التصاميم التي تحفظها تظهر هنا، جاهزة للإرسال مرة أخرى.",
@@ -178,8 +196,14 @@
   "@proOwned": {},
   "benefitAds": "إزالة جميع الإعلانات",
   "@benefitAds": {},
-  "benefitFrames": "12 قالباً إضافياً",
-  "@benefitFrames": {},
+  "benefitFrames": "{proframes} قالباً إضافياً",
+  "@benefitFrames": {
+    "placeholders": {
+      "proframes": {
+        "type": "int"
+      }
+    }
+  },
   "benefitFonts": "خطان إضافيان للتعليق",
   "@benefitFonts": {},
   "benefitColours": "جميع ألوان الخلفية",
@@ -216,8 +240,17 @@
   },
   "proLockedTitle": "هذا القالب ضمن برو",
   "@proLockedTitle": {},
-  "proLockedBody": "القوالب المجانية تبقى مجانية. برو يضيف 12 قالباً وخطين إضافيين وجميع ألوان الخلفية، ويزيل الإعلانات.",
-  "@proLockedBody": {},
+  "proLockedBody": "القوالب المجانية تبقى مجانية. برو يضيف {proframes} قالباً و{profonts} خطوط إضافية وجميع ألوان الخلفية، ويزيل الإعلانات.",
+  "@proLockedBody": {
+    "placeholders": {
+      "proframes": {
+        "type": "int"
+      },
+      "profonts": {
+        "type": "int"
+      }
+    }
+  },
   "seePro": "عرض برو",
   "@seePro": {},
   "notNow": "ليس الآن",
@@ -319,5 +352,14 @@
   "seeAll": "عرض الكل",
   "@seeAll": {},
   "adLabel": "إعلان",
-  "@adLabel": {}
+  "@adLabel": {},
+  "adjustments": "التعديل",
+  "brightness": "الإضاءة",
+  "contrast": "التباين",
+  "warmth": "الدفء",
+  "flip": "انعكاس",
+  "resetAdjust": "إعادة ضبط التعديل",
+  "stickers": "الملصقات",
+  "reuseTitle": "القالب نفسه، صور جديدة",
+  "reuseBody": "بلمسة واحدة: آخر قالب وشكل وتعليق، وتختار الصور."
 }

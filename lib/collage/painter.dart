@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'crop.dart';
 import 'geometry.dart';
 import 'model.dart';
+import 'stickers.dart';
 import 'templates.dart';
 
 /// True when the first strongly-directional character is Arabic or Hebrew.
@@ -108,21 +109,49 @@ class CollagePainter extends CustomPainter {
     }
 
     if (image != null) {
+      final adjust = index < spec.adjusts.length
+          ? spec.adjusts[index]
+          : const PhotoAdjust();
+      // A quarter turn swaps the cell the crop is fitted to, so the picture
+      // fills the frame instead of hanging over its edge.
+      final cell = adjust.isRotated ? Size(rect.height, rect.width) : rect.size;
       final source = sourceRect(
         image: Size(image.width.toDouble(), image.height.toDouble()),
-        cell: rect.size,
+        cell: cell,
         crop: index < spec.crops.length ? spec.crops[index] : const Crop(),
       );
+      final paint = Paint()..filterQuality = FilterQuality.high;
+      final matrix = adjust.colourMatrix;
+      if (matrix != null) paint.colorFilter = ColorFilter.matrix(matrix);
       canvas.save();
       canvas.clipRRect(
         RRect.fromRectAndRadius(rect, Radius.circular(geometry.radius)),
       );
+      if (adjust.quarterTurns != 0 || adjust.flipH) {
+        canvas.translate(rect.center.dx, rect.center.dy);
+        canvas.rotate(adjust.quarterTurns * math.pi / 2);
+        if (adjust.flipH) canvas.scale(-1, 1);
+        canvas.translate(-rect.center.dx, -rect.center.dy);
+      }
       canvas.drawImageRect(
         image,
         source,
-        rect,
-        Paint()..filterQuality = FilterQuality.high,
+        Rect.fromCenter(
+          center: rect.center,
+          width: cell.width,
+          height: cell.height,
+        ),
+        paint,
       );
+      final sticker = index < spec.stickers.length ? spec.stickers[index] : null;
+      if (sticker != null) {
+        paintSticker(
+          canvas,
+          rect,
+          sticker,
+          spec.captionColour.withValues(alpha: 0.92),
+        );
+      }
       canvas.restore();
       return;
     }

@@ -2,11 +2,11 @@
 
 Build a photo collage in a minute: pick your photos, choose a frame, fit each picture, and save the collage at full quality. This photo collage maker is built for Arabic first, so captions shape correctly from right to left and the first photo lands in the top-right frame the way Arabic reads.
 
-✅ 24 photo collage frames: 12 free, from two photos to sixteen
+✅ 36 photo collage frames: 18 free, from two photos to sixteen
 ✅ Arabic captions in real Arabic fonts, and English captions that stay left to right
 ✅ Fit every photo in its frame: drag to move it, pinch to zoom, reset whenever you want
 ✅ Save your photo collage as JPG or PNG at up to 4096 px on the long side
-✅ Six free background colours, plus eight more with Pro
+✅ 10 free background colours, plus more with Pro
 ✅ Square, 4:5, 9:16 and 16:9 shapes for feed posts and stories
 ✅ Everything runs on your phone: it works without internet, with no account, no upload, no watermark
 
@@ -15,7 +15,7 @@ Build a photo collage in a minute: pick your photos, choose a frame, fit each pi
 Most collage makers treat Arabic as an afterthought: the caption comes out disconnected, and the photos fill the frames left to right even when the whole page reads the other way. This photo collage app places your pictures right to left, shapes the caption with the Arabic font you choose, and keeps an English caption reading left to right when you mix both.
 
 ✅ Photo order that follows the language: first photo top-right in Arabic, top-left in English
-✅ Almarai and Amiri caption fonts free; Tajawal and Aref Ruqaa with Pro
+✅ 4 Arabic caption fonts free, 8 in all
 ✅ Caption colour and size you can set to match the paper
 ✅ Swap any two frames when the order is not what you meant
 
@@ -39,8 +39,8 @@ Export at 1080, 2048, 3072 or 4096 px on the longest side. Every size is free, i
 ⭐ Pro
 
 ✅ Remove all ads
-✅ 12 more photo collage frames
-✅ Two more caption fonts
+✅ 18 more photo collage frames
+✅ 8 caption fonts
 ✅ All background colours
 
 📥 Start your first photo collage

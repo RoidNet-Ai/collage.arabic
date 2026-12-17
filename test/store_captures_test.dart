@@ -18,6 +18,7 @@ import 'package:shared_preferences_platform_interface/shared_preferences_async_p
 
 import 'package:collage_arabic/app_config.dart';
 import 'package:collage_arabic/collage/draft.dart';
+import 'package:collage_arabic/collage/files.dart';
 import 'package:collage_arabic/collage/export.dart';
 import 'package:collage_arabic/collage/model.dart';
 import 'package:collage_arabic/collage/sample_photos.dart';
@@ -161,6 +162,25 @@ void main() {
       await tester.tap(find.byIcon(Icons.settings_outlined));
       await tester.pumpAndSettle();
       await save(tester, locale, '10');
+
+      // 11 the home screen with the one-tap reuse card, which only exists
+      // after a save. The setup is written the way a save writes it.
+      await CollageFiles.keepSetup(
+        CollageDraft(
+          template: Templates.byId('trio_hero'),
+          rtl: locale == 'ar',
+        ).spec,
+      );
+      // A fresh scope and a fresh app: the settings screen above is where the
+      // last capture left the router, and the reuse card is read once.
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: boundary,
+          child: ProviderScope(key: UniqueKey(), child: const CollageApp()),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await save(tester, locale, '11');
 
       // The English set opens with the app's Arabic mode, which is the one
       // thing an English-first collage maker cannot show: the same collage

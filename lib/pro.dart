@@ -13,7 +13,7 @@ import 'upgrade/pro_store.dart';
 /// no ads.
 List<(IconData, String)> proBenefits(AppLocalizations l) => [
   (Icons.block, l.benefitAds),
-  (Icons.dashboard_customize_outlined, l.benefitFrames),
+  (Icons.dashboard_customize_outlined, l.proFramesBenefit),
   (Icons.text_fields, l.benefitFonts),
   (Icons.palette_outlined, l.benefitColours),
 ];

@@ -189,7 +189,7 @@ class _DoneProCard extends ConsumerWidget {
               ),
               const SizedBox(height: 6),
               Text(
-                context.l.proTeaser,
+                context.l.proMore,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                   height: 1.45,

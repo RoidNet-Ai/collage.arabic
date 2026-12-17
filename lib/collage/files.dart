@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../app_config.dart';
 import 'export.dart';
+import 'model.dart';
 import 'templates.dart';
 
 /// A collage this app saved, kept on the device so it can be sent again
@@ -156,6 +157,39 @@ abstract final class CollageFiles {
     return entry;
   }
 
+  /// The setup of the last collage saved on this device: the frame, the shape
+  /// and the caption style, with no photos in it. Enough to start the next
+  /// collage in one tap without asking a single question.
+  static Future<void> keepSetup(CollageSpec spec) async {
+    final setup = <String, Object?>{
+      'template': spec.template.id,
+      'shape': spec.shape.name,
+      'background': spec.background.toARGB32(),
+      'font': spec.fontFamily,
+      'caption': spec.caption,
+      'scale': spec.captionScale,
+      'colour': spec.captionColour.toARGB32(),
+    };
+    await SharedPreferencesAsync().setString(
+      AppConfig.lastSetupKey,
+      jsonEncode(setup),
+    );
+  }
+
+  static Future<LastSetup?> loadSetup() async {
+    try {
+      final raw = await SharedPreferencesAsync().getString(
+        AppConfig.lastSetupKey,
+      );
+      if (raw == null || raw.isEmpty) return null;
+      final decoded = jsonDecode(raw);
+      if (decoded is! Map) return null;
+      return LastSetup.fromJson(decoded);
+    } catch (_) {
+      return null;
+    }
+  }
+
   static Future<List<RecentCollage>> load() async {
     try {
       final raw = await SharedPreferencesAsync().getString(
@@ -190,5 +224,51 @@ abstract final class CollageFiles {
     } catch (_) {
       // A file that is already gone is the state we wanted anyway.
     }
+  }
+}
+
+/// What one tap brings back: the same frame, shape and caption style, with the
+/// photos left for the person to pick.
+class LastSetup {
+  const LastSetup({
+    required this.template,
+    required this.shape,
+    required this.background,
+    required this.fontFamily,
+    required this.caption,
+    required this.captionScale,
+    required this.captionColour,
+  });
+
+  final CollageTemplate template;
+  final CollageShape shape;
+  final Color background;
+  final String fontFamily;
+  final String caption;
+  final double captionScale;
+  final Color captionColour;
+
+  static LastSetup? fromJson(Map<dynamic, dynamic> raw) {
+    final id = raw['template'];
+    if (id is! String) return null;
+    final template = Templates.all.where((t) => t.id == id).firstOrNull;
+    if (template == null) return null;
+    final shapeName = raw['shape'];
+    final shape = CollageShape.values
+        .where((s) => s.name == shapeName)
+        .firstOrNull;
+    final background = raw['background'];
+    final colour = raw['colour'];
+    return LastSetup(
+      template: template,
+      shape: shape ?? CollageShape.portrait,
+      background: background is int
+          ? Color(background)
+          : freeBackgrounds.first,
+      fontFamily: raw['font'] as String? ?? CaptionFont.all.first.family,
+      caption: raw['caption'] as String? ?? '',
+      captionScale: (raw['scale'] as num?)?.toDouble() ?? 1,
+      captionColour: colour is int ? Color(colour) : captionColours.first,
+    );
   }
 }

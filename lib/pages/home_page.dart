@@ -18,6 +18,7 @@ import '../collage/template_thumb.dart';
 import '../collage/templates.dart';
 import '../pro.dart';
 import '../ui_shared.dart';
+import 'editor_page.dart';
 
 /// The studio's front door: one example collage, one button to start, the
 /// frames, and the three steps. Everything a first-time visitor needs is on
@@ -47,6 +48,7 @@ class HomePage extends ConsumerWidget {
     final theme = Theme.of(context);
     final recents =
         ref.watch(recentsProvider).asData?.value ?? const <RecentCollage>[];
+    final lastSetup = ref.watch(lastSetupProvider).asData?.value;
     return Scaffold(
       appBar: AppBar(
         title: Text(l.brand, style: theme.textTheme.labelLarge),
@@ -105,10 +107,23 @@ class HomePage extends ConsumerWidget {
                       ),
                     ],
                   ),
+                  if (lastSetup != null) ...[
+                    const SizedBox(height: 14),
+                    _ReuseCard(
+                      setup: lastSetup,
+                      onTap: () => context.push(
+                        '/editor',
+                        extra: EditorArgs(
+                          template: lastSetup.template,
+                          setup: lastSetup,
+                        ),
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 26),
                   SectionHeader(
                     title: l.templatesTitle,
-                    body: l.templatesIntro,
+                    body: l.framesIntro,
                     trailing: TextButton(
                       onPressed: () => context.push('/frames'),
                       child: Text(l.seeAll),
@@ -364,7 +379,7 @@ class _ProTeaser extends ConsumerWidget {
                         Text(context.l.proTitle, style: theme.textTheme.titleMedium),
                         const SizedBox(height: 4),
                         Text(
-                          context.l.proTeaser,
+                          context.l.proMore,
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: theme.colorScheme.onSurfaceVariant,
                             height: 1.45,
@@ -380,6 +395,63 @@ class _ProTeaser extends ConsumerWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// One tap back into the last collage's frame, shape and caption style, with
+/// the photos left to pick. It sits under the start button, never in front of
+/// it: the three steps stay the only path to a first save.
+class _ReuseCard extends StatelessWidget {
+  const _ReuseCard({required this.setup, required this.onTap});
+
+  final LastSetup setup;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Material(
+      color: scheme.surfaceContainerHighest.withValues(alpha: 0.5),
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 12, 12, 12),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 52,
+                height: 52,
+                child: TemplateThumb(
+                  template: setup.template,
+                  showCount: false,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(l.reuseTitle, style: theme.textTheme.titleSmall),
+                    const SizedBox(height: 2),
+                    Text(
+                      l.reuseBody,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right, color: scheme.onSurfaceVariant),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
