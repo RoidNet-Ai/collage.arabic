@@ -10,6 +10,7 @@ import '../collage/files.dart';
 import '../collage/geometry.dart';
 import '../collage/model.dart';
 import '../collage/painter.dart';
+import '../collage/sample_photos.dart';
 import '../collage/template_thumb.dart';
 import '../collage/templates.dart';
 import '../pro.dart';
@@ -50,7 +51,7 @@ class HomePage extends ConsumerWidget {
                   24,
                 ),
                 children: [
-                  _Hero(sample: Templates.byId('poster_three')),
+                  _Hero(sample: Templates.byId('trio_hero')),
                   const SizedBox(height: 20),
                   Text(l.heroTitle, style: theme.textTheme.displaySmall),
                   const SizedBox(height: 8),
@@ -140,8 +141,10 @@ class HomePage extends ConsumerWidget {
   }
 }
 
-/// A finished-looking collage built from the same painter the editor uses, so
-/// the promise on the front screen is the thing the app actually makes.
+/// The example collage on the front screen. It is the app's own painter, the
+/// app's own frames and the app's own drawn sample pictures, so what a visitor
+/// sees here is exactly what the app makes: a print of three pictures with an
+/// Arabic caption, in a white matte.
 class _Hero extends StatelessWidget {
   const _Hero({required this.sample});
 
@@ -151,84 +154,51 @@ class _Hero extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final dark = theme.brightness == Brightness.dark;
+    final rtl = context.isArabic;
     final spec = CollageSpec(
       template: sample,
       shape: CollageShape.portrait,
-      background: theme.brightness == Brightness.dark
-          ? scheme.surfaceContainerHigh
-          : const Color(0xFFFFFFFF),
+      background: dark ? scheme.surfaceContainerHigh : const Color(0xFFFFFFFF),
       crops: const [],
-      caption: '',
+      caption: rtl ? AppConfig.sampleCaptionAr : AppConfig.sampleCaptionEn,
       fontFamily: 'Almarai',
-      captionScale: 1,
-      captionColour: scheme.onSurface,
+      captionScale: 0.9,
+      captionColour: dark ? scheme.onSurface : AppConfig.ink,
     );
-    final geometry = CollageGeometry.forWidth(spec, 400);
+    final geometry = CollageGeometry.forWidth(spec, 360);
+    final drawn = SamplePhotos.all();
+    final ordered = <Bitmap?>[
+      ...(rtl ? drawn.reversed : drawn),
+    ];
     return Container(
+      height: 312,
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
+        color: dark ? scheme.surfaceContainerHigh : const Color(0xFFFFFFFF),
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: scheme.shadow.withValues(alpha: 0.16),
+            color: scheme.shadow.withValues(alpha: 0.18),
             blurRadius: 26,
             offset: const Offset(0, 12),
           ),
         ],
       ),
-      child: AspectRatio(
-        aspectRatio: 16 / 10,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(24),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              FittedBox(
-                fit: BoxFit.cover,
-                child: SizedBox(
-                  width: geometry.canvas.width,
-                  height: geometry.canvas.height,
-                  child: CustomPaint(
-                    painter: CollagePainter(
-                      spec: spec,
-                      images: List<Bitmap?>.filled(sample.photoCount, null),
-                      geometry: geometry,
-                      placeholderTints: placeholderTints(scheme),
-                    ),
-                  ),
-                ),
+      child: Center(
+        child: FittedBox(
+          fit: BoxFit.contain,
+          child: SizedBox(
+            width: geometry.canvas.width,
+            height: geometry.canvas.height,
+            child: CustomPaint(
+              painter: CollagePainter(
+                spec: spec,
+                images: ordered,
+                geometry: geometry,
+                rtl: rtl,
               ),
-              PositionedDirectional(
-                start: 14,
-                bottom: 14,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 7,
-                  ),
-                  decoration: BoxDecoration(
-                    color: scheme.surface.withValues(alpha: 0.92),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.auto_awesome,
-                        size: 14,
-                        color: scheme.primary,
-                      ),
-                      const SizedBox(width: 6),
-                      Text(
-                        context.l.frameCount('24'),
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),

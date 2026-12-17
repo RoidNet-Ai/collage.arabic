@@ -1,0 +1,98 @@
+// Visual pass: renders the screens and a real exported collage into /downloads
+// when VISUAL_QA is on, so a person can look at the pixels instead of trusting
+// a widget count. Off in a normal `flutter test`.
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+
+import 'package:collage_arabic/app_config.dart';
+import 'package:collage_arabic/collage/draft.dart';
+import 'package:collage_arabic/collage/export.dart';
+import 'package:collage_arabic/collage/model.dart';
+import 'package:collage_arabic/collage/photo_io.dart';
+import 'package:collage_arabic/collage/sample_photos.dart';
+import 'package:collage_arabic/collage/templates.dart';
+import 'package:collage_arabic/l10n/app_localizations.dart';
+import 'package:collage_arabic/main.dart';
+import 'package:collage_arabic/upgrade/pro_store.dart';
+
+import 'render_harness.dart';
+
+const boundary = ValueKey('capture');
+
+void main() {
+  setUp(() {
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
+    ProStore.instance.debugReset();
+  });
+
+  testWidgets('the frames screen reads in Arabic alone', (tester) async {
+    await tester.runAsync(loadAppFonts);
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    tester.platformDispatcher.localeTestValue = const Locale('ar');
+    addTearDown(tester.platformDispatcher.clearLocaleTestValue);
+
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: boundary,
+        child: const ProviderScope(child: CollageApp()),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ابدأ كولاج').first);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('photos'), findsNothing);
+    expect(find.textContaining('صور'), findsWidgets);
+    await shot(tester, boundary, 'collage-08-frames-ar.png', pixelRatio: 1);
+  });
+
+  testWidgets('a finished collage comes out of the real export path', (
+    tester,
+  ) async {
+    await tester.runAsync(loadAppFonts);
+    final samples = SamplePhotos.all();
+    final draft = CollageDraft(
+      template: Templates.byId('trio_hero'),
+      rtl: true,
+      shape: CollageShape.portrait,
+    );
+    draft.setCaption(AppConfig.sampleCaptionAr);
+    draft.setPhoto(0, await photoFrom(tester, samples[0]));
+    draft.setPhoto(1, await photoFrom(tester, samples[1]));
+    draft.setPhoto(2, await photoFrom(tester, samples[2]));
+
+    final result = await tester.runAsync(
+      () => renderCollage(
+        spec: draft.spec,
+        photos: draft.photos,
+        longSide: 1400,
+        format: CollageFormat.jpg,
+        rtl: true,
+      ),
+    );
+    expect(result, isNotNull);
+    if (const bool.fromEnvironment('VISUAL_QA')) {
+      File('/downloads/collage-09-export-sample.jpg')
+          .writeAsBytesSync(result!.bytes);
+    }
+    expect(result!.width, greaterThan(900));
+  });
+}
+
+/// Turns a drawn sample into the same [Photo] a picked file becomes: encoded
+/// to PNG bytes, then read back through the app's own loader.
+Future<Photo> photoFrom(WidgetTester tester, Bitmap image) async {
+  final photo = await tester.runAsync(() async {
+    final data = await image.toByteData(format: ui.ImageByteFormat.png);
+    return loadPhoto(data!.buffer.asUint8List());
+  });
+  return photo!;
+}

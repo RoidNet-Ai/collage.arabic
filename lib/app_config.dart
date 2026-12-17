@@ -69,6 +69,11 @@ abstract final class AppConfig {
   static Uri get privacy => portfolioPrivacy;
 
   /// Short, plain-language version used by the About screen.
+  /// The caption the front screen shows in its example collage. It is content
+  /// for the picture, not UI copy, so it lives with the app's own values.
+  static const sampleCaptionEn = 'Sweet moments';
+  static const sampleCaptionAr = 'لحظات حلوة';
+
   static const appStoreId = '';
 
   /// Where a rate prompt should land: the App Store on iOS once the record
