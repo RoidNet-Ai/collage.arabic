@@ -26,7 +26,14 @@ import 'sheets.dart';
 /// reading order, so the first picture a person adds lands in the top-right
 /// frame in Arabic and the top-left in English.
 class EditorPage extends ConsumerStatefulWidget {
-  const EditorPage({super.key, required this.template, this.debugPhotos});
+  const EditorPage({
+    super.key,
+    required this.template,
+    this.debugPhotos,
+    this.debugCaption,
+    this.debugShape,
+    this.debugSelect = false,
+  });
 
   final CollageTemplate template;
 
@@ -34,6 +41,17 @@ class EditorPage extends ConsumerStatefulWidget {
   /// render a finished-looking collage without a gallery.
   @visibleForTesting
   final List<Photo>? debugPhotos;
+
+  /// Test seams for the store captures: a caption and a shape to open with.
+  @visibleForTesting
+  final String? debugCaption;
+  @visibleForTesting
+  final CollageShape? debugShape;
+
+  /// Test seam: select the first filled frame, so a capture can show the crop
+  /// sheet without a tap that depends on where the canvas landed.
+  @visibleForTesting
+  final bool debugSelect;
 
   @override
   ConsumerState<EditorPage> createState() => _EditorPageState();
@@ -59,7 +77,10 @@ class _EditorPageState extends ConsumerState<EditorPage> {
     final debugPhotos = widget.debugPhotos;
     if (!_seeded && debugPhotos != null && debugPhotos.isNotEmpty) {
       _seeded = true;
+      if (widget.debugShape != null) draft.setShape(widget.debugShape!);
+      if (widget.debugCaption != null) draft.setCaption(widget.debugCaption!);
       draft.fillPhotos(debugPhotos);
+      if (widget.debugSelect) draft.select(0);
     }
   }
 

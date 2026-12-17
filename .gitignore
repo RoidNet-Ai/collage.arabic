@@ -46,3 +46,7 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# the store sheet imports python, so a render writes bytecode
+__pycache__/
+*.pyc

@@ -134,15 +134,15 @@ ThemeData buildTheme(Brightness brightness) {
         seedColor: AppConfig.seed,
         brightness: brightness,
       ).copyWith(
-        primary: dark ? const Color(0xFFE7B49E) : const Color(0xFF8A3A2E),
+        primary: dark ? const Color(0xFFE7B49E) : AppConfig.plum,
         onPrimary: dark ? const Color(0xFF3A160F) : Colors.white,
-        secondary: dark ? const Color(0xFFE9C07A) : const Color(0xFFA9651F),
+        secondary: dark ? const Color(0xFFE9C07A) : AppConfig.amber,
         onSecondary: dark ? const Color(0xFF3A2A10) : Colors.white,
         surface: dark ? const Color(0xFF17110E) : AppConfig.paper,
         onSurface: dark ? const Color(0xFFF6EDE3) : AppConfig.ink,
         surfaceContainerLow: dark
             ? const Color(0xFF211913)
-            : const Color(0xFFF4EADD),
+            : AppConfig.cream,
         surfaceContainerHigh: dark
             ? const Color(0xFF2B211A)
             : const Color(0xFFEFE2D2),

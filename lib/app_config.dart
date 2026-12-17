@@ -14,8 +14,11 @@ abstract final class AppConfig {
   /// RoidNet app: this one is a print studio, not a utility screen.
   static const seed = Color(0xFF8A3A2E);
   static const paper = Color(0xFFFBF4EA);
+  static const cream = Color(0xFFF4EADD);
+  static const plum = Color(0xFF8A3A2E);
   static const ink = Color(0xFF241A14);
   static const ochre = Color(0xFFD9903F);
+  static const amber = Color(0xFFA9651F);
 
   static const pageWidth = 640.0;
   static const pagePadding = 20.0;

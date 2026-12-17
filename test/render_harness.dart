@@ -104,3 +104,13 @@ Future<Photo> syntheticPhoto(
   );
   return photo!;
 }
+
+/// Turns a drawn sample into the same [Photo] a picked file becomes: encoded to
+/// PNG bytes, then read back through the app's own loader.
+Future<Photo> photoFrom(WidgetTester tester, Bitmap image) async {
+  final photo = await tester.runAsync(() async {
+    final data = await image.toByteData(format: ui.ImageByteFormat.png);
+    return loadPhoto(data!.buffer.asUint8List());
+  });
+  return photo!;
+}

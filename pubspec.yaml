@@ -32,7 +32,10 @@ flutter:
   generate: true
   uses-material-design: true
   assets:
-    - assets/fonts/
+    - assets/fonts/Almarai-OFL.txt
+    - assets/fonts/OFL-Amiri.txt
+    - assets/fonts/OFL-ArefRuqaa.txt
+    - assets/fonts/OFL-Tajawal.txt
   fonts:
     - family: Almarai
       fonts:

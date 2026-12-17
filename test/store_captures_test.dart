@@ -1,0 +1,268 @@
+// Writes the raw screens the store sheet composes around.
+//
+//     flutter test --dart-define=CAPTURES=true test/store_captures_test.dart
+//
+// Each capture is a real app screen at 1179x2556, in both locales, written to
+// fastlane/screenshots/<locale>/raw/NN.png. store/make_art.py refuses a capture
+// that is not declared ok in store/captures.json, so this file and that one
+// move together.
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/rendering.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+
+import 'package:collage_arabic/app_config.dart';
+import 'package:collage_arabic/collage/draft.dart';
+import 'package:collage_arabic/collage/export.dart';
+import 'package:collage_arabic/collage/model.dart';
+import 'package:collage_arabic/collage/sample_photos.dart';
+import 'package:collage_arabic/collage/templates.dart';
+import 'package:collage_arabic/l10n/app_localizations.dart';
+import 'package:collage_arabic/main.dart';
+import 'package:collage_arabic/pages/done_page.dart';
+import 'package:collage_arabic/pages/editor_page.dart';
+import 'package:collage_arabic/ui_shared.dart';
+import 'package:collage_arabic/upgrade/pro_store.dart';
+
+import 'render_harness.dart';
+
+const boundary = ValueKey('capture');
+const _on = bool.fromEnvironment('CAPTURES');
+const _shot = {'en': 'en-US', 'ar': 'ar-SA'};
+
+void main() {
+  setUp(() {
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
+    ProStore.instance.debugReset();
+  });
+
+  for (final locale in ['en', 'ar']) {
+    testWidgets('captures for $locale', (tester) async {
+      await tester.runAsync(loadAppFonts);
+      tester.view.physicalSize = const Size(1179, 2556);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      tester.platformDispatcher.localeTestValue = Locale(locale);
+      addTearDown(tester.platformDispatcher.clearLocaleTestValue);
+
+      final caption = locale == 'ar'
+          ? AppConfig.sampleCaptionAr
+          : AppConfig.sampleCaptionEn;
+      // The English screen proves the other half of the promise: an Arabic
+      // caption shapes correctly even when the interface is English.
+      const heroCaption = AppConfig.sampleCaptionAr;
+      final samples = SamplePhotos.all();
+      // Fresh decodes each time: a draft owns its photos and disposes them when
+      // its screen goes away, so a shared list would hand a later screen a
+      // disposed bitmap.
+      Future<List<Photo>> makePhotos() async => [
+        for (final image in samples.take(3)) await photoFrom(tester, image),
+      ];
+      var photos = await makePhotos();
+
+      // 01 the collage itself: first photo top right, Arabic caption.
+      await pumpEditor(
+        tester,
+        locale: locale,
+        template: Templates.byId('trio_hero'),
+        photos: photos,
+        caption: heroCaption,
+        select: true,
+      );
+      await save(tester, locale, '01');
+
+      // 02 the frame sheet, with the shape chips.
+      await tester.tap(find.byIcon(Icons.dashboard_customize_outlined));
+      await tester.pumpAndSettle();
+      await save(tester, locale, '02');
+      await close(tester);
+
+      // 03 the crop sheet for the selected frame.
+      await tester.tap(find.byIcon(Icons.crop_free));
+      await tester.pumpAndSettle();
+      await save(tester, locale, '03');
+      await close(tester);
+
+      // 04 the caption sheet with the Arabic fonts.
+      await tester.tap(find.byIcon(Icons.text_fields));
+      await tester.pumpAndSettle();
+      await save(tester, locale, '04');
+      await close(tester);
+
+      // 05 the export sheet: format and size, all free.
+      await tester.tap(find.byIcon(Icons.download_outlined).first);
+      await tester.pumpAndSettle();
+      await save(tester, locale, '05');
+      await close(tester);
+
+      // 06 the saved screen, from a real export of the same collage.
+      photos = await makePhotos();
+      final draft = CollageDraft(
+        template: Templates.byId('trio_hero'),
+        rtl: locale == 'ar',
+      );
+      draft.setCaption(caption);
+      for (var i = 0; i < photos.length; i++) {
+        draft.setPhoto(i, photos[i]);
+      }
+      final result = await tester.runAsync(
+        () => renderCollage(
+          spec: draft.spec,
+          photos: draft.photos,
+          longSide: 1400,
+          format: CollageFormat.jpg,
+          rtl: locale == 'ar',
+        ),
+      );
+      await pumpPage(
+        tester,
+        locale,
+        DonePage(
+          args: DoneArgs(
+            result: result!,
+            name: 'collage-sample.jpg',
+            template: draft.template,
+          ),
+        ),
+      );
+      await save(tester, locale, '06');
+
+      // 07 the home screen.
+      await pumpApp(tester, locale);
+      await save(tester, locale, '07');
+
+      // 08 the whole frame set.
+      await tester.tap(find.byType(FilledButton).first);
+      await tester.pumpAndSettle();
+      await save(tester, locale, '08');
+
+      // 09 the background colours, back in the editor.
+      photos = await makePhotos();
+      await pumpEditor(
+        tester,
+        locale: locale,
+        template: Templates.byId('trio_hero'),
+        photos: photos,
+        caption: caption,
+      );
+      await tester.tap(find.byIcon(Icons.palette_outlined));
+      await tester.pumpAndSettle();
+      await save(tester, locale, '09');
+      await close(tester);
+
+      // 10 settings: language and appearance.
+      await pumpApp(tester, locale);
+      await tester.tap(find.byIcon(Icons.settings_outlined));
+      await tester.pumpAndSettle();
+      await save(tester, locale, '10');
+
+      // The English set opens with the app's Arabic mode, which is the one
+      // thing an English-first collage maker cannot show: the same collage
+      // with the first photo top right and an Arabic caption. Written last so
+      // the screens above stay in the locale under test.
+      if (locale == 'en') {
+        photos = await makePhotos();
+        await pumpEditor(
+          tester,
+          locale: 'ar',
+          template: Templates.byId('trio_hero'),
+          photos: photos,
+          caption: heroCaption,
+          select: true,
+        );
+        await save(tester, 'en', '01_ar_mode');
+      }
+    });
+  }
+}
+
+Future<void> save(WidgetTester tester, String locale, String name) async {
+  if (!_on) return;
+  final render = tester.renderObject<RenderRepaintBoundary>(
+    find.byKey(boundary),
+  );
+  final image = await tester.runAsync(() => render.toImage(pixelRatio: 3));
+  final png = await tester.runAsync(
+    () => image!.toByteData(format: ui.ImageByteFormat.png),
+  );
+  image!.dispose();
+  final dir = Directory('fastlane/screenshots/${_shot[locale]}/raw')
+    ..createSync(recursive: true);
+  File('${dir.path}/$name.png').writeAsBytesSync(png!.buffer.asUint8List());
+}
+
+/// Closes a modal sheet by tapping the barrier above it.
+Future<void> close(WidgetTester tester) async {
+  await tester.tapAt(const Offset(6, 6));
+  await tester.pumpAndSettle();
+}
+
+Future<void> pumpApp(WidgetTester tester, String locale) async {
+  await tester.pumpWidget(
+    RepaintBoundary(
+      key: boundary,
+      child: const ProviderScope(child: CollageApp()),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+Future<void> pumpPage(
+  WidgetTester tester,
+  String locale,
+  Widget page,
+) async {
+  await tester.pumpWidget(
+    RepaintBoundary(
+      key: boundary,
+      child: ProviderScope(
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          locale: Locale(locale),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          theme: buildTheme(Brightness.light),
+          home: page,
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+Future<void> pumpEditor(
+  WidgetTester tester, {
+  required String locale,
+  required CollageTemplate template,
+  required List<Photo> photos,
+  String? caption,
+  bool select = false,
+}) async {
+  await tester.pumpWidget(
+    RepaintBoundary(
+      key: boundary,
+      child: ProviderScope(
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          locale: Locale(locale),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          theme: buildTheme(Brightness.light),
+          home: EditorPage(
+            template: template,
+            debugPhotos: photos,
+            debugCaption: caption,
+            debugSelect: select,
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}

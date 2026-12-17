@@ -2,7 +2,6 @@
 // when VISUAL_QA is on, so a person can look at the pixels instead of trusting
 // a widget count. Off in a normal `flutter test`.
 import 'dart:io';
-import 'dart:ui' as ui;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,7 +13,6 @@ import 'package:collage_arabic/app_config.dart';
 import 'package:collage_arabic/collage/draft.dart';
 import 'package:collage_arabic/collage/export.dart';
 import 'package:collage_arabic/collage/model.dart';
-import 'package:collage_arabic/collage/photo_io.dart';
 import 'package:collage_arabic/collage/sample_photos.dart';
 import 'package:collage_arabic/collage/templates.dart';
 import 'package:collage_arabic/main.dart';
@@ -110,14 +108,4 @@ void main() {
           .writeAsBytesSync(story.bytes);
     }
   });
-}
-
-/// Turns a drawn sample into the same [Photo] a picked file becomes: encoded
-/// to PNG bytes, then read back through the app's own loader.
-Future<Photo> photoFrom(WidgetTester tester, Bitmap image) async {
-  final photo = await tester.runAsync(() async {
-    final data = await image.toByteData(format: ui.ImageByteFormat.png);
-    return loadPhoto(data!.buffer.asUint8List());
-  });
-  return photo!;
 }
