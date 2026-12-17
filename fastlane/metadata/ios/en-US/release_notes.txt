@@ -1,0 +1,5 @@
+Version 1.0
+- 24 frames with Arabic captions, right-to-left photo order
+- Per-photo crop with drag and pinch
+- Save as JPG or PNG up to 4096 px, on the device
+- Arabic and English interface, light and dark

@@ -1,11 +1,14 @@
 import 'dart:io';
 
+import 'package:path/path.dart' as p;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../ads/banner_ad_bar.dart';
 import '../app_config.dart';
+import '../collage/export.dart';
 import '../collage/files.dart';
 import '../collage/geometry.dart';
 import '../collage/model.dart';
@@ -21,6 +24,22 @@ import '../ui_shared.dart';
 /// this screen without a tutorial.
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
+
+  /// A saved collage is worth keeping only if it can go out again, so a tap on
+  /// a recent thumbnail opens the share sheet with that file.
+  Future<void> _sendRecent(BuildContext context, RecentCollage entry) async {
+    final l = context.l;
+    try {
+      final bytes = await entry.file.readAsBytes();
+      await CollageFiles.share(
+        bytes: bytes,
+        name: p.basename(entry.path),
+        format: entry.format == 'png' ? CollageFormat.png : CollageFormat.jpg,
+      );
+    } catch (_) {
+      if (context.mounted) notice(context, l.openFailed);
+    }
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -127,7 +146,10 @@ class HomePage extends ConsumerWidget {
                     title: l.recent,
                     body: recents.isEmpty ? l.recentEmpty : null,
                   ),
-                  _RecentStrip(recents: recents),
+                  _RecentStrip(
+                    recents: recents,
+                    onSend: (entry) => _sendRecent(context, entry),
+                  ),
                   const SizedBox(height: 20),
                   const _ProTeaser(),
                 ],
@@ -250,9 +272,10 @@ class _Step extends StatelessWidget {
 }
 
 class _RecentStrip extends StatelessWidget {
-  const _RecentStrip({required this.recents});
+  const _RecentStrip({required this.recents, required this.onSend});
 
   final List<RecentCollage> recents;
+  final void Function(RecentCollage) onSend;
 
   @override
   Widget build(BuildContext context) {
@@ -281,19 +304,23 @@ class _RecentStrip extends StatelessWidget {
         separatorBuilder: (_, _) => const SizedBox(width: 10),
         itemBuilder: (context, index) {
           final entry = recents[index];
-          return ClipRRect(
+          return InkWell(
+            onTap: () => onSend(entry),
             borderRadius: BorderRadius.circular(14),
-            child: SizedBox(
-              width: 86,
-              height: 108,
-              child: Image.file(
-                File(entry.path),
-                fit: BoxFit.cover,
-                errorBuilder: (context, _, _) => ColoredBox(
-                  color: Theme.of(context).colorScheme.surfaceContainerHigh,
-                  child: Icon(
-                    Icons.broken_image_outlined,
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: SizedBox(
+                width: 86,
+                height: 108,
+                child: Image.file(
+                  File(entry.path),
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, _, _) => ColoredBox(
+                    color: Theme.of(context).colorScheme.surfaceContainerHigh,
+                    child: Icon(
+                      Icons.broken_image_outlined,
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
                   ),
                 ),
               ),
