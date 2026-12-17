@@ -44,7 +44,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('ابدأ كولاج').first);
+    await tester.tap(find.text('ابدأ دمج الصور').first);
     await tester.pumpAndSettle();
     expect(find.textContaining('photos'), findsNothing);
     expect(find.textContaining('صور'), findsWidgets);

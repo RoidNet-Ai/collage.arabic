@@ -15,14 +15,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tagline => 'قوالب وخطوط عربية وحفظ بجودة أصلية. كل شيء على هاتفك.';
 
   @override
-  String get heroTitle => 'كولاج جاهز في دقيقة';
+  String get heroTitle => 'دمج صورك في دقيقة';
 
   @override
   String get heroBody =>
-      'اختر صورك، واختر القالب، واضبط كل صورة، ثم احفظ. لا تخرج أي صورة من هاتفك.';
+      'اختر صورك، واختر القالب، واضبط كل صورة، ثم احفظ. صورك تبقى على هاتفك: يعمل بلا إنترنت، وبلا حساب.';
 
   @override
-  String get startCollage => 'ابدأ كولاج';
+  String get startCollage => 'ابدأ دمج الصور';
 
   @override
   String get templatesTitle => 'القوالب';
@@ -142,7 +142,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get export => 'حفظ';
 
   @override
-  String get exportTitle => 'حفظ الكولاج';
+  String get exportTitle => 'حفظ الصورة المدموجة';
 
   @override
   String get formatLabel => 'الصيغة';
@@ -163,16 +163,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get saved => 'تم الحفظ على جهازك.';
 
   @override
-  String get exportError => 'تعذر حفظ الكولاج. حاول مرة أخرى.';
+  String get exportError => 'تعذر حفظ الصورة المدموجة. حاول مرة أخرى.';
 
   @override
-  String get savedTitle => 'تم حفظ كولاجك';
+  String get savedTitle => 'تم حفظ صورتك المدموجة';
 
   @override
   String get savedBody => 'تجده في المعرض، وفي أحدث التصاميم داخل التطبيق.';
 
   @override
-  String get newCollage => 'كولاج جديد';
+  String get newCollage => 'دمج جديد';
 
   @override
   String get shareError => 'تعذر الإرسال. حاول مرة أخرى.';
@@ -223,7 +223,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get discardTitle => 'الخروج بلا حفظ؟';
 
   @override
-  String get discardBody => 'لم يُحفظ الكولاج بعد.';
+  String get discardBody => 'لم تُحفظ الصورة المدموجة بعد.';
 
   @override
   String get discard => 'خروج';
@@ -428,7 +428,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aboutBody =>
-      'استوديو لتصميم الكولاج بخطوط عربية وإنجليزية. تُقرأ الصور من معرضك وتُرتب وتُحفظ على هذا الجهاز فقط. لا يوجد حساب، ولا خادم، ولا تتبع لما تصممه.';
+      'استوديو لدمج الصور بخطوط عربية وإنجليزية. تُقرأ الصور من معرضك وتُرتب وتُحفظ على هذا الجهاز فقط. لا يوجد حساب، ولا خادم، ولا تتبع لما تصممه.';
 
   @override
   String get privacyBody =>

@@ -8,7 +8,7 @@ Build a photo collage in a minute: pick your photos, choose a frame, fit each pi
 ✅ Save your photo collage as JPG or PNG at up to 4096 px on the long side
 ✅ Six free background colours, plus eight more with Pro
 ✅ Square, 4:5, 9:16 and 16:9 shapes for feed posts and stories
-✅ Everything runs on your phone: no account, no upload, no watermark
+✅ Everything runs on your phone: it works without internet, with no account, no upload, no watermark
 
 🖼️ A photo collage maker that takes Arabic seriously
 

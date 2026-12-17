@@ -100,8 +100,8 @@ void main() {
     phone(tester);
     await pumpApp(tester, locale: 'ar');
 
-    expect(find.text('ابدأ كولاج'), findsWidgets);
-    expect(Directionality.of(tester.element(find.text('ابدأ كولاج').first)),
+    expect(find.text('ابدأ دمج الصور'), findsWidgets);
+    expect(Directionality.of(tester.element(find.text('ابدأ دمج الصور').first)),
         TextDirection.rtl);
     await shot(tester, boundary, 'collage-04-home-ar.png', pixelRatio: 1);
   });
