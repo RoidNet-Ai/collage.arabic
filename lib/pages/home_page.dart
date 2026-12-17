@@ -167,7 +167,7 @@ class _Hero extends StatelessWidget {
       captionColour: dark ? scheme.onSurface : AppConfig.ink,
     );
     final geometry = CollageGeometry.forWidth(spec, 360);
-    final drawn = SamplePhotos.all();
+    final drawn = SamplePhotos.all().take(sample.photoCount).toList();
     final ordered = <Bitmap?>[
       ...(rtl ? drawn.reversed : drawn),
     ];

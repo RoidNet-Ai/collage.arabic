@@ -17,7 +17,6 @@ import 'package:collage_arabic/collage/model.dart';
 import 'package:collage_arabic/collage/photo_io.dart';
 import 'package:collage_arabic/collage/sample_photos.dart';
 import 'package:collage_arabic/collage/templates.dart';
-import 'package:collage_arabic/l10n/app_localizations.dart';
 import 'package:collage_arabic/main.dart';
 import 'package:collage_arabic/upgrade/pro_store.dart';
 
@@ -60,14 +59,19 @@ void main() {
     await tester.runAsync(loadAppFonts);
     final samples = SamplePhotos.all();
     final draft = CollageDraft(
-      template: Templates.byId('trio_hero'),
+      template: Templates.byId('quad_grid'),
       rtl: true,
       shape: CollageShape.portrait,
     );
     draft.setCaption(AppConfig.sampleCaptionAr);
-    draft.setPhoto(0, await photoFrom(tester, samples[0]));
-    draft.setPhoto(1, await photoFrom(tester, samples[1]));
-    draft.setPhoto(2, await photoFrom(tester, samples[2]));
+    // Filled in reading order, which is right to left here: photo 1 must land
+    // in the top-right frame. The sample proves that or it proves nothing.
+    final placed = draft.fillPhotos([
+      for (final image in samples.take(4)) await photoFrom(tester, image),
+    ]);
+    expect(placed, 4);
+    expect(draft.photos[1], isNotNull, reason: 'top-right frame is photo 1');
+    expect(draft.photos[0], isNotNull, reason: 'top-left frame is photo 2');
 
     final result = await tester.runAsync(
       () => renderCollage(

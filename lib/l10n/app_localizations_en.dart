@@ -30,7 +30,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get templatesIntro =>
-      '24 frames. Twelve are free, and every one saves at full quality.';
+      '24 frames, 12 of them free, and every one saves at full quality.';
 
   @override
   String get free => 'Free';

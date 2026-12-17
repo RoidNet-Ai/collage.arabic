@@ -134,7 +134,7 @@ abstract class AppLocalizations {
   /// No description provided for @templatesIntro.
   ///
   /// In en, this message translates to:
-  /// **'24 frames. Twelve are free, and every one saves at full quality.'**
+  /// **'24 frames, 12 of them free, and every one saves at full quality.'**
   String get templatesIntro;
 
   /// No description provided for @free.

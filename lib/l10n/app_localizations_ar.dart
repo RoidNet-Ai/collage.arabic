@@ -29,7 +29,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get templatesIntro =>
-      '24 قالب. اثنا عشر مجاناً، وكلها تنحفظ بجودة أصلية.';
+      '24 قالباً، منها 12 مجاناً، وكلها تُحفظ بجودة أصلية.';
 
   @override
   String get free => 'مجاني';

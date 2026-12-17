@@ -20,6 +20,7 @@ abstract final class SamplePhotos {
     _draw(_sunset, const Size(720, 900)),
     _draw(_textile, const Size(720, 900)),
     _draw(_coffee, const Size(720, 900)),
+    _draw(_arches, const Size(720, 900)),
   ];
 
   static Bitmap _draw(void Function(Canvas, Size) scene, Size size) {
@@ -118,6 +119,37 @@ abstract final class SamplePhotos {
       Rect.fromLTWH(0, size.height * 0.94, size.width, size.height * 0.06),
       border,
     );
+  }
+
+  /// A row of arches, the shape a courtyard or a printed card is built from.
+  static void _arches(Canvas canvas, Size size) {
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()..color = const Color(0xFF2F3E46),
+    );
+    final paint = Paint()..color = const Color(0xFFD9A85F);
+    final width = size.width / 4;
+    for (var i = 0; i < 4; i++) {
+      final left = i * width;
+      final arch = Path()
+        ..moveTo(left, size.height)
+        ..lineTo(left, size.height * 0.55)
+        ..arcTo(
+          Rect.fromLTWH(left, size.height * 0.55 - width / 2, width, width),
+          math.pi,
+          math.pi,
+          false,
+        )
+        ..lineTo(left + width, size.height)
+        ..close();
+      canvas.drawPath(arch, paint);
+      // A thin line at the springing keeps the row reading as arches rather
+      // than as scallops.
+      canvas.drawRect(
+        Rect.fromLTWH(left, size.height * 0.55, width, size.height * 0.012),
+        Paint()..color = const Color(0xFF2F3E46),
+      );
+    }
   }
 
   /// A cup on a saucer, the way a still life is set up.
