@@ -12,14 +12,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get brand => 'دمج الصور بالعربي';
 
   @override
-  String get tagline => 'قوالب وخطوط عربية وحفظ بجودة أصلية. كل شي على جوالك.';
+  String get tagline => 'قوالب وخطوط عربية وحفظ بجودة أصلية. كل شيء على هاتفك.';
 
   @override
-  String get heroTitle => 'كولاج جاهز بدقيقة';
+  String get heroTitle => 'كولاج جاهز في دقيقة';
 
   @override
   String get heroBody =>
-      'اختار صورك، اختار القالب، ظبّط كل صورة، وبعدها احفظ. ولا صورة بتطلع من جوالك.';
+      'اختر صورك، واختر القالب، واضبط كل صورة، ثم احفظ. لا تخرج أي صورة من هاتفك.';
 
   @override
   String get startCollage => 'ابدأ كولاج';
@@ -39,34 +39,35 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get proTeaser =>
-      '12 قالب إضافي، خطين إضافيين، كل الألوان، وبلا إعلانات.';
+      '12 قالباً إضافياً، وخطان إضافيان، وجميع الألوان، ومن دون إعلانات.';
 
   @override
-  String get recent => 'آخر الكولاجات';
+  String get recent => 'أحدث التصاميم';
 
   @override
   String get recentEmpty =>
-      'الكولاجات اللي تحفظها بتضل هنا، جاهزة ترسلها بسرعة.';
+      'التصاميم التي تحفظها تظهر هنا، جاهزة للإرسال مرة أخرى.';
 
   @override
-  String get howTitle => 'كيف بيشتغل';
+  String get howTitle => 'كيف يعمل التطبيق';
 
   @override
-  String get how1 => 'اختار الصور من المعرض أو الكاميرا.';
+  String get how1 => 'اختر الصور من المعرض أو الكاميرا.';
 
   @override
   String get how2 =>
-      'ظبّط كل صورة بقالبها: اسحب لتحرّكها، وقرّب بإصبعين للتكبير.';
+      'اضبط كل صورة داخل قالبها: اسحب لتحريكها، واقرص بإصبعيك للتكبير.';
 
   @override
-  String get how3 => 'احفظ JPG أو PNG بجودة أصلية، وبعدها ارسلها وين ما بدك.';
+  String get how3 =>
+      'احفظ بصيغة JPG أو PNG بجودة أصلية، ثم أرسلها إلى أي تطبيق.';
 
   @override
   String get privacyLine =>
-      'على جوالك فقط. بلا حساب، بلا رفع، وبلا علامة مائية.';
+      'على هاتفك فقط. بلا حساب، وبلا رفع، وبلا علامة مائية.';
 
   @override
-  String get openPro => 'شوف برو';
+  String get openPro => 'عرض برو';
 
   @override
   String get settings => 'الإعدادات';
@@ -90,7 +91,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get themeLight => 'فاتح';
 
   @override
-  String get themeDark => 'غامق';
+  String get themeDark => 'داكن';
 
   @override
   String get photos => 'الصور';
@@ -99,7 +100,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get layoutTool => 'القالب';
 
   @override
-  String get caption => 'العنوان';
+  String get caption => 'التعليق';
 
   @override
   String get background => 'الخلفية';
@@ -111,22 +112,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get addPhoto => 'أضف صورة';
 
   @override
-  String get replacePhoto => 'بدّل الصورة';
+  String get replacePhoto => 'استبدال الصورة';
 
   @override
-  String get removePhoto => 'شيل الصورة';
+  String get removePhoto => 'حذف الصورة';
 
   @override
-  String get fitPhoto => 'رجّع القص';
+  String get fitPhoto => 'إعادة ضبط القص';
 
   @override
-  String get swapPhoto => 'بدّل مع قالب ثاني';
+  String get swapPhoto => 'استبدال مع قالب آخر';
 
   @override
-  String get swapHint => 'اضغط على القالب اللي بدك تبدّل معه.';
+  String get swapHint => 'اضغط على القالب الذي تريد الاستبدال معه.';
 
   @override
-  String get choosePhotos => 'اختار الصور';
+  String get choosePhotos => 'اختيار الصور';
 
   @override
   String get fromGallery => 'المعرض';
@@ -135,13 +136,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get fromCamera => 'الكاميرا';
 
   @override
-  String get emptyHint => 'اضغط على أي قالب لتحط صورة.';
+  String get emptyHint => 'اضغط على أي قالب لإضافة صورة.';
 
   @override
-  String get export => 'احفظ';
+  String get export => 'حفظ';
 
   @override
-  String get exportTitle => 'احفظ الكولاج';
+  String get exportTitle => 'حفظ الكولاج';
 
   @override
   String get formatLabel => 'الصيغة';
@@ -153,31 +154,31 @@ class AppLocalizationsAr extends AppLocalizations {
   String get fullQuality => 'جودة أصلية';
 
   @override
-  String get saveToDevice => 'احفظ على الجهاز';
+  String get saveToDevice => 'حفظ على الجهاز';
 
   @override
-  String get share => 'ارسل';
+  String get share => 'مشاركة';
 
   @override
-  String get saved => 'انحفظ على جهازك.';
+  String get saved => 'تم الحفظ على جهازك.';
 
   @override
-  String get exportError => 'ما قدرنا نحفظ الكولاج. جرّب مرة ثانية.';
+  String get exportError => 'تعذر حفظ الكولاج. حاول مرة أخرى.';
 
   @override
-  String get savedTitle => 'كولاجك محفوظ';
+  String get savedTitle => 'تم حفظ كولاجك';
 
   @override
-  String get savedBody => 'لقيتو بالمعرض، وكمان بآخر الكولاجات داخل التطبيق.';
+  String get savedBody => 'تجده في المعرض، وفي أحدث التصاميم داخل التطبيق.';
 
   @override
   String get newCollage => 'كولاج جديد';
 
   @override
-  String get shareError => 'ما قدرنا نرسل. جرّب مرة ثانية.';
+  String get shareError => 'تعذر الإرسال. حاول مرة أخرى.';
 
   @override
-  String get captionHint => 'اكتب عنوان (اختياري)';
+  String get captionHint => 'اكتب تعليقاً (اختياري)';
 
   @override
   String get captionFont => 'الخط';
@@ -186,10 +187,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get captionSize => 'الحجم';
 
   @override
-  String get captionColour => 'لون العنوان';
+  String get captionColour => 'لون التعليق';
 
   @override
-  String get noCaption => 'بلا عنوان';
+  String get noCaption => 'بلا تعليق';
 
   @override
   String get backgroundColour => 'لون الخلفية';
@@ -204,7 +205,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get shapePortrait => 'طولي';
 
   @override
-  String get shapeStory => 'ستوري';
+  String get shapeStory => 'قصة';
 
   @override
   String get shapeWide => 'عريض';
@@ -219,16 +220,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rotate => 'تدوير';
 
   @override
-  String get discardTitle => 'تطلع بلا حفظ؟';
+  String get discardTitle => 'الخروج بلا حفظ؟';
 
   @override
-  String get discardBody => 'كولاجك لسا ما انحفظ.';
+  String get discardBody => 'لم يُحفظ الكولاج بعد.';
 
   @override
-  String get discard => 'اطلع';
+  String get discard => 'خروج';
 
   @override
-  String get keepEditing => 'كمّل تعديل';
+  String get keepEditing => 'متابعة التعديل';
 
   @override
   String get privacy => 'خصوصية التطبيق';
@@ -237,13 +238,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get terms => 'شروط الاستخدام';
 
   @override
-  String get ourApps => 'تطبيقات ثانية من RoidNet';
+  String get ourApps => 'تطبيقات أخرى من RoidNet';
 
   @override
-  String get shareApp => 'شارك التطبيق';
+  String get shareApp => 'مشاركة التطبيق';
 
   @override
-  String get rateApp => 'قيّم التطبيق';
+  String get rateApp => 'تقييم التطبيق';
 
   @override
   String get contact => 'تواصل معنا على واتساب';
@@ -260,49 +261,51 @@ class AppLocalizationsAr extends AppLocalizations {
   String get proTitle => 'برو';
 
   @override
-  String get proRestore => 'استرجع المشتريات';
+  String get proRestore => 'استعادة المشتريات';
 
   @override
   String get proContinue => 'متابعة';
 
   @override
-  String get proUnavailable => 'المتجر مو متاح هلق. جرّب بعد شوي.';
+  String get proUnavailable => 'المتجر غير متاح الآن. حاول بعد قليل.';
 
   @override
-  String get proOwned => 'برو مفعّل. شكراً إلك.';
+  String get proOwned => 'برو مفعّل. شكراً لك.';
 
   @override
-  String get benefitAds => 'شيل كل الإعلانات';
+  String get benefitAds => 'إزالة جميع الإعلانات';
 
   @override
-  String get benefitFrames => '12 قالب إضافي';
+  String get benefitFrames => '12 قالباً إضافياً';
 
   @override
-  String get benefitFonts => 'خطين إضافيين للعنوان';
+  String get benefitFonts => 'خطان إضافيان للتعليق';
 
   @override
-  String get benefitColours => 'كل ألوان الخلفية';
+  String get benefitColours => 'جميع ألوان الخلفية';
 
   @override
-  String get proIntro => 'دفعة واحدة. بلا حساب.';
+  String get proIntro => 'دفعة واحدة. بلا حاجة إلى حساب.';
 
   @override
   String get priceUnavailable => 'السعر غير متاح';
 
   @override
-  String get pickFailed => 'ما قدرنا نفتح الصورة. جرّب غيرها.';
+  String get pickFailed => 'تعذر فتح هذه الصورة. جرّب صورة أخرى.';
 
   @override
-  String get cellsFull => 'كل القوالب فيها صور.';
+  String get cellsFull => 'جميع القوالب تحتوي صوراً بالفعل.';
 
   @override
-  String get needPhotos => 'حط صورة وحدة على الأقل.';
+  String get needPhotos => 'أضف صورة واحدة على الأقل.';
 
   @override
-  String get permissionPhotos => 'اسمح بالوصول للصور من إعدادات الجهاز.';
+  String get permissionPhotos =>
+      'اسمح بالوصول إلى الصور من إعدادات النظام لاختيار الصور.';
 
   @override
-  String get fewerPhotos => 'اخترت صور أقل من القوالب، فالباقي بيضل فاضي.';
+  String get fewerPhotos =>
+      'اخترت صوراً أقل من عدد القوالب، وستبقى البقية فارغة.';
 
   @override
   String resolutionNote(String px) {
@@ -311,30 +314,50 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String sizeEstimate(String mb) {
-    return 'تقريباً $mb ميغا';
+    return 'حوالي $mb ميغابايت';
   }
 
   @override
-  String get proLockedTitle => 'هذا القالب من برو';
+  String get proLockedTitle => 'هذا القالب ضمن برو';
 
   @override
   String get proLockedBody =>
-      'القوالب المجانية بتضل مجانية. برو بيضيف 12 قالب وخطين وكل ألوان الخلفية، وبيشيل الإعلانات.';
+      'القوالب المجانية تبقى مجانية. برو يضيف 12 قالباً وخطين إضافيين وجميع ألوان الخلفية، ويزيل الإعلانات.';
 
   @override
-  String get seePro => 'شوف برو';
+  String get seePro => 'عرض برو';
 
   @override
-  String get notNow => 'مو هلق';
+  String get notNow => 'ليس الآن';
 
   @override
-  String photoCount(String n) {
-    return '$n صور';
+  String photoCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count صورة',
+      many: '$count صورة',
+      few: '$count صور',
+      two: 'صورتان',
+      one: 'صورة واحدة',
+      zero: 'لا صور',
+    );
+    return '$_temp0';
   }
 
   @override
-  String frameCount(String n) {
-    return '$n قوالب';
+  String frameCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count قالب',
+      many: '$count قالباً',
+      few: '$count قوالب',
+      two: 'قالبان',
+      one: 'قالب واحد',
+      zero: 'لا قوالب',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -343,22 +366,22 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get recentDelete => 'احذف';
+  String get recentDelete => 'حذف';
 
   @override
-  String get recentDeleteTitle => 'تحذفها من التطبيق؟';
+  String get recentDeleteTitle => 'حذف من التطبيق؟';
 
   @override
-  String get recentDeleteBody => 'النسخة اللي بالمعرض ما بتنحذف.';
+  String get recentDeleteBody => 'النسخة الموجودة في المعرض لا تتأثر.';
 
   @override
-  String get restored => 'انرجعت المشتريات.';
+  String get restored => 'تمت استعادة المشتريات.';
 
   @override
-  String get noPurchases => 'ما في مشتريات على هذا الحساب.';
+  String get noPurchases => 'لا توجد مشتريات على هذا الحساب.';
 
   @override
-  String get restoreFailed => 'ما قدرنا نرجع المشتريات.';
+  String get restoreFailed => 'تعذر استعادة المشتريات.';
 
   @override
   String get cancel => 'إلغاء';
@@ -370,25 +393,25 @@ class AppLocalizationsAr extends AppLocalizations {
   String get close => 'إغلاق';
 
   @override
-  String get save => 'احفظ';
+  String get save => 'حفظ';
 
   @override
-  String get retry => 'جرّب مرة ثانية';
+  String get retry => 'حاول مرة أخرى';
 
   @override
-  String get loading => 'عم نحمّل';
+  String get loading => 'جارٍ التحميل';
 
   @override
-  String get dragHint => 'اسحب للتحريك، وقرّب للتكبير';
+  String get dragHint => 'اسحب للتحريك، واقرص بإصبعيك للتكبير.';
 
   @override
-  String get tapToSelect => 'اضغط على صورة لتظبيطها';
+  String get tapToSelect => 'اضغط على صورة لتعديلها.';
 
   @override
-  String get editorTitle => 'كولاجك';
+  String get editorTitle => 'تصميمك';
 
   @override
-  String get fillAll => 'املأ كل القوالب';
+  String get fillAll => 'املأ جميع القوالب';
 
   @override
   String get colours => 'الألوان';
@@ -398,18 +421,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get firstSaveNote =>
-      'أول حفظ كامل: بلا حساب، بلا علامة مائية، وبلا شرط ترقية.';
+      'الحفظ الأول كامل: بلا حساب، وبلا علامة مائية، وبلا شرط ترقية.';
 
   @override
-  String get openFailed => 'ما قدرنا نفتح الملف.';
+  String get openFailed => 'تعذر فتح الملف.';
 
   @override
   String get aboutBody =>
-      'استوديو كولاج بخطوط عربية وإنكليزية. الصور تنقرأ من معرضك وتنرتّب وتنحفظ على هذا الجهاز فقط. بلا حساب، بلا سيرفر، وبلا تتبّع لشو بتعمل.';
+      'استوديو لتصميم الكولاج بخطوط عربية وإنجليزية. تُقرأ الصور من معرضك وتُرتب وتُحفظ على هذا الجهاز فقط. لا يوجد حساب، ولا خادم، ولا تتبع لما تصممه.';
 
   @override
   String get privacyBody =>
-      'الصور ما بتطلع من الجهاز: بتنقرأ وبتنرتّب وبتنحفظ محلياً. الإعلانات من Google AdMob ومو مخصّصة على iOS. المشتريات بتنعرض من Google Play أو App Store عبر RevenueCat.';
+      'لا تغادر الصور الجهاز: تُقرأ وتُرتب وتُحفظ محلياً. تُعرض الإعلانات عبر Google AdMob وهي غير مخصصة على iOS. تُدار المشتريات عبر Google Play أو App Store من خلال RevenueCat.';
 
   @override
   String get aspectHint => 'شكل الصورة المحفوظة.';
@@ -418,13 +441,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get selectFrameFirst => 'اضغط على صورة أولاً.';
 
   @override
-  String get swapMode => 'وضع التبديل: اضغط قالب ثاني';
+  String get swapMode => 'وضع الاستبدال: اضغط على قالب آخر.';
 
   @override
-  String get cancelSwap => 'إلغاء التبديل';
+  String get cancelSwap => 'إلغاء الاستبدال';
 
   @override
-  String get cameraDenied => 'الكاميرا مقفلة. فيك تختار من المعرض.';
+  String get cameraDenied =>
+      'الكاميرا غير مسموح بها. يمكنك الاختيار من المعرض.';
 
   @override
   String get textColour => 'لون الخط';
@@ -448,10 +472,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get proActive => 'مفعّل';
 
   @override
-  String get buy => 'اشترِ';
+  String get buy => 'شراء';
 
   @override
-  String get seeAll => 'شوف الكل';
+  String get seeAll => 'عرض الكل';
 
   @override
   String get adLabel => 'إعلان';

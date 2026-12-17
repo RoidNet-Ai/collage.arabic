@@ -55,7 +55,7 @@ class TemplateThumb extends StatelessWidget {
     final geometry = CollageGeometry.forWidth(spec, 300);
     return Semantics(
       button: onTap != null,
-      label: context.l.photoCount(template.photoCount.toString()),
+      label: context.l.photoCount(template.photoCount),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(16),
@@ -136,7 +136,7 @@ class TemplateThumb extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(top: 6, bottom: 2),
                   child: Text(
-                    context.l.photoCount(template.photoCount.toString()),
+                    context.l.photoCount(template.photoCount),
                     textAlign: TextAlign.center,
                     style: theme.textTheme.labelSmall?.copyWith(
                       color: scheme.onSurfaceVariant,

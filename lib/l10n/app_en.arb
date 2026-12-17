@@ -222,19 +222,19 @@
   "@seePro": {},
   "notNow": "Not now",
   "@notNow": {},
-  "photoCount": "{n} photos",
+  "photoCount": "{count, plural, one{1 photo} other{{count} photos}}",
   "@photoCount": {
     "placeholders": {
-      "n": {
-        "type": "String"
+      "count": {
+        "type": "int"
       }
     }
   },
-  "frameCount": "{n} frames",
+  "frameCount": "{count, plural, one{1 frame} other{{count} frames}}",
   "@frameCount": {
     "placeholders": {
-      "n": {
-        "type": "String"
+      "count": {
+        "type": "int"
       }
     }
   },

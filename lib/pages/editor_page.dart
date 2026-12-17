@@ -299,7 +299,7 @@ class _EditorPageState extends ConsumerState<EditorPage> {
           appBar: AppBar(
             leading: BackButton(onPressed: _leave),
             title: Text(
-              l.photoCount(draft.template.photoCount.toString()),
+              l.photoCount(draft.template.photoCount),
               style: theme.textTheme.titleMedium,
             ),
             actions: [

@@ -710,14 +710,14 @@ abstract class AppLocalizations {
   /// No description provided for @photoCount.
   ///
   /// In en, this message translates to:
-  /// **'{n} photos'**
-  String photoCount(String n);
+  /// **'{count, plural, one{1 photo} other{{count} photos}}'**
+  String photoCount(int count);
 
   /// No description provided for @frameCount.
   ///
   /// In en, this message translates to:
-  /// **'{n} frames'**
-  String frameCount(String n);
+  /// **'{count, plural, one{1 frame} other{{count} frames}}'**
+  String frameCount(int count);
 
   /// No description provided for @frame.
   ///
