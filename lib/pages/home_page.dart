@@ -1,0 +1,388 @@
+import 'dart:io';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../ads/banner_ad_bar.dart';
+import '../app_config.dart';
+import '../collage/files.dart';
+import '../collage/geometry.dart';
+import '../collage/model.dart';
+import '../collage/painter.dart';
+import '../collage/template_thumb.dart';
+import '../collage/templates.dart';
+import '../pro.dart';
+import '../ui_shared.dart';
+
+/// The studio's front door: one example collage, one button to start, the
+/// frames, and the three steps. Everything a first-time visitor needs is on
+/// this screen without a tutorial.
+class HomePage extends ConsumerWidget {
+  const HomePage({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = context.l;
+    final theme = Theme.of(context);
+    final recents =
+        ref.watch(recentsProvider).asData?.value ?? const <RecentCollage>[];
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l.brand, style: theme.textTheme.labelLarge),
+        actions: const [ProBadge(), SizedBox(width: 4)],
+        leading: IconButton(
+          tooltip: l.settings,
+          onPressed: () => context.push('/settings'),
+          icon: const Icon(Icons.settings_outlined),
+        ),
+      ),
+      body: SafeArea(
+        top: false,
+        child: Column(
+          children: [
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(
+                  AppConfig.pagePadding,
+                  4,
+                  AppConfig.pagePadding,
+                  24,
+                ),
+                children: [
+                  _Hero(sample: Templates.byId('poster_three')),
+                  const SizedBox(height: 20),
+                  Text(l.heroTitle, style: theme.textTheme.displaySmall),
+                  const SizedBox(height: 8),
+                  Text(
+                    l.heroBody,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                  FilledButton.icon(
+                    onPressed: () => context.push('/frames'),
+                    icon: const Icon(Icons.add_photo_alternate_outlined),
+                    label: Text(l.startCollage),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.lock_outline,
+                        size: 15,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          l.privacyLine,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 26),
+                  SectionHeader(
+                    title: l.templatesTitle,
+                    body: l.templatesIntro,
+                    trailing: TextButton(
+                      onPressed: () => context.push('/frames'),
+                      child: Text(l.seeAll),
+                    ),
+                  ),
+                  SizedBox(
+                    height: 150,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      padding: EdgeInsets.zero,
+                      itemCount: Templates.free.length,
+                      separatorBuilder: (_, _) => const SizedBox(width: 10),
+                      itemBuilder: (context, index) {
+                        final template = Templates.free[index];
+                        return SizedBox(
+                          width: 104,
+                          child: TemplateThumb(
+                            template: template,
+                            onTap: () => context.push(
+                              '/editor',
+                              extra: template,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 26),
+                  SectionHeader(title: l.howTitle),
+                  _Step(number: 1, text: l.how1),
+                  _Step(number: 2, text: l.how2),
+                  _Step(number: 3, text: l.how3),
+                  const SizedBox(height: 20),
+                  SectionHeader(
+                    title: l.recent,
+                    body: recents.isEmpty ? l.recentEmpty : null,
+                  ),
+                  _RecentStrip(recents: recents),
+                  const SizedBox(height: 20),
+                  const _ProTeaser(),
+                ],
+              ),
+            ),
+            const BannerAdBar(),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A finished-looking collage built from the same painter the editor uses, so
+/// the promise on the front screen is the thing the app actually makes.
+class _Hero extends StatelessWidget {
+  const _Hero({required this.sample});
+
+  final CollageTemplate sample;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final spec = CollageSpec(
+      template: sample,
+      shape: CollageShape.portrait,
+      background: theme.brightness == Brightness.dark
+          ? scheme.surfaceContainerHigh
+          : const Color(0xFFFFFFFF),
+      crops: const [],
+      caption: '',
+      fontFamily: 'Almarai',
+      captionScale: 1,
+      captionColour: scheme.onSurface,
+    );
+    final geometry = CollageGeometry.forWidth(spec, 400);
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: scheme.shadow.withValues(alpha: 0.16),
+            blurRadius: 26,
+            offset: const Offset(0, 12),
+          ),
+        ],
+      ),
+      child: AspectRatio(
+        aspectRatio: 16 / 10,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(24),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              FittedBox(
+                fit: BoxFit.cover,
+                child: SizedBox(
+                  width: geometry.canvas.width,
+                  height: geometry.canvas.height,
+                  child: CustomPaint(
+                    painter: CollagePainter(
+                      spec: spec,
+                      images: List<Bitmap?>.filled(sample.photoCount, null),
+                      geometry: geometry,
+                      placeholderTints: placeholderTints(scheme),
+                    ),
+                  ),
+                ),
+              ),
+              PositionedDirectional(
+                start: 14,
+                bottom: 14,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 7,
+                  ),
+                  decoration: BoxDecoration(
+                    color: scheme.surface.withValues(alpha: 0.92),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.auto_awesome,
+                        size: 14,
+                        color: scheme.primary,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        context.l.frameCount('24'),
+                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Step extends StatelessWidget {
+  const _Step({required this.number, required this.text});
+
+  final int number;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 28,
+            height: 28,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: theme.colorScheme.primary.withValues(alpha: 0.12),
+              shape: BoxShape.circle,
+            ),
+            child: Text(
+              context.num(number),
+              style: theme.textTheme.labelMedium?.copyWith(
+                fontWeight: FontWeight.w800,
+                color: theme.colorScheme.primary,
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(text, style: theme.textTheme.bodyMedium),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RecentStrip extends StatelessWidget {
+  const _RecentStrip({required this.recents});
+
+  final List<RecentCollage> recents;
+
+  @override
+  Widget build(BuildContext context) {
+    if (recents.isEmpty) {
+      return Container(
+        height: 92,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: Theme.of(context).colorScheme.outlineVariant,
+          ),
+        ),
+        child: Icon(
+          Icons.photo_library_outlined,
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+        ),
+      );
+    }
+    return SizedBox(
+      height: 108,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: EdgeInsets.zero,
+        itemCount: recents.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 10),
+        itemBuilder: (context, index) {
+          final entry = recents[index];
+          return ClipRRect(
+            borderRadius: BorderRadius.circular(14),
+            child: SizedBox(
+              width: 86,
+              height: 108,
+              child: Image.file(
+                File(entry.path),
+                fit: BoxFit.cover,
+                errorBuilder: (context, _, _) => ColoredBox(
+                  color: Theme.of(context).colorScheme.surfaceContainerHigh,
+                  child: Icon(
+                    Icons.broken_image_outlined,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _ProTeaser extends ConsumerWidget {
+  const _ProTeaser();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final store = ref.watch(proProvider);
+    return ListenableBuilder(
+      listenable: store,
+      builder: (context, _) {
+        if (store.pro) return const SizedBox.shrink();
+        final theme = Theme.of(context);
+        return Material(
+          color: theme.colorScheme.surfaceContainerHigh,
+          borderRadius: BorderRadius.circular(20),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(20),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const ProPage()),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(18),
+              child: Row(
+                children: [
+                  Icon(Icons.auto_awesome, color: theme.colorScheme.primary),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(context.l.proTitle, style: theme.textTheme.titleMedium),
+                        const SizedBox(height: 4),
+                        Text(
+                          context.l.proTeaser,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                            height: 1.45,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  forwardChevron(context),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}

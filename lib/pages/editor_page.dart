@@ -1,0 +1,552 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../ads/interstitial_ad.dart';
+import '../app_config.dart';
+import '../collage/draft.dart';
+import '../collage/export.dart';
+import '../collage/files.dart';
+import '../collage/geometry.dart';
+import '../collage/model.dart';
+import '../collage/painter.dart';
+import '../collage/photo_io.dart';
+import '../collage/templates.dart';
+import '../pro.dart';
+import '../ui_shared.dart';
+import '../upgrade/pro_store.dart';
+import 'done_page.dart';
+import 'sheets.dart';
+
+/// The editor: the collage itself, then five tools. Photos are placed in
+/// reading order, so the first picture a person adds lands in the top-right
+/// frame in Arabic and the top-left in English.
+class EditorPage extends ConsumerStatefulWidget {
+  const EditorPage({super.key, required this.template, this.debugPhotos});
+
+  final CollageTemplate template;
+
+  /// Test seam: photos to drop into the empty frames so a widget test can
+  /// render a finished-looking collage without a gallery.
+  @visibleForTesting
+  final List<Photo>? debugPhotos;
+
+  @override
+  ConsumerState<EditorPage> createState() => _EditorPageState();
+}
+
+class _EditorPageState extends ConsumerState<EditorPage> {
+  final ImagePicker _picker = ImagePicker();
+  CollageDraft? _draft;
+  bool _busy = false;
+  double _zoomAtGestureStart = 1;
+
+  CollageDraft get draft => _draft!;
+
+  bool _seeded = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _draft ??= CollageDraft(
+      template: widget.template,
+      rtl: Directionality.of(context) == TextDirection.rtl,
+    );
+    final debugPhotos = widget.debugPhotos;
+    if (!_seeded && debugPhotos != null && debugPhotos.isNotEmpty) {
+      _seeded = true;
+      draft.fillPhotos(debugPhotos);
+    }
+  }
+
+  @override
+  void dispose() {
+    _draft?.dispose();
+    super.dispose();
+  }
+
+  Future<void> _leave() async {
+    if (!draft.isDirty || draft.saved) {
+      context.pop();
+      return;
+    }
+    final leave = await confirmAction(
+      context,
+      title: context.l.discardTitle,
+      body: context.l.discardBody,
+      confirmLabel: context.l.discard,
+      cancelLabel: context.l.keepEditing,
+    );
+    if (leave && mounted) context.pop();
+  }
+
+  Future<Photo?> _read(XFile file) async {
+    try {
+      final bytes = await file.readAsBytes();
+      final photo = await loadPhoto(bytes);
+      if (photo == null && mounted) notice(context, context.l.pickFailed);
+      return photo;
+    } catch (_) {
+      if (mounted) notice(context, context.l.pickFailed);
+      return null;
+    }
+  }
+
+  Future<void> _pickInto(int index) async {
+    final l = context.l;
+    try {
+      final file = await _picker.pickImage(
+        source: ImageSource.gallery,
+        requestFullMetadata: false,
+      );
+      if (file == null) return;
+      final photo = await _read(file);
+      if (photo != null) draft.setPhoto(index, photo);
+    } on PlatformException {
+      if (mounted) notice(context, l.permissionPhotos);
+    }
+  }
+
+  Future<void> _pickCamera(int index) async {
+    final l = context.l;
+    try {
+      final file = await _picker.pickImage(
+        source: ImageSource.camera,
+        requestFullMetadata: false,
+      );
+      if (file == null) return;
+      final photo = await _read(file);
+      if (photo != null) draft.setPhoto(index, photo);
+    } on PlatformException {
+      if (mounted) notice(context, l.cameraDenied);
+    }
+  }
+
+  Future<void> _fillEmpty() async {
+    final l = context.l;
+    if (draft.emptyFrames == 0) {
+      notice(context, l.cellsFull);
+      return;
+    }
+    try {
+      final files = await _picker.pickMultiImage(
+        requestFullMetadata: false,
+        limit: draft.emptyFrames,
+      );
+      if (files.isEmpty) return;
+      setState(() => _busy = true);
+      final photos = <Photo>[];
+      for (final file in files.take(draft.emptyFrames)) {
+        final photo = await _read(file);
+        if (photo != null) photos.add(photo);
+      }
+      if (!mounted) return;
+      setState(() => _busy = false);
+      final placed = draft.fillPhotos(photos);
+      for (final extra in photos.skip(placed)) {
+        extra.dispose();
+      }
+      if (photos.length < files.length && mounted) {
+        notice(context, l.fewerPhotos);
+      }
+    } on PlatformException {
+      if (mounted) notice(context, l.permissionPhotos);
+    }
+  }
+
+  Future<void> _tapFrame(int index) async {
+    if (draft.swapMode) {
+      draft.swapFrames(draft.selected ?? index, index);
+      return;
+    }
+    if (draft.photos[index] == null) {
+      await _showAddSheet(index);
+      return;
+    }
+    draft.select(index);
+  }
+
+  Future<void> _showAddSheet(int index) async {
+    final l = context.l;
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheet) => SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                l.addPhoto,
+                style: Theme.of(sheet).textTheme.titleMedium,
+              ),
+              const SizedBox(height: 14),
+              FilledButton.icon(
+                onPressed: () => Navigator.of(sheet).pop('gallery'),
+                icon: const Icon(Icons.photo_library_outlined),
+                label: Text(l.fromGallery),
+              ),
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                onPressed: () => Navigator.of(sheet).pop('camera'),
+                icon: const Icon(Icons.photo_camera_outlined),
+                label: Text(l.fromCamera),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (choice == 'gallery') await _pickInto(index);
+    if (choice == 'camera') await _pickCamera(index);
+  }
+
+  Future<void> _openFrameSheet() async {
+    final pro = ref.read(proProvider).pro;
+    final template = await showFramesSheet(
+      context,
+      current: draft.template,
+      pro: pro,
+    );
+    if (template != null) draft.setTemplate(template);
+  }
+
+  Future<void> _export() async {
+    final l = context.l;
+    if (draft.isEmpty) {
+      notice(context, l.needPhotos);
+      return;
+    }
+    final choice = await showExportSheet(
+      context,
+      initialSide: AppConfig.defaultExportSide,
+      spec: draft.spec,
+    );
+    if (choice == null || !mounted) return;
+    setState(() => _busy = true);
+    try {
+      final result = await renderCollage(
+        spec: draft.spec,
+        photos: draft.photos,
+        longSide: choice.longSide,
+        format: choice.format,
+        rtl: draft.rtl,
+      );
+      final name = CollageFiles.fileName(DateTime.now(), choice.format);
+      final saved = await CollageFiles.saveToDevice(
+        bytes: result.bytes,
+        name: name,
+        format: choice.format,
+      );
+      if (!mounted) return;
+      if (!saved) {
+        // The person closed the system dialog; nothing was written.
+        setState(() => _busy = false);
+        return;
+      }
+      final entry = await CollageFiles.keep(
+        bytes: result.bytes,
+        name: name,
+        template: draft.template,
+        result: result,
+      );
+      draft.markSaved();
+      unawaited(ref.read(recentsProvider.notifier).refresh());
+      if (!mounted) return;
+      setState(() => _busy = false);
+      notice(context, l.saved);
+      // One interstitial after a successful export, never for Pro.
+      await InterstitialAds.maybeShowAfterExport(
+        pro: ProStore.instance.pro,
+      );
+      if (!mounted) return;
+      context.push(
+        '/done',
+        extra: DoneArgs(
+          result: result,
+          name: name,
+          template: draft.template,
+          recent: entry,
+        ),
+      );
+    } catch (_) {
+      if (mounted) {
+        setState(() => _busy = false);
+        notice(context, l.exportError);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    final theme = Theme.of(context);
+    final store = ref.watch(proProvider);
+    return ListenableBuilder(
+      listenable: draft,
+      builder: (context, _) => PopScope(
+        canPop: !draft.isDirty || draft.saved,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _leave();
+        },
+        child: Scaffold(
+          appBar: AppBar(
+            leading: BackButton(onPressed: _leave),
+            title: Text(
+              l.photoCount(draft.template.photoCount.toString()),
+              style: theme.textTheme.titleMedium,
+            ),
+            actions: [
+              IconButton(
+                tooltip: l.export,
+                onPressed: _busy ? null : _export,
+                icon: const Icon(Icons.download_outlined),
+              ),
+              const ProBadge(),
+              const SizedBox(width: 4),
+            ],
+          ),
+          body: SafeArea(
+            top: false,
+            child: Stack(
+              children: [
+                Column(
+                  children: [
+                    Expanded(child: _stage(theme)),
+                    if (draft.swapMode)
+                      _SwapBar(
+                        label: l.swapMode,
+                        cancelLabel: l.cancelSwap,
+                        onCancel: draft.toggleSwap,
+                      )
+                    else
+                      _toolbar(theme, store.pro),
+                  ],
+                ),
+                if (_busy)
+                  ColoredBox(
+                    color: theme.colorScheme.scrim.withValues(alpha: 0.28),
+                    child: Center(
+                      child: Container(
+                        padding: const EdgeInsets.all(22),
+                        decoration: BoxDecoration(
+                          color: theme.colorScheme.surface,
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const CircularProgressIndicator(),
+                            const SizedBox(height: 14),
+                            Text(l.loading),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _stage(ThemeData theme) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final spec = draft.spec;
+        final width = CollageGeometry.widthFor(
+          spec,
+          Size(constraints.maxWidth - 10, constraints.maxHeight - 8),
+        );
+        final geometry = CollageGeometry.forWidth(spec, width);
+        return Center(
+          child: SizedBox(
+            width: geometry.canvas.width,
+            height: geometry.canvas.height,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: CustomPaint(
+                    painter: CollagePainter(
+                      spec: spec,
+                      images: draft.images,
+                      geometry: geometry,
+                      selected: draft.selected,
+                      selectionColor: theme.colorScheme.primary,
+                      showFrameNumbers: draft.isEmpty,
+                      rtl: draft.rtl,
+                      emptyColor: theme.colorScheme.onSurface,
+                    ),
+                  ),
+                ),
+                for (var i = 0; i < geometry.frames.length; i++)
+                  _cell(geometry.frames[i], i),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _cell(Rect rect, int index) {
+    final filled = draft.photos[index] != null;
+    return Positioned.fromRect(
+      rect: rect,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _tapFrame(index),
+        onDoubleTap: filled ? () => draft.resetCrop(index) : null,
+        onLongPress: filled
+            ? () {
+                draft.select(index);
+                draft.toggleSwap();
+              }
+            : null,
+        onScaleStart: filled
+            ? (_) {
+                _zoomAtGestureStart = draft.crops[index].zoom;
+                draft.select(index);
+              }
+            : null,
+        onScaleUpdate: filled
+            ? (details) {
+                draft.zoomTo(index, _zoomAtGestureStart * details.scale);
+                final delta = details.focalPointDelta;
+                if (delta != Offset.zero && rect.width > 0 && rect.height > 0) {
+                  draft.panBy(
+                    index,
+                    Offset(delta.dx / rect.width, delta.dy / rect.height),
+                  );
+                }
+              }
+            : null,
+        child: const SizedBox.expand(),
+      ),
+    );
+  }
+
+  Widget _toolbar(ThemeData theme, bool pro) {
+    final l = context.l;
+    return Container(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surface,
+        border: Border(
+          top: BorderSide(color: theme.colorScheme.outlineVariant),
+        ),
+      ),
+      child: Row(
+        children: [
+          _Tool(
+            icon: Icons.add_photo_alternate_outlined,
+            label: l.photos,
+            onTap: _fillEmpty,
+          ),
+          _Tool(
+            icon: Icons.dashboard_customize_outlined,
+            label: l.layoutTool,
+            onTap: _openFrameSheet,
+          ),
+          _Tool(
+            icon: Icons.text_fields,
+            label: l.caption,
+            onTap: () => showCaptionSheet(context, draft: draft, pro: pro),
+          ),
+          _Tool(
+            icon: Icons.palette_outlined,
+            label: l.background,
+            onTap: () => showBackgroundSheet(context, draft: draft, pro: pro),
+          ),
+          _Tool(
+            icon: Icons.crop_free,
+            label: l.crop,
+            onTap: () {
+              final index = draft.selected;
+              if (index == null) {
+                notice(context, l.selectFrameFirst);
+                return;
+              }
+              showCropSheet(context, draft: draft, index: index);
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Tool extends StatelessWidget {
+  const _Tool({required this.icon, required this.label, required this.onTap});
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Expanded(
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 21, color: theme.colorScheme.onSurface),
+              const SizedBox(height: 3),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SwapBar extends StatelessWidget {
+  const _SwapBar({
+    required this.label,
+    required this.cancelLabel,
+    required this.onCancel,
+  });
+
+  final String label;
+  final String cancelLabel;
+  final VoidCallback onCancel;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.primary.withValues(alpha: 0.1),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.swap_horiz, size: 18, color: theme.colorScheme.primary),
+          const SizedBox(width: 10),
+          Expanded(child: Text(label, style: theme.textTheme.bodySmall)),
+          TextButton(onPressed: onCancel, child: Text(cancelLabel)),
+        ],
+      ),
+    );
+  }
+}

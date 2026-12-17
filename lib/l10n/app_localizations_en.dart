@@ -1,0 +1,464 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for English (`en`).
+class AppLocalizationsEn extends AppLocalizations {
+  AppLocalizationsEn([String locale = 'en']) : super(locale);
+
+  @override
+  String get brand => 'Arabic Photo Collage';
+
+  @override
+  String get tagline =>
+      'Frames, Arabic type, full-quality export. All on your phone.';
+
+  @override
+  String get heroTitle => 'A collage in a minute';
+
+  @override
+  String get heroBody =>
+      'Pick photos, choose a frame, fit each picture, then save. Nothing leaves your phone.';
+
+  @override
+  String get startCollage => 'Start a collage';
+
+  @override
+  String get templatesTitle => 'Frames';
+
+  @override
+  String get templatesIntro =>
+      '24 frames. Twelve are free, and every one saves at full quality.';
+
+  @override
+  String get free => 'Free';
+
+  @override
+  String get pro => 'Pro';
+
+  @override
+  String get proTeaser =>
+      '12 more frames, two more fonts, every colour, and no ads.';
+
+  @override
+  String get recent => 'Recent collages';
+
+  @override
+  String get recentEmpty => 'Collages you save stay here, ready to send again.';
+
+  @override
+  String get howTitle => 'How it works';
+
+  @override
+  String get how1 => 'Choose photos from your gallery or the camera.';
+
+  @override
+  String get how2 =>
+      'Fit each photo in its frame: drag to move it, pinch to zoom.';
+
+  @override
+  String get how3 =>
+      'Save as JPG or PNG at full quality, then send it anywhere.';
+
+  @override
+  String get privacyLine =>
+      'On your device only. No account, no upload, no watermark.';
+
+  @override
+  String get openPro => 'See Pro';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get language => 'Language';
+
+  @override
+  String get arabic => 'العربية';
+
+  @override
+  String get english => 'English';
+
+  @override
+  String get theme => 'Appearance';
+
+  @override
+  String get themeSystem => 'System';
+
+  @override
+  String get themeLight => 'Light';
+
+  @override
+  String get themeDark => 'Dark';
+
+  @override
+  String get photos => 'Photos';
+
+  @override
+  String get layoutTool => 'Frame';
+
+  @override
+  String get caption => 'Caption';
+
+  @override
+  String get background => 'Background';
+
+  @override
+  String get crop => 'Crop';
+
+  @override
+  String get addPhoto => 'Add photo';
+
+  @override
+  String get replacePhoto => 'Replace photo';
+
+  @override
+  String get removePhoto => 'Remove photo';
+
+  @override
+  String get fitPhoto => 'Reset crop';
+
+  @override
+  String get swapPhoto => 'Swap with another frame';
+
+  @override
+  String get swapHint => 'Tap the frame you want to swap with.';
+
+  @override
+  String get choosePhotos => 'Choose photos';
+
+  @override
+  String get fromGallery => 'Gallery';
+
+  @override
+  String get fromCamera => 'Camera';
+
+  @override
+  String get emptyHint => 'Tap any frame to add a photo.';
+
+  @override
+  String get export => 'Save';
+
+  @override
+  String get exportTitle => 'Save your collage';
+
+  @override
+  String get formatLabel => 'Format';
+
+  @override
+  String get resolution => 'Size';
+
+  @override
+  String get fullQuality => 'Full quality';
+
+  @override
+  String get saveToDevice => 'Save to device';
+
+  @override
+  String get share => 'Share';
+
+  @override
+  String get saved => 'Saved to your device.';
+
+  @override
+  String get exportError => 'Could not save the collage. Try again.';
+
+  @override
+  String get savedTitle => 'Your collage is saved';
+
+  @override
+  String get savedBody =>
+      'It is in your gallery, and in Recent inside the app.';
+
+  @override
+  String get newCollage => 'New collage';
+
+  @override
+  String get shareError => 'Could not share. Try again.';
+
+  @override
+  String get captionHint => 'Write a caption (optional)';
+
+  @override
+  String get captionFont => 'Font';
+
+  @override
+  String get captionSize => 'Size';
+
+  @override
+  String get captionColour => 'Caption colour';
+
+  @override
+  String get noCaption => 'No caption';
+
+  @override
+  String get backgroundColour => 'Background colour';
+
+  @override
+  String get shape => 'Shape';
+
+  @override
+  String get shapeSquare => 'Square';
+
+  @override
+  String get shapePortrait => 'Portrait';
+
+  @override
+  String get shapeStory => 'Story';
+
+  @override
+  String get shapeWide => 'Wide';
+
+  @override
+  String get shapeTall => 'Tall';
+
+  @override
+  String get zoom => 'Zoom';
+
+  @override
+  String get rotate => 'Rotate';
+
+  @override
+  String get discardTitle => 'Leave without saving?';
+
+  @override
+  String get discardBody => 'Your collage is not saved yet.';
+
+  @override
+  String get discard => 'Leave';
+
+  @override
+  String get keepEditing => 'Keep editing';
+
+  @override
+  String get privacy => 'App privacy';
+
+  @override
+  String get terms => 'Terms of use';
+
+  @override
+  String get ourApps => 'More apps by RoidNet';
+
+  @override
+  String get shareApp => 'Share the app';
+
+  @override
+  String get rateApp => 'Rate the app';
+
+  @override
+  String get contact => 'Contact us on WhatsApp';
+
+  @override
+  String get about => 'About';
+
+  @override
+  String versionLabel(String v) {
+    return 'Version $v';
+  }
+
+  @override
+  String get proTitle => 'Pro';
+
+  @override
+  String get proRestore => 'Restore purchases';
+
+  @override
+  String get proContinue => 'Continue';
+
+  @override
+  String get proUnavailable =>
+      'The store is not available right now. Try again in a moment.';
+
+  @override
+  String get proOwned => 'Pro is active. Thank you.';
+
+  @override
+  String get benefitAds => 'Remove all ads';
+
+  @override
+  String get benefitFrames => '12 extra frames';
+
+  @override
+  String get benefitFonts => 'Two more caption fonts';
+
+  @override
+  String get benefitColours => 'Every background colour';
+
+  @override
+  String get proIntro => 'One purchase. No account needed.';
+
+  @override
+  String get priceUnavailable => 'Price unavailable';
+
+  @override
+  String get pickFailed => 'Could not open that photo. Try another one.';
+
+  @override
+  String get cellsFull => 'Every frame already has a photo.';
+
+  @override
+  String get needPhotos => 'Add at least one photo first.';
+
+  @override
+  String get permissionPhotos =>
+      'Allow photo access in the system settings to pick pictures.';
+
+  @override
+  String get fewerPhotos =>
+      'You picked fewer photos than the frame holds, so the rest stay empty.';
+
+  @override
+  String resolutionNote(String px) {
+    return 'Longest side $px pixels.';
+  }
+
+  @override
+  String sizeEstimate(String mb) {
+    return 'About $mb MB';
+  }
+
+  @override
+  String get proLockedTitle => 'This frame is part of Pro';
+
+  @override
+  String get proLockedBody =>
+      'Free frames stay free. Pro adds 12 more frames, two more fonts, every background colour, and removes ads.';
+
+  @override
+  String get seePro => 'See Pro';
+
+  @override
+  String get notNow => 'Not now';
+
+  @override
+  String photoCount(String n) {
+    return '$n photos';
+  }
+
+  @override
+  String frameCount(String n) {
+    return '$n frames';
+  }
+
+  @override
+  String frame(String n) {
+    return 'Frame $n';
+  }
+
+  @override
+  String get recentDelete => 'Delete';
+
+  @override
+  String get recentDeleteTitle => 'Remove from the app?';
+
+  @override
+  String get recentDeleteBody => 'The copy in your gallery is not touched.';
+
+  @override
+  String get restored => 'Purchases restored.';
+
+  @override
+  String get noPurchases => 'No purchase found for this account.';
+
+  @override
+  String get restoreFailed => 'Could not restore purchases.';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get retry => 'Try again';
+
+  @override
+  String get loading => 'Loading';
+
+  @override
+  String get dragHint => 'Drag to move, pinch to zoom';
+
+  @override
+  String get tapToSelect => 'Tap a photo to adjust it';
+
+  @override
+  String get editorTitle => 'Your collage';
+
+  @override
+  String get fillAll => 'Fill every frame';
+
+  @override
+  String get colours => 'Colours';
+
+  @override
+  String get fonts => 'Fonts';
+
+  @override
+  String get firstSaveNote =>
+      'Your first save is complete: no account, no watermark, no upgrade wall.';
+
+  @override
+  String get openFailed => 'Could not open that file.';
+
+  @override
+  String get aboutBody =>
+      'A collage studio for Arabic and English captions. Photos are read from your gallery, arranged and exported on this device only. There is no account, no server and no analytics on what you make.';
+
+  @override
+  String get privacyBody =>
+      'Photos never leave the device: they are read, arranged and saved locally. Ads are served by Google AdMob and are non-personalised on iOS. Purchases are handled by Google Play or the App Store through RevenueCat.';
+
+  @override
+  String get aspectHint => 'The shape of the saved image.';
+
+  @override
+  String get selectFrameFirst => 'Tap a photo first.';
+
+  @override
+  String get swapMode => 'Swap mode: tap another frame';
+
+  @override
+  String get cancelSwap => 'Cancel swap';
+
+  @override
+  String get cameraDenied =>
+      'Camera access is off. You can pick from the gallery instead.';
+
+  @override
+  String get textColour => 'Text colour';
+
+  @override
+  String get planWeekly => 'Weekly';
+
+  @override
+  String get planMonthly => 'Monthly';
+
+  @override
+  String get planYearly => 'Yearly';
+
+  @override
+  String get planLifetime => 'Lifetime';
+
+  @override
+  String get bestValue => 'Best value';
+
+  @override
+  String get proActive => 'Active';
+
+  @override
+  String get buy => 'Buy';
+
+  @override
+  String get seeAll => 'See all';
+
+  @override
+  String get adLabel => 'Ad';
+}

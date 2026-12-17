@@ -1,0 +1,121 @@
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:material_ui/material_ui.dart';
+
+import 'crop.dart';
+import 'templates.dart';
+
+/// The shape of the saved picture. Only the collage area is shaped; a caption
+/// adds a band underneath, so the file grows taller rather than squeezing the
+/// photos.
+enum CollageShape { square, portrait, story, wide }
+
+extension CollageShapeInfo on CollageShape {
+  /// Width divided by height.
+  double get aspect => switch (this) {
+    CollageShape.square => 1,
+    CollageShape.portrait => 4 / 5,
+    CollageShape.story => 9 / 16,
+    CollageShape.wide => 16 / 9,
+  };
+}
+
+/// A caption face. Two are free, two come with Pro: Arabic display faces are
+/// the point of this app, so the free pair is the readable one plus the
+/// classic naskh, not a single placeholder font.
+class CaptionFont {
+  const CaptionFont(this.id, this.family, {this.pro = false});
+
+  final String id;
+  final String family;
+  final bool pro;
+
+  static const all = <CaptionFont>[
+    CaptionFont('almarai', 'Almarai'),
+    CaptionFont('amiri', 'Amiri'),
+    CaptionFont('tajawal', 'Tajawal', pro: true),
+    CaptionFont('aref', 'ArefRuqaa', pro: true),
+  ];
+
+  static CaptionFont byId(String id) =>
+      all.firstWhere((f) => f.id == id, orElse: () => all.first);
+}
+
+/// The background palette. The first six are free; the rest are part of Pro,
+/// because a collage studio is mostly a matter of paper.
+const freeBackgrounds = <Color>[
+  Color(0xFFFBF4EA),
+  Color(0xFFFFFFFF),
+  Color(0xFF241A14),
+  Color(0xFFEDE6DC),
+  Color(0xFFE8C7BE),
+  Color(0xFFCBD8C7),
+];
+
+const proBackgrounds = <Color>[
+  Color(0xFFF3D9A4),
+  Color(0xFFB7C9E2),
+  Color(0xFFE5B8C7),
+  Color(0xFF9FB6A3),
+  Color(0xFF6E5B4A),
+  Color(0xFF3E4C59),
+  Color(0xFFD4A373),
+  Color(0xFF2F3E46),
+];
+
+const captionColours = <Color>[
+  Color(0xFF241A14),
+  Color(0xFFFFFFFF),
+  Color(0xFF8A3A2E),
+  Color(0xFFD9903F),
+  Color(0xFF3E5C4B),
+];
+
+/// A decoded bitmap. Named so a file that paints collages never confuses the
+/// engine's image with the Material `Image` widget.
+typedef Bitmap = ui.Image;
+
+/// One decoded photo, ready to paint. [bytes] are kept because the export
+/// decodes the original file again at full size; the preview bitmap is capped
+/// so a nine-photo collage does not hold hundreds of megabytes.
+class Photo {
+  const Photo({
+    required this.bytes,
+    required this.preview,
+    required this.originalSize,
+  });
+
+  final Uint8List bytes;
+  final Bitmap preview;
+  final Size originalSize;
+
+  void dispose() => preview.dispose();
+}
+
+/// Everything needed to draw a collage, with no widget state in it. The editor
+/// preview and the exported file are painted from the same spec by the same
+/// painter, which is what makes the saved file match the screen.
+class CollageSpec {
+  const CollageSpec({
+    required this.template,
+    required this.shape,
+    required this.background,
+    required this.crops,
+    required this.caption,
+    required this.fontFamily,
+    required this.captionScale,
+    required this.captionColour,
+  });
+
+  final CollageTemplate template;
+  final CollageShape shape;
+  final Color background;
+  final List<Crop> crops;
+  final String caption;
+  final String fontFamily;
+  final double captionScale;
+  final Color captionColour;
+
+  bool get hasCaption => caption.trim().isNotEmpty;
+}
