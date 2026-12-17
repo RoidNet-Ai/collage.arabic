@@ -42,7 +42,7 @@ Most collage makers treat Arabic as an afterthought: the caption comes out disco
 
 📐 Photo collage frames for every post
 
-Choose a frame, fill it in reading order, then adjust each photo inside its own slot. A photo collage for a birthday, a photo grid for a trip, a story-sized collage for a quick post: the same few taps, and the frame you picked is the frame you get.
+Choose a frame, fill it in reading order, then adjust each photo inside its own slot. A photo collage for a birthday, a photo grid for a trip, a collage for a quick post: the same few taps, and the frame you picked is the frame you get.
 
 ✅ Frames for 2, 3, 4, 5, 6, 7, 8, 9, 10, 12 or 16 photos
 ✅ Crop each picture without leaving the editor
@@ -88,13 +88,13 @@ PLAY_FULL_AR = """🎨 دمج الصور — كولاج بتعليق عربي و
 معظم تطبيقات دمج الصور تتعامل مع العربية كإضافة لاحقة: يظهر التعليق مقطوع الحروف، وتُملأ القوالب من اليسار إلى اليمين بينما الصفحة كلها تُقرأ في الاتجاه الآخر. هذا التطبيق يرتب صورك من اليمين إلى اليسار، ويصل حروف التعليق بالخط العربي الذي تختاره، ويُبقي التعليق الإنجليزي من اليسار إلى اليمين عندما تجمع اللغتين.
 
 ✅ ترتيب الصور يتبع اللغة: الصورة الأولى أعلى اليمين بالعربية، وأعلى اليسار بالإنجليزية
-✅ خطا المراعي وأميري للتعليق مجاناً، وطجوال وعارف رقعة مع برو
+✅ خطا المراعي وأميري للتعليق مجاناً، وتجوال وعارف رقعة مع برو
 ✅ لون التعليق وحجمه بما يناسب الخلفية
 ✅ استبدال أي قالبين إذا لم يكن الترتيب كما أردت
 
 📐 قوالب دمج الصور لكل منشور
 
-اختر القالب، واملأه بترتيب القراءة، ثم اضبط كل صورة داخل مكانها. كولاج لعيد ميلاد، أو شبكة صور لرحلة، أو كولاج بمقاس الستوري لمنشور سريع: الخطوات نفسها، والقالب الذي اخترته هو ما ستحصل عليه.
+اختر القالب، واملأه بترتيب القراءة، ثم اضبط كل صورة داخل مكانها. كولاج لعيد ميلاد، أو شبكة صور لرحلة، أو كولاج لمنشور سريع: الخطوات نفسها، والقالب الذي اخترته هو ما ستحصل عليه.
 
 ✅ قوالب من صورتين حتى 16 صورة
 ✅ قص كل صورة دون مغادرة المحرر
@@ -187,7 +187,7 @@ IOS_DESC_AR = """دمج الصور بالعربي يصمم لك كولاجاً �
 - استبدل قالبين إذا لم يكن الترتيب كما أردت
 
 التعليق
-- خطا المراعي وأميري مجاناً، وطجوال وعارف رقعة مع برو
+- خطا المراعي وأميري مجاناً، وتجوال وعارف رقعة مع برو
 - لون التعليق وحجمه بما يناسب الخلفية
 - تعليق عربي وإنجليزي في الكولاج نفسه
 
