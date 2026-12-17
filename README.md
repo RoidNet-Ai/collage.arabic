@@ -40,15 +40,30 @@ paper and no ads. The paywall appears after a completed save.
   the paid tier stays locked and the free app keeps working.
 - Store records (Play, App Store Connect) and signing secrets.
 
-## Local checks
+## The gate
+
+    bash tool/qa.sh
+
+One command, and it is the gate: it clears orphaned test processes, runs
+`flutter analyze`, runs the whole suite in one process, and runs the store
+listing guard. It prints `QA PASSED` with the test count, and exits non-zero
+with `QA FAILED: <step>` on the first problem.
 
     export PATH=/tmp/fl/flutter/bin:$PATH FLUTTER_ROOT=/tmp/fl/flutter
-    flutter analyze
-    flutter test
     flutter test --dart-define=VISUAL_QA=true test/flow_test.dart   # writes /downloads screenshots
+    flutter test --dart-define=CAPTURES=true test/store_captures_test.dart  # writes the store captures
 
-`flutter analyze` is clean and all tests pass. No GitHub Actions and no
-Codemagic files exist here: nothing runs in CI without the owner's approval.
+Why the orphan step exists: a test run killed by a timeout leaves its
+`flutter_tester` processes alive, holding hundreds of megabytes. On a 2 GB box
+the next compile then dies with "The Dart compiler exited unexpectedly", which
+reads like a codegen bug and is not one. The testers are cleared first so the
+gate reports the app, not the leftovers.
+
+`.github/workflows/qa.yml` runs the same steps and is committed ready, but this
+org's private repositories get no Actions runner (a one-step `echo` workflow
+fails the same way, while the org's public repo runs fine), so the gate is
+local until that changes. On a store release it is what a Codemagic lane runs,
+next to the iOS build.
 
 ## Structure
 
