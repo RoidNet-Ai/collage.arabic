@@ -8,6 +8,10 @@ only its own palette names, its copy and its captures, in store/sheet_config.py.
 
     STORE_SHEET_PATH=/path/to/roidnet-workflows/store-sheet \
         python3 store/make_art.py
+
+The iPad set is the one size the kit cannot draw yet: it composes a phone device
+at every size, so store/tablet.py writes 2064x2752 from the app's own tablet
+captures (raw-ipad) after the kit has written everything else.
 """
 from __future__ import annotations
 
@@ -21,8 +25,10 @@ sys.path.insert(0, os.environ.get(
     os.path.join(ROOT, '..', 'roidnet-workflows', 'store-sheet')))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import tablet  # noqa: E402
 from sheet import render  # noqa: E402
 from sheet_config import CONFIG  # noqa: E402
 
 if __name__ == '__main__':
     render.run(ROOT, CONFIG)
+    tablet.render(ROOT, CONFIG)

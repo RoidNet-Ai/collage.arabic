@@ -76,7 +76,7 @@ class _HomePageState extends ConsumerState<HomePage> {
     final l = context.l;
     setState(() => _busy = true);
     try {
-      final result = await PhotoPick.gallery(limit: 9);
+      final result = await PhotoPick.gallery(limit: AppConfig.maxPhotos);
       if (!mounted) return;
       if (result.photos.isEmpty) {
         if (result.failed > 0) notice(context, l.pickFailed);

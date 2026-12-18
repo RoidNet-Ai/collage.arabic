@@ -206,12 +206,13 @@ class _EditorPageState extends ConsumerState<EditorPage> {
 
   Future<void> _fillEmpty() async {
     final l = context.l;
-    if (draft.filled >= 9) {
+    if (draft.filled >= AppConfig.maxPhotos) {
       notice(context, l.maxPhotos);
       return;
     }
     try {
-      final result = await PhotoPick.gallery(limit: 9 - draft.filled);
+      final result = await PhotoPick.gallery(
+          limit: AppConfig.maxPhotos - draft.filled);
       if (result.photos.isEmpty) {
         if (result.failed > 0 && mounted) notice(context, l.pickFailed);
         return;
@@ -232,7 +233,7 @@ class _EditorPageState extends ConsumerState<EditorPage> {
   }
 
   Future<void> _fillSample() async {
-    final count = draft.template.photoCount.clamp(1, 9);
+    final count = draft.template.photoCount.clamp(1, AppConfig.maxPhotos);
     final photos = await SamplePhotos.asPhotos(count);
     if (!mounted) return;
     final placed = draft.addPhotos(photos);

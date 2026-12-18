@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../app_config.dart';
 import 'crop.dart';
 import 'model.dart';
 import 'stickers.dart';
@@ -251,7 +252,7 @@ class CollageDraft extends ChangeNotifier {
   /// Returns how many were placed (capped at 9 total).
   int addPhotos(List<Photo> incoming) {
     if (incoming.isEmpty) return 0;
-    final wanted = (filled + incoming.length).clamp(1, 9);
+    final wanted = (filled + incoming.length).clamp(1, AppConfig.maxPhotos);
     pushUndo();
     if (wanted > _template.photoCount) {
       final bigger = Templates.freeFitting(wanted);

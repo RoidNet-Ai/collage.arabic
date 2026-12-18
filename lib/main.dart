@@ -8,6 +8,7 @@ import 'ads/ads_init.dart';
 import 'ads/app_open_ad.dart';
 import 'ads/interstitial_ad.dart';
 import 'ads/rewarded_ad.dart';
+import 'app_config.dart';
 import 'collage/model.dart';
 import 'collage/sample_photos.dart';
 import 'collage/templates.dart';
@@ -77,7 +78,7 @@ class _CollageAppState extends ConsumerState<CollageApp>
         builder: (_, state) {
           final count =
               (int.tryParse(state.pathParameters['count'] ?? '4') ?? 4)
-                  .clamp(1, 9);
+                  .clamp(1, AppConfig.maxPhotos);
           return _SampleStartPage(count: count);
         },
       ),

@@ -52,6 +52,8 @@ with `QA FAILED: <step>` on the first problem.
     export PATH=/tmp/fl/flutter/bin:$PATH FLUTTER_ROOT=/tmp/fl/flutter
     flutter test --dart-define=VISUAL_QA=true test/flow_test.dart   # writes /downloads screenshots
     flutter test --dart-define=CAPTURES=true test/store_captures_test.dart  # writes the store captures
+    flutter test --dart-define=CAPTURES=true --dart-define=TABLET=true \
+        test/store_captures_test.dart   # the iPad captures, at 2064x2752
 
 Why the orphan step exists: a test run killed by a timeout leaves its
 `flutter_tester` processes alive, holding hundreds of megabytes. On a 2 GB box

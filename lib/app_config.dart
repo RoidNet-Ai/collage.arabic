@@ -40,6 +40,12 @@ abstract final class AppConfig {
   /// not hold 400 MB of bitmaps.
   static const previewDecodeSide = 1400;
 
+  /// The most photos one collage takes. Every entry point (home pick, editor
+  /// add, deep link, saved setup) stops here, and the store copy prints this
+  /// number instead of typing its own: a layout with more slots than this
+  /// cannot be filled, so a frame that promises more is a false listing.
+  static const maxPhotos = 9;
+
   static const maxRecents = 30;
 
   // In-app contact is WhatsApp only, on the owner's Syrian number, and the

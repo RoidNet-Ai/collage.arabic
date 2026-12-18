@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../app_config.dart';
+
 /// One photo slot. Coordinates are fractions of the collage area, so a
 /// template is resolution-free: the same numbers drive the editor preview
 /// and the full-size export.
@@ -394,13 +396,13 @@ abstract final class Templates {
       8: 'eight_band',
       9: 'nine_grid',
     };
-    final id = preferred[count.clamp(1, 9)];
+    final id = preferred[count.clamp(1, AppConfig.maxPhotos)];
     return byId(id ?? 'quad_grid');
   }
 
   /// Smallest free layout that holds [count] photos (exact when one exists).
   static CollageTemplate freeFitting(int count) {
-    if (count <= 9) return forCount(count);
+    if (count <= AppConfig.maxPhotos) return forCount(count);
     return byId('nine_grid');
   }
 

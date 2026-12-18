@@ -1,11 +1,16 @@
 // Writes the raw screens the store sheet composes around.
 //
 //     flutter test --dart-define=CAPTURES=true test/store_captures_test.dart
+//     flutter test --dart-define=CAPTURES=true --dart-define=TABLET=true \
+//         test/store_captures_test.dart
 //
-// Each capture is a real app screen at 1179x2556, in both locales, written to
-// fastlane/screenshots/<locale>/raw/NN.png. store/make_art.py refuses a capture
-// that is not declared ok in store/captures.json, so this file and that one
-// move together.
+// Each capture is a real app screen in both locales: at 1179x2556 for the
+// phone sheet, and with TABLET at 2064x2752 (an iPad Pro 13in at 2x, so the
+// app lays out at 1032x1376 logical points) for the iPad sheet. The tablet set
+// is a tablet render of the app, not the phone set enlarged. The screens go to
+// fastlane/screenshots/<locale>/raw/NN.png and .../raw-ipad/NN.png.
+// store/make_art.py refuses a capture that is not declared ok in
+// store/captures.json, so this file and that one move together.
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -36,7 +41,19 @@ import 'render_harness.dart';
 
 const boundary = ValueKey('capture');
 const _on = bool.fromEnvironment('CAPTURES');
+const _tablet = bool.fromEnvironment('TABLET');
 const _shot = {'en': 'en-US', 'ar': 'ar-SA'};
+
+// The tablet capture is the iPad Pro 13in portrait canvas the store asks for,
+// at its own 2x, so the app sees 1032x1376 points and lays itself out for a
+// tablet instead of being scaled up from a phone.
+const _phoneSize = Size(1179, 2556);
+const _tabletSize = Size(2064, 2752);
+const _phoneRatio = 3.0;
+const _tabletRatio = 2.0;
+const _size = _tablet ? _tabletSize : _phoneSize;
+const _ratio = _tablet ? _tabletRatio : _phoneRatio;
+const _rawDir = _tablet ? 'raw-ipad' : 'raw';
 
 void main() {
   setUp(() {
@@ -48,8 +65,8 @@ void main() {
   for (final locale in ['en', 'ar']) {
     testWidgets('captures for $locale', (tester) async {
       await tester.runAsync(loadAppFonts);
-      tester.view.physicalSize = const Size(1179, 2556);
-      tester.view.devicePixelRatio = 3;
+      tester.view.physicalSize = _size;
+      tester.view.devicePixelRatio = _ratio;
       addTearDown(tester.view.reset);
       tester.platformDispatcher.localeTestValue = Locale(locale);
       addTearDown(tester.platformDispatcher.clearLocaleTestValue);
@@ -278,12 +295,12 @@ Future<void> save(WidgetTester tester, String locale, String name) async {
   final render = tester.renderObject<RenderRepaintBoundary>(
     find.byKey(boundary),
   );
-  final image = await tester.runAsync(() => render.toImage(pixelRatio: 3));
+  final image = await tester.runAsync(() => render.toImage(pixelRatio: _ratio));
   final png = await tester.runAsync(
     () => image!.toByteData(format: ui.ImageByteFormat.png),
   );
   image!.dispose();
-  final dir = Directory('fastlane/screenshots/${_shot[locale]}/raw')
+  final dir = Directory('fastlane/screenshots/${_shot[locale]}/$_rawDir')
     ..createSync(recursive: true);
   File('${dir.path}/$name.png').writeAsBytesSync(png!.buffer.asUint8List());
 }

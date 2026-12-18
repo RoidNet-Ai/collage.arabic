@@ -51,7 +51,7 @@ CONFIG = {
              'lines': [[('Save at', False)], [('{sizes} sizes.', True)]],
              'sub': 'JPG or PNG, up to 4096 px, free'},
             {'capture': '07',
-             'pill': 'ON YOUR PHONE',
+             'pill': 'ON DEVICE',
              'lines': [[('No account,', False)], [('no upload.', True)]],
              'sub': 'No watermark on any save'},
             {'capture': '06',
@@ -64,17 +64,23 @@ CONFIG = {
              'sub': 'Every shape from 1 to {photos} photos'},
         ],
         'ar': [
+            # A heading says what its own screen shows. «الخط العربي كما يجب»
+            # promised a judgement, not a feature; the caption sheet shows
+            # eight Arabic faces to pick from, so the frame says that.
             {'capture': '04',
              'pill': 'التعليق',
-             'lines': [[('الخط العربي', False)], [('كما يجب.', True)]],
+             'lines': [[('تعليق عربي', False)], [('بخطك المفضل.', True)]],
              'sub': '{fonts} خطوط، منها {freefonts} مجاناً'},
+            # Nine photos take a plural («صور»); eleven and up take a singular
+            # («صورة»). The count comes from the app's own limit, so the
+            # agreement has to follow it.
             {'capture': '02',
              'pill': '{n} قالباً',
-             'lines': [[('اختر قالباً،', False)], [('وأي شكل.', True)]],
-             'sub': '{free} مجاناً، وحتى {photos} صورة'},
+             'lines': [[('قالب لكل شكل،', False)], [('ولكل عدد صور.', True)]],
+             'sub': '{free} مجاناً، وحتى {photos} صور'},
             {'capture': '12',
              'pill': 'المناسبات',
-             'lines': [[('لمسة واحدة،', False)], [('وتكتمل.', True)]],
+             'lines': [[('مناسبة كاملة،', False)], [('بلمسة واحدة.', True)]],
              'sub': 'عيد ميلاد، زفاف، مولود: القالب واللون والتعليق'},
             {'capture': '09',
              'pill': 'الخلفيات',
@@ -82,7 +88,7 @@ CONFIG = {
              'sub': '{freegradients} تدرجات و{freecolours} ألوان مجاناً'},
             {'capture': '03',
              'pill': 'الفلاتر',
-             'lines': [[('ستة فلاتر،', False)], [('بلمسة.', True)]],
+             'lines': [[('ستة فلاتر،', False)], [('لكل صورة.', True)]],
              'sub': 'اسحب للتحريك، واقرص للتكبير، واضبط الإضاءة'},
             {'capture': '01',
              'pill': 'الوضع العربي',
@@ -93,7 +99,7 @@ CONFIG = {
              'lines': [[('احفظ بأي من', False)], [('{sizes} أحجام.', True)]],
              'sub': 'JPG أو PNG، حتى 4096 بكسل، مجاناً'},
             {'capture': '07',
-             'pill': 'على هاتفك',
+             'pill': 'على جهازك',
              'lines': [[('بلا حساب،', False)], [('وبلا رفع.', True)]],
              'sub': 'بلا علامة مائية على أي صورة محفوظة'},
             {'capture': '06',
@@ -102,8 +108,8 @@ CONFIG = {
              'sub': 'في المعرض، وفي «أحدث التصاميم»'},
             {'capture': '08',
              'pill': 'كل القوالب',
-             'lines': [[('{n} قالباً،', False)], [('في شبكة واحدة.', True)]],
-             'sub': 'كل شكل من صورة واحدة إلى {photos} صورة'},
+             'lines': [[('{n} قالباً،', False)], [('في مكان واحد.', True)]],
+             'sub': 'كل شكل من صورة واحدة إلى {photos} صور'},
         ],
     },
     'brand': {
