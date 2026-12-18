@@ -285,13 +285,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get benefitFonts => 'Two more caption fonts';
+  String get benefitFonts => '4 more caption fonts';
 
   @override
   String get benefitColours => 'Every background colour';
 
   @override
-  String get proIntro => 'One purchase. No account needed.';
+  String get proIntro => 'No account needed. Cancel any time in your store.';
 
   @override
   String get priceUnavailable => 'Price unavailable';
@@ -533,4 +533,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get framesTab => 'Frames';
+
+  @override
+  String get subscriptionNote => 'Subscriptions renew automatically until you cancel in your store settings. Lifetime is paid once.';
 }

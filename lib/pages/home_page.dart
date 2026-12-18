@@ -166,6 +166,28 @@ class HomePage extends ConsumerWidget {
                   _RecentStrip(
                     recents: recents,
                     onSend: (entry) => _sendRecent(context, entry),
+                    onDelete: (entry) async {
+                      final ok = await showDialog<bool>(
+                        context: context,
+                        builder: (dialog) => AlertDialog(
+                          title: Text(l.recentDeleteTitle),
+                          content: Text(l.recentDeleteBody),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.of(dialog).pop(false),
+                              child: Text(l.cancel),
+                            ),
+                            TextButton(
+                              onPressed: () => Navigator.of(dialog).pop(true),
+                              child: Text(l.recentDelete),
+                            ),
+                          ],
+                        ),
+                      );
+                      if (ok == true) {
+                        await ref.read(recentsProvider.notifier).remove(entry);
+                      }
+                    },
                   ),
                   const SizedBox(height: 20),
                   const _RewardedCard(),
@@ -292,10 +314,11 @@ class _Step extends StatelessWidget {
 }
 
 class _RecentStrip extends StatelessWidget {
-  const _RecentStrip({required this.recents, required this.onSend});
+  const _RecentStrip({required this.recents, required this.onSend, required this.onDelete});
 
   final List<RecentCollage> recents;
   final void Function(RecentCollage) onSend;
+  final void Function(RecentCollage) onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -316,7 +339,7 @@ class _RecentStrip extends StatelessWidget {
       );
     }
     return SizedBox(
-      height: 108,
+      height: 148,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: EdgeInsets.zero,
@@ -324,7 +347,9 @@ class _RecentStrip extends StatelessWidget {
         separatorBuilder: (_, _) => const SizedBox(width: 10),
         itemBuilder: (context, index) {
           final entry = recents[index];
-          return InkWell(
+          return Column(
+            children: [
+              InkWell(
             onTap: () => onSend(entry),
             borderRadius: BorderRadius.circular(14),
             child: ClipRRect(
@@ -345,6 +370,12 @@ class _RecentStrip extends StatelessWidget {
                 ),
               ),
             ),
+              ),
+              TextButton(
+                onPressed: () => onDelete(entry),
+                child: Text(context.l.recentDelete),
+              ),
+            ],
           );
         },
       ),

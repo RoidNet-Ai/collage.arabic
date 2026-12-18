@@ -74,24 +74,28 @@ class _EditorPageState extends ConsumerState<EditorPage> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    // Fail-closed gate at the editor door: a Pro frame restored from a
+    // deep link or an old setup falls back to a free frame for non-Pro.
+    final proOpen = effectivePro(ref.read(proProvider));
     _draft ??= CollageDraft(
-      template: widget.template,
+      template: widget.template.pro && !proOpen
+          ? Templates.free.first
+          : widget.template,
       rtl: Directionality.of(context) == TextDirection.rtl,
     );
     final debugPhotos = widget.debugPhotos;
     final setup = widget.setup;
     if (!_seeded && setup != null) {
       _seeded = true;
-      draft.setTemplate(setup.template);
+      draft.setTemplate(setup.template.pro && !proOpen ? Templates.free.first : setup.template);
       draft.setShape(setup.shape);
-      draft.setBackground(setup.background);
+      draft.setBackground(proOpen || freeBackgrounds.contains(setup.background) ? setup.background : freeBackgrounds.first);
       draft.setCaption(setup.caption);
-      draft.setFont(
-        CaptionFont.all.firstWhere(
-          (f) => f.family == setup.fontFamily,
-          orElse: () => CaptionFont.all.first,
-        ),
+      final setupFont = CaptionFont.all.firstWhere(
+        (f) => f.family == setup.fontFamily,
+        orElse: () => CaptionFont.all.first,
       );
+      draft.setFont(setupFont.pro && !proOpen ? CaptionFont.all.first : setupFont);
       draft.setCaptionScale(setup.captionScale);
       draft.setCaptionColour(setup.captionColour);
       draft.clearTouched();

@@ -204,11 +204,11 @@
       }
     }
   },
-  "benefitFonts": "Two more caption fonts",
+  "benefitFonts": "4 more caption fonts",
   "@benefitFonts": {},
   "benefitColours": "Every background colour",
   "@benefitColours": {},
-  "proIntro": "One purchase. No account needed.",
+  "proIntro": "No account needed. Cancel any time in your store.",
   "@proIntro": {},
   "priceUnavailable": "Price unavailable",
   "@priceUnavailable": {},
@@ -370,5 +370,6 @@
   "rewardedDone": "Pro frames are open for this collage.",
   "rewardedFailed": "The video is not ready yet. Try again in a moment.",
   "homeTab": "Home",
-  "framesTab": "Frames"
+  "framesTab": "Frames",
+  "subscriptionNote": "Subscriptions renew automatically until you cancel in your store settings. Lifetime is paid once."
 }

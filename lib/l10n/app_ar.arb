@@ -204,11 +204,11 @@
       }
     }
   },
-  "benefitFonts": "خطان إضافيان للتعليق",
+  "benefitFonts": "4 خطوط إضافية للتعليق",
   "@benefitFonts": {},
   "benefitColours": "جميع ألوان الخلفية",
   "@benefitColours": {},
-  "proIntro": "دفعة واحدة. بلا حاجة إلى حساب.",
+  "proIntro": "بلا حاجة إلى حساب. ألغِ في أي وقت من المتجر.",
   "@proIntro": {},
   "priceUnavailable": "السعر غير متاح",
   "@priceUnavailable": {},
@@ -370,5 +370,6 @@
   "rewardedDone": "إطارات Pro مفتوحة لهذه الصورة.",
   "rewardedFailed": "الفيديو غير جاهز بعد. حاول بعد قليل.",
   "homeTab": "الرئيسية",
-  "framesTab": "الإطارات"
+  "framesTab": "الإطارات",
+  "subscriptionNote": "تتجدد الاشتراكات تلقائياً حتى تلغيها من إعدادات المتجر. مدى الحياة يُدفع مرة واحدة."
 }
