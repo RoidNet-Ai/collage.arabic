@@ -37,7 +37,14 @@ def items(path):
     return data.get("items", [])
 
 projects = items("/projects")
-project = next((p for p in projects if p.get("name") == "collage.arabic"), None)
+# Project name uses a one-dot leader (collage\u2024arabic); match by the
+# known project id first, then by normalized name.
+project = next((p for p in projects if p.get("id") == "proj93754e43"), None)
+if not project:
+    project = next(
+        (p for p in projects
+         if p.get("name", "").replace("\u2024", ".").lower() == "collage.arabic"),
+        None)
 if not project:
     print("PROJECT not found among", [p.get("name") for p in projects]); sys.exit(1)
 PID = project["id"]
