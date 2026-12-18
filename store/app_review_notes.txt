@@ -1,0 +1,24 @@
+Arabic Photo Collage (com.roidnet.collage.arabic) is a photo collage maker
+for Arabic and English speakers. No account or sign-in is needed, and no
+demo account exists: every feature is reachable directly in the app.
+
+How to test: open the app, tap Start, pick a free frame, add photos from
+the library or camera, add an Arabic or English caption, then save. The
+first save is complete, at full quality, with no watermark, for free.
+18 of 36 frames, 4 of 8 caption fonts and 10 background colours are free.
+
+Paid content: Pro frames, fonts and colours are marked Pro. Tapping one
+opens the paywall. Products: pro_weekly, pro_monthly, pro_yearly
+(auto-renewable subscriptions), pro_lifetime (non-consumable), and the
+discount products pro_yearly_discount / pro_lifetime_discount shown when
+the first paywall is closed. Every product unlocks the same Pro tier:
+all 36 frames, all 8 fonts, all colours, and no ads. Purchases and
+restore use RevenueCat. A rewarded ad can open Pro frames for one
+collage only; it does not grant Pro.
+
+External services: Google AdMob (banner, interstitial, app-open, native,
+rewarded) with UMP consent and App Tracking Transparency on iOS;
+RevenueCat for purchases. Photos are processed only on the device; the
+app has no server and uploads nothing. The app works the same in every
+region, in Arabic and English. It is not affiliated with any other
+collage app, and all frames are drawn in code.

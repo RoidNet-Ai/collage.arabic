@@ -9,12 +9,18 @@ abstract final class IAPConfig {
   static const monthly = 'pro_monthly';
   static const yearly = 'pro_yearly';
   static const lifetime = 'pro_lifetime';
+  static const yearlyDiscount = 'pro_yearly_discount';
+  static const lifetimeDiscount = 'pro_lifetime_discount';
 
   /// Paywall order: shortest period first, lifetime last.
   static const productIds = [weekly, monthly, yearly, lifetime];
 
+  /// Real discount products shown when the first paywall is closed.
+  static const discountProductIds = [yearlyDiscount, lifetimeDiscount];
+
   static const entitlementId = 'pro';
   static const offeringId = 'default';
 
-  static bool isSubscription(String productId) => productId != lifetime;
+  static bool isSubscription(String productId) =>
+      productId != lifetime && productId != lifetimeDiscount;
 }

@@ -163,4 +163,31 @@ void main() {
       reason: 'no privacy line for the first screen',
     );
   });
+
+  test('discount paywall, rewarded entry and native MediaView factory', () {
+    final all = files.map(read).join('\n');
+    expect(all.contains('pro_yearly_discount'), isTrue);
+    expect(all.contains('pro_lifetime_discount'), isTrue);
+    expect(all.contains('ProPage(discount: true)'), isTrue,
+        reason: 'closing the first paywall must show the discount offer');
+    expect(all.contains('RewardedAds.show'), isTrue,
+        reason: 'rewarded entry must be reachable');
+    expect(all.contains("factoryId: 'listTile'"), isTrue,
+        reason: 'native ad must use the own MediaView factory');
+    expect(all.contains('nativeTemplateStyle'), isFalse,
+        reason: 'native template style is forbidden (MediaView rule)');
+    final kt = File(
+      'android/app/src/main/kotlin/com/roidnet/collage/arabic/'
+      'ListTileNativeAdFactory.kt',
+    ).readAsStringSync();
+    expect(kt.contains('MediaView'), isTrue);
+    expect(kt.contains('mediaView = mediaView'), isTrue);
+    final swift = File('ios/Runner/AppDelegate.swift').readAsStringSync();
+    expect(swift.contains('MediaView()'), isTrue);
+    expect(File('ios/Runner/PrivacyInfo.xcprivacy').existsSync(), isTrue);
+    expect(
+      File('fastlane/metadata/android/en-US/images/icon.png').existsSync(),
+      isTrue,
+    );
+  });
 }

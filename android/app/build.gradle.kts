@@ -10,6 +10,16 @@ if (keystorePropertiesFile.exists()) {
     keystorePropertiesFile.inputStream().use { keystoreProperties.load(it) }
 }
 
+// Empty until the AdMob app record exists (API create blocked 403
+// account-wide); the app then runs ad-free. Test publisher never allowed.
+val admobAppId: String =
+    (project.findProperty("ADMOB_APP_ID_ANDROID") as String?)?.trim().orEmpty()
+        .also {
+            require(!it.startsWith("ca-app-pub-3940256099942544")) {
+                "ADMOB_APP_ID_ANDROID points at Google's test publisher."
+            }
+        }
+
 android {
     namespace = "com.roidnet.collage.arabic"
     compileSdk = maxOf(36, flutter.compileSdkVersion)
@@ -48,6 +58,7 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        manifestPlaceholders["admobAppId"] = admobAppId
     }
 
     buildTypes {

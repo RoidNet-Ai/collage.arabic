@@ -250,7 +250,7 @@ class _EditorPageState extends ConsumerState<EditorPage> {
   }
 
   Future<void> _openFrameSheet() async {
-    final pro = ref.read(proProvider).pro;
+    final pro = effectivePro(ref.read(proProvider));
     await showFramesSheet(context, draft: draft, pro: pro);
   }
 
@@ -365,7 +365,7 @@ class _EditorPageState extends ConsumerState<EditorPage> {
                         onCancel: draft.toggleSwap,
                       )
                     else
-                      _toolbar(theme, store.pro),
+                      _toolbar(theme, effectivePro(store)),
                   ],
                 ),
                 if (_busy)

@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app_config.dart';
@@ -21,16 +22,20 @@ List<(IconData, String)> proBenefits(AppLocalizations l) => [
 String planLabel(AppLocalizations l, String productId) => switch (productId) {
   IAPConfig.weekly => l.planWeekly,
   IAPConfig.monthly => l.planMonthly,
-  IAPConfig.yearly => l.planYearly,
+  IAPConfig.yearly || IAPConfig.yearlyDiscount => l.planYearly,
   _ => l.planLifetime,
 };
 
 /// The one paywall. Prices come from the store and are never invented; with no
 /// store, no key or no network it says so and leaves the free app working.
 class ProPage extends ConsumerStatefulWidget {
-  const ProPage({super.key, this.compact = false});
+  const ProPage({super.key, this.compact = false, this.discount = false});
 
   final bool compact;
+
+  /// The discount offer shown immediately when the first paywall closes,
+  /// with real discount products. Closing it goes home.
+  final bool discount;
 
   @override
   ConsumerState<ProPage> createState() => _ProPageState();
@@ -46,16 +51,26 @@ class _ProPageState extends ConsumerState<ProPage> {
     _prices = _loadPrices();
   }
 
+  List<String> get _ids =>
+      widget.discount ? IAPConfig.discountProductIds : IAPConfig.productIds;
+
   Future<Map<String, String?>> _loadPrices() async {
     final store = ref.read(proProvider);
     await store.ensureReady();
     final entries = await Future.wait([
-      for (final id in IAPConfig.productIds) store.priceFor(id),
+      for (final id in _ids) store.priceFor(id),
     ]);
-    return {
-      for (var i = 0; i < IAPConfig.productIds.length; i++)
-        IAPConfig.productIds[i]: entries[i],
-    };
+    return {for (var i = 0; i < _ids.length; i++) _ids[i]: entries[i]};
+  }
+
+  void _close() {
+    if (!widget.discount) {
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute<void>(builder: (_) => const ProPage(discount: true)),
+      );
+    } else {
+      context.go('/');
+    }
   }
 
   Future<void> _buy(String productId) async {
@@ -94,8 +109,20 @@ class _ProPageState extends ConsumerState<ProPage> {
     final l = context.l;
     final theme = Theme.of(context);
     final store = ref.watch(proProvider);
-    return Scaffold(
-      appBar: AppBar(title: Text(l.proTitle)),
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _close();
+      },
+      child: Scaffold(
+      appBar: AppBar(
+        title: Text(widget.discount ? l.discountTitle : l.proTitle),
+        leading: IconButton(
+          tooltip: l.close,
+          onPressed: _close,
+          icon: const Icon(Icons.close),
+        ),
+      ),
       body: SafeArea(
         top: false,
         child: ListenableBuilder(
@@ -127,14 +154,14 @@ class _ProPageState extends ConsumerState<ProPage> {
                     Icon(Icons.auto_awesome, color: theme.colorScheme.onPrimary),
                     const SizedBox(height: 12),
                     Text(
-                      l.proTitle,
+                      widget.discount ? l.discountTitle : l.proTitle,
                       style: theme.textTheme.headlineSmall?.copyWith(
                         color: theme.colorScheme.onPrimary,
                       ),
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      l.proIntro,
+                      widget.discount ? l.discountSub : l.proIntro,
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: theme.colorScheme.onPrimary.withValues(alpha: 0.85),
                       ),
@@ -201,15 +228,19 @@ class _ProPageState extends ConsumerState<ProPage> {
                     }
                     return Column(
                       children: [
-                        for (final id in IAPConfig.productIds)
+                        for (final id in _ids)
                           if (prices?[id] != null)
                             Padding(
                               padding: const EdgeInsets.only(bottom: 10),
                               child: _PlanTile(
                                 label: planLabel(l, id),
                                 price: prices![id]!,
-                                highlight: id == IAPConfig.lifetime,
-                                badge: id == IAPConfig.lifetime ? l.bestValue : null,
+                                highlight: id == IAPConfig.lifetime ||
+                                    id == IAPConfig.lifetimeDiscount,
+                                badge: id == IAPConfig.lifetime ||
+                                        id == IAPConfig.lifetimeDiscount
+                                    ? l.bestValue
+                                    : null,
                                 busy: _busy,
                                 onTap: () => _buy(id),
                               ),
@@ -226,6 +257,7 @@ class _ProPageState extends ConsumerState<ProPage> {
             ],
           ),
         ),
+      ),
       ),
     );
   }

@@ -1034,4 +1034,22 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
     'on GitHub with a reproducible sample app and the gen-l10n configuration '
     'that was used.',
   );
+
+  String get discountTitle;
+
+  String get discountSub;
+
+  String get rewardedTitle;
+
+  String get rewardedBody;
+
+  String get rewardedWatch;
+
+  String get rewardedDone;
+
+  String get rewardedFailed;
+
+  String get homeTab;
+
+  String get framesTab;
 }

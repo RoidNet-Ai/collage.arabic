@@ -15,3 +15,12 @@ stores and the app say the same thing.
 - App Store privacy policy URL: https://roidnet.com/links/app-privacy.html
 - Support email: info@roidnet.com (lib/app_config.dart `supportEmail`).
 - The counts in the copy are not typed here: they come from store/counts.json.
+
+- Copyright: 2026 RoidNet
+- App Store marketing URL: https://roidnet.com/
+- Terms of Use: https://roidnet.com/links/app-terms.html
+- Products (Play + Apple + RevenueCat, entitlement `pro`, offering `default`,
+  discount offering `discount`): pro_weekly $1.99, pro_monthly $3.99,
+  pro_yearly $19.99, pro_lifetime $39.99, pro_yearly_discount $14.99,
+  pro_lifetime_discount $29.99. Competitor study: docs/competitor-study.md.
+- Play icon: fastlane/metadata/android/<locale>/images/icon.png (512).

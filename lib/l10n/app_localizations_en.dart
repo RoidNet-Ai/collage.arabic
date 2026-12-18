@@ -506,4 +506,31 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get reuseBody =>
       'One tap brings back your last frame, shape and caption.';
+
+  @override
+  String get discountTitle => 'Wait, a special offer';
+
+  @override
+  String get discountSub => 'A lower price for the same Pro. This offer shows once.';
+
+  @override
+  String get rewardedTitle => 'Watch a video, use a Pro frame';
+
+  @override
+  String get rewardedBody => 'One video opens all Pro frames, fonts and colours for this collage.';
+
+  @override
+  String get rewardedWatch => 'Watch the video';
+
+  @override
+  String get rewardedDone => 'Pro frames are open for this collage.';
+
+  @override
+  String get rewardedFailed => 'The video is not ready yet. Try again in a moment.';
+
+  @override
+  String get homeTab => 'Home';
+
+  @override
+  String get framesTab => 'Frames';
 }

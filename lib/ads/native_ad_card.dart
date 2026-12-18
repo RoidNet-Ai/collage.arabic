@@ -28,9 +28,10 @@ class _NativeAdCardState extends State<NativeAdCard> {
       final ad = NativeAd(
         adUnitId: AdConfig.nativeUnitId,
         request: AdRequest(nonPersonalizedAds: AdConfig.nonPersonalized),
-        nativeTemplateStyle: NativeTemplateStyle(
-          templateType: TemplateType.medium,
-        ),
+        // Own factory (Android ListTileNativeAdFactory / iOS
+        // ListTileNativeAdFactory): the main asset renders in a real
+        // MediaView, never a template ImageView.
+        factoryId: 'listTile',
         listener: NativeAdListener(
           onAdLoaded: (_) {
             debugPrint('${AdsInit.logTag}: native loaded');
