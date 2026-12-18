@@ -65,7 +65,7 @@ class _FramesPageState extends ConsumerState<FramesPage> {
                           ),
                           for (var n = 1; n <= 9; n++)
                             ChoiceChip(
-                              label: Text(l.byCount(n)),
+                              label: Text(l.photoCount(n)),
                               selected: _count == n,
                               onSelected: (_) => setState(() => _count = n),
                             ),

@@ -677,12 +677,24 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String photosAdded(int count) {
-    return '$count photos added';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos added',
+      one: '1 photo added',
+    );
+    return '$_temp0';
   }
 
   @override
   String somePhotosFailed(int count) {
-    return '$count photos could not be opened and were skipped.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos could not be opened and were skipped.',
+      one: '1 photo could not be opened and was skipped.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -730,9 +742,4 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get allFrames => 'All';
-
-  @override
-  String byCount(int count) {
-    return 'Photos: $count';
-  }
 }

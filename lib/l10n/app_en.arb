@@ -460,7 +460,7 @@
   "@socialSizes": {},
   "layoutTooSmall": "This layout holds fewer photos than you added. Your photos stay as they are.",
   "@layoutTooSmall": {},
-  "photosAdded": "{count} photos added",
+  "photosAdded": "{count, plural, one{1 photo added} other{{count} photos added}}",
   "@photosAdded": {
     "placeholders": {
       "count": {
@@ -468,7 +468,7 @@
       }
     }
   },
-  "somePhotosFailed": "{count} photos could not be opened and were skipped.",
+  "somePhotosFailed": "{count, plural, one{1 photo could not be opened and was skipped.} other{{count} photos could not be opened and were skipped.}}",
   "@somePhotosFailed": {
     "placeholders": {
       "count": {
@@ -505,13 +505,5 @@
   "addMorePhotos": "Add more photos",
   "@addMorePhotos": {},
   "allFrames": "All",
-  "@allFrames": {},
-  "byCount": "Photos: {count}",
-  "@byCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  }
+  "@allFrames": {}
 }

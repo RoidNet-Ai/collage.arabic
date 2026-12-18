@@ -679,12 +679,32 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String photosAdded(int count) {
-    return 'أُضيفت $count صور';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'أُضيفت $count صورة',
+      many: 'أُضيفت $count صورة',
+      few: 'أُضيفت $count صور',
+      two: 'أُضيفت صورتان',
+      one: 'أُضيفت صورة واحدة',
+      zero: 'لم تُضف صور',
+    );
+    return '$_temp0';
   }
 
   @override
   String somePhotosFailed(int count) {
-    return 'تعذر فتح $count صور فتخطيناها.';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تعذر فتح $count صورة فتخطيناها.',
+      many: 'تعذر فتح $count صورة فتخطيناها.',
+      few: 'تعذر فتح $count صور فتخطيناها.',
+      two: 'تعذر فتح صورتين فتخطيناهما.',
+      one: 'تعذر فتح صورة واحدة فتخطيناها.',
+      zero: 'تعذر فتح بعض الصور فتخطيناها.',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -732,9 +752,4 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get allFrames => 'الكل';
-
-  @override
-  String byCount(int count) {
-    return 'صور: $count';
-  }
 }

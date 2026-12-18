@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_ar.dart';
@@ -78,7 +78,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -86,7 +87,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -1328,13 +1331,13 @@ abstract class AppLocalizations {
   /// No description provided for @photosAdded.
   ///
   /// In en, this message translates to:
-  /// **'{count} photos added'**
+  /// **'{count, plural, one{1 photo added} other{{count} photos added}}'**
   String photosAdded(int count);
 
   /// No description provided for @somePhotosFailed.
   ///
   /// In en, this message translates to:
-  /// **'{count} photos could not be opened and were skipped.'**
+  /// **'{count, plural, one{1 photo could not be opened and was skipped.} other{{count} photos could not be opened and were skipped.}}'**
   String somePhotosFailed(int count);
 
   /// No description provided for @maxPhotos.
@@ -1426,12 +1429,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All'**
   String get allFrames;
-
-  /// No description provided for @byCount.
-  ///
-  /// In en, this message translates to:
-  /// **'Photos: {count}'**
-  String byCount(int count);
 }
 
 class _AppLocalizationsDelegate
