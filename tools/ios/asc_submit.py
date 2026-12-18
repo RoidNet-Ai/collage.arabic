@@ -4,7 +4,7 @@ Coordinator dispatches submit only after APK/emulator approval; inspect is read-
 Uses reviewSubmissions: create, add items (appStoreVersion,
 inAppPurchaseVersion, subscriptionVersion, subscriptionGroupVersion),
 PATCH submitted=true. Prints store errors verbatim."""
-import os, sys, time, json
+import os, sys, time, json, base64
 import jwt, requests
 MODE = sys.argv[1] if len(sys.argv) > 1 else 'inspect'
 VERSION = sys.argv[2] if len(sys.argv) > 2 else '1.0'
@@ -171,9 +171,14 @@ for sid, pid in sub_ids:
                 **{'limit': 200})
     added = failed = 0
     for point in eq:
-        st, d2 = call('GET',
-                      f"/v1/subscriptionPricePoints/{point['id']}/territory")
-        terr = (d2.get('data') or {}).get('id')
+        # Price point ids are base64 JSON carrying the territory ('t');
+        # the territory relationship endpoint itself returns 403.
+        try:
+            pad = '=' * (-len(point['id']) % 4)
+            terr = json.loads(base64.urlsafe_b64decode(
+                point['id'] + pad))['t']
+        except Exception:
+            terr = None
         if not terr or terr in priced:
             continue
         st, d2 = call('POST', '/v1/subscriptionPrices', {'data': {
