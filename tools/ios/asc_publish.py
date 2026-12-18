@@ -206,10 +206,24 @@ def sync_metadata(client, app, ver, dry_run):
         say('metadata', 'unchanged (every file already matches the store)')
 
 
+# Omar's approved set lives in the fastlane layout, not store/ios:
+# designed/[0-9]*.png (1320x2868) is the iPhone set, ipad13/*.png
+# (2064x2752) the iPad set. Map it onto the display types asc_submit
+# requires instead of silently skipping every screenshot.
+FASTLANE_SETS = {
+    'APP_IPHONE_67': 'designed',
+    'APP_IPAD_PRO_3GEN_129': 'ipad13',
+}
+
+
 def sync_screenshots(client, ver, dry_run):
-    if not os.path.isdir(SHOT_DIR):
+    fastlane = not os.path.isdir(SHOT_DIR) and os.path.isdir(
+        'fastlane/screenshots')
+    if not os.path.isdir(SHOT_DIR) and not fastlane:
         say('shots', 'no %s, skipped' % SHOT_DIR)
         return
+    if fastlane:
+        return sync_screenshots_fastlane(client, ver, dry_run)
     v_locs = {x['attributes']['locale']: x for x in client.all(
         '/v1/appStoreVersions/%s/appStoreVersionLocalizations' % ver)}
     for locale in sorted(os.listdir(SHOT_DIR)):
@@ -246,6 +260,45 @@ def sync_screenshots(client, ver, dry_run):
             for name in files:
                 path = os.path.join(folder, display_type, name)
                 upload_screenshot(client, set_id, path)
+            say('shots', '%s %s: %d uploaded' % (locale, display_type, len(files)))
+
+
+def sync_screenshots_fastlane(client, ver, dry_run):
+    v_locs = {x['attributes']['locale']: x for x in client.all(
+        '/v1/appStoreVersions/%s/appStoreVersionLocalizations' % ver)}
+    for locale in ('en-US', 'ar-SA'):
+        loc = v_locs.get(locale)
+        if not loc:
+            say('shots', '%s: no such localization, skipped' % locale)
+            continue
+        sets = {s['attributes']['screenshotDisplayType']: s for s in client.all(
+            '/v1/appStoreVersionLocalizations/%s/appScreenshotSets' % loc['id'])}
+        for display_type, sub in FASTLANE_SETS.items():
+            folder = os.path.join('fastlane/screenshots', locale, sub)
+            files = sorted(f for f in os.listdir(folder)
+                           if f.lower().endswith('.png')
+                           and f[0].isdigit()) if os.path.isdir(folder) else []
+            if not files:
+                say('shots', '%s %s: no files in %s' % (locale, display_type, folder))
+                continue
+            if dry_run:
+                say('would', '%s %s: replace %d screenshot(s)' % (locale, display_type, len(files)))
+                continue
+            existing = sets.get(display_type)
+            if existing:
+                for shot in client.all('/v1/appScreenshotSets/%s/appScreenshots' % existing['id']):
+                    client.call('DELETE', '/v1/appScreenshots/%s' % shot['id'])
+                set_id = existing['id']
+            else:
+                body = client.call('POST', '/v1/appScreenshotSets', {
+                    'data': {'type': 'appScreenshotSets',
+                             'attributes': {'screenshotDisplayType': display_type},
+                             'relationships': {'appStoreVersionLocalization': {
+                                 'data': {'type': 'appStoreVersionLocalizations',
+                                          'id': loc['id']}}}}})
+                set_id = body['data']['id']
+            for name in files:
+                upload_screenshot(client, set_id, os.path.join(folder, name))
             say('shots', '%s %s: %d uploaded' % (locale, display_type, len(files)))
 
 
