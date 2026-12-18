@@ -29,8 +29,16 @@ if acct:
     s,d=call("GET",f"/{acct}/apps?pageSize=100")
     apps=d.get("apps",[]) if isinstance(d,dict) else []
     print("ADMOB apps total(page)",s,len(apps))
-    print("ADMOB collage matches",[(a.get("name"),a.get("appId"),a.get("platform")) for a in apps if "collage" in json.dumps(a).lower()])
-    for platform in ("ANDROID","IOS"):
+    matches=[a for a in apps if "collage" in json.dumps(a).lower()]
+    print("ADMOB collage matches",[(a.get("name"),a.get("appId"),a.get("platform")) for a in matches])
+    s,d=call("GET",f"/{acct}/adUnits?pageSize=1000")
+    units=d.get("adUnits",[]) if isinstance(d,dict) else []
+    print("ADMOB units total(page)",s,len(units))
+    names={a.get("name") for a in matches}
+    for u in units:
+        if u.get("appId") in {a.get("appId") for a in matches} or "collage" in json.dumps(u).lower():
+            print("ADMOB unit",u.get("appId"),u.get("adUnitId"),u.get("displayName"),u.get("adFormat"))
+    for platform in () if matches else ("ANDROID","IOS"):
         body={"platform":platform,"manualAppInfo":{"displayName":"Arabic Photo Collage"}}
         s,d=call("POST",f"/{acct}/apps",body)
         print("ADMOB create",platform,s,str(d)[:400])
