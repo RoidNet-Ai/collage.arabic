@@ -125,6 +125,15 @@ class _EditorPageState extends ConsumerState<EditorPage> {
       _seeded = true;
       draft.applyPreset(widget.preset!, arabic: Directionality.of(context) == TextDirection.rtl);
       draft.clearTouched();
+      // An occasion chosen on the home screen normally arrives with the photos
+      // the user just picked; a store capture arrives with the same preset and
+      // its own photos, so the frame shows the finished preset, not an empty
+      // grid.
+      final presetPhotos = widget.debugPhotos;
+      if (presetPhotos != null && presetPhotos.isNotEmpty) {
+        draft.fillPhotos(presetPhotos);
+        if (widget.debugSelect) draft.select(0);
+      }
     }
     if (!_seeded && debugPhotos != null && debugPhotos.isNotEmpty) {
       _seeded = true;

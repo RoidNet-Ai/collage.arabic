@@ -23,10 +23,12 @@ import 'package:collage_arabic/collage/export.dart';
 import 'package:collage_arabic/collage/model.dart';
 import 'package:collage_arabic/collage/sample_photos.dart';
 import 'package:collage_arabic/collage/templates.dart';
+import 'package:collage_arabic/iap_config.dart';
 import 'package:collage_arabic/l10n/app_localizations.dart';
 import 'package:collage_arabic/main.dart';
 import 'package:collage_arabic/pages/done_page.dart';
 import 'package:collage_arabic/pages/editor_page.dart';
+import 'package:collage_arabic/pro.dart';
 import 'package:collage_arabic/ui_shared.dart';
 import 'package:collage_arabic/upgrade/pro_store.dart';
 
@@ -138,8 +140,11 @@ void main() {
       await pumpApp(tester, locale);
       await save(tester, locale, '07');
 
-      // 08 the whole frame set.
-      await tester.tap(find.byType(FilledButton).first);
+      // 08 the whole frame set: the Frames tab, not the pick button. Tapping
+      // the first FilledButton lands on the picker, which has no gallery in a
+      // test, so the frame used to come out as the home screen with a dead
+      // button. The nav destination is the screen the frame is about.
+      await tester.tap(find.byType(NavigationDestination).at(1));
       await tester.pumpAndSettle();
       await save(tester, locale, '08');
 
@@ -181,6 +186,61 @@ void main() {
       );
       await tester.pumpAndSettle();
       await save(tester, locale, '11');
+
+      // 12 an occasion preset: layout, gradient, caption and sticker applied
+      // together from one tap, with the preset's own photos in place.
+      final occasion = OccasionPreset.all.first;
+      // The preset's layout holds as many photos as the preset was written
+      // for; a slot left empty would show a plus sign in a store frame.
+      photos = [
+        for (final image in SamplePhotos.all().take(4))
+          await photoFrom(tester, image),
+      ];
+      await pumpEditor(
+        tester,
+        locale: locale,
+        template: Templates.byId(occasion.templateId),
+        photos: photos,
+        preset: occasion,
+      );
+      await save(tester, locale, '12');
+
+      // 15 the paywall with prices on the plans. The store is not reachable
+      // from a widget test, so the prices the store returns are seeded; the
+      // frame is what Apple reviews the subscriptions against, so it must not
+      // be the "store is not available" branch. store/seeded.json records
+      // where these prices came from and what has to be re-checked.
+      ProStore.instance.debugSetPrices({
+        IAPConfig.weekly: r'$1.99',
+        IAPConfig.monthly: r'$3.99',
+        IAPConfig.yearly: r'$19.99',
+        IAPConfig.lifetime: r'$39.99',
+      });
+      // The paywall keeps a pulse running, so pumpAndSettle never settles;
+      // pump a fixed span instead, which is also what a phone shows.
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: boundary,
+          child: ProviderScope(
+            child: MaterialApp(
+              debugShowCheckedModeBanner: false,
+              locale: Locale(locale),
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              theme: buildTheme(Brightness.light),
+              home: const ProPage(),
+            ),
+          ),
+        ),
+      );
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 150)),
+      );
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 220));
+      }
+      await save(tester, locale, '15');
+      ProStore.instance.debugReset();
 
       // The English set opens with the app's Arabic mode, which is the one
       // thing an English-first collage maker cannot show: the same collage
@@ -263,6 +323,7 @@ Future<void> pumpEditor(
   required List<Photo> photos,
   String? caption,
   bool select = false,
+  OccasionPreset? preset,
 }) async {
   await tester.pumpWidget(
     RepaintBoundary(
@@ -279,6 +340,7 @@ Future<void> pumpEditor(
             debugPhotos: photos,
             debugCaption: caption,
             debugSelect: select,
+            preset: preset,
           ),
         ),
       ),

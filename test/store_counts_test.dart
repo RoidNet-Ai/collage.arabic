@@ -28,6 +28,8 @@ void main() {
       'freefonts': '${CaptionFont.all.where((f) => !f.pro).length}',
       'colours': '${freeBackgrounds.length + proBackgrounds.length}',
       'freecolours': '${freeBackgrounds.length}',
+      'gradients': '${CollageGradient.all.length}',
+      'freegradients': '${CollageGradient.all.where((g) => !g.pro).length}',
     };
 
     expect(counts['n'], '42');
@@ -39,6 +41,8 @@ void main() {
     expect(counts['colours'], '22');
     expect(counts['freefonts'], '4');
     expect(counts['freecolours'], '10');
+    expect(counts['gradients'], '12');
+    expect(counts['freegradients'], '6');
 
     final file = File('store/counts.json');
     file.parent.createSync(recursive: true);

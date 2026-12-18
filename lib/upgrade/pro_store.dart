@@ -80,6 +80,23 @@ class ProStore extends ChangeNotifier {
   @visibleForTesting
   void debugSetPro(bool value) => _setPro(value, persist: false);
 
+  /// Test hook: pretend the store answered with these prices, so a widget
+  /// test can capture the paywall as a buyer sees it (prices on the plans,
+  /// no unavailable banner) without a store, a device or an account.
+  /// The prices come from the store, never from the app: whoever seeds them
+  /// records where they were read in store/seeded.json.
+  @visibleForTesting
+  void debugSetPrices(Map<String, String> prices) {
+    _configured = true;
+    _error = null;
+    _prices
+      ..clear()
+      ..addAll(prices);
+    _ready = true;
+    if (!_readyCompleter.isCompleted) _readyCompleter.complete();
+    notifyListeners();
+  }
+
   @visibleForTesting
   void debugReset({bool pro = false}) {
     _configured = false;
