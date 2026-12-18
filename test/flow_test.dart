@@ -64,7 +64,7 @@ Future<void> pumpEditor(
 
 void main() {
   setUp(() {
-    SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.empty();
+    SharedPreferencesAsyncPlatform.instance = InMemorySharedPreferencesAsync.withData({'app.onboarding.v2': true});
     ProStore.instance.debugReset();
   });
 
@@ -73,16 +73,17 @@ void main() {
     phone(tester);
     await pumpApp(tester);
 
-    expect(find.text('Start a collage'), findsWidgets);
-    expect(find.byType(TemplateThumb), findsWidgets);
+    expect(find.text('Pick photos and start'), findsWidgets);
+    await tester.scrollUntilVisible(find.text('Occasions'), 200);
+    expect(find.text('Occasions'), findsWidgets);
     await shot(tester, boundary, 'collage-01-home-en.png', pixelRatio: 1);
 
-    await tester.tap(find.text('Start a collage').first);
+    await tester.tap(find.text('Choose a frame first').first);
     await tester.pumpAndSettle();
     expect(find.text('Frames'), findsOneWidget);
     // The grid builds lazily, so only the visible frames exist as widgets.
     expect(find.byType(TemplateThumb), findsWidgets);
-    expect(Templates.all.length, 36);
+    expect(Templates.all.length, 42);
     await shot(tester, boundary, 'collage-02-frames-en.png', pixelRatio: 1);
 
     await tester.tap(find.byType(TemplateThumb).first);
@@ -100,8 +101,8 @@ void main() {
     phone(tester);
     await pumpApp(tester, locale: 'ar');
 
-    expect(find.text('ابدأ دمج الصور'), findsWidgets);
-    expect(Directionality.of(tester.element(find.text('ابدأ دمج الصور').first)),
+    expect(find.text('اختر صورًا وابدأ'), findsWidgets);
+    expect(Directionality.of(tester.element(find.text('اختر صورًا وابدأ').first)),
         TextDirection.rtl);
     await shot(tester, boundary, 'collage-04-home-ar.png', pixelRatio: 1);
   });
@@ -142,11 +143,11 @@ void main() {
 
     await tester.tap(find.text('القالب'));
     await tester.pumpAndSettle();
-    expect(find.text('4:5'), findsOneWidget);
-    await tester.tap(find.text('9:16'));
+    expect(find.textContaining('4:5'), findsWidgets);
+    await tester.tap(find.textContaining('9:16').first);
     await tester.pumpAndSettle();
     final selected = tester.widget<ChoiceChip>(
-      find.ancestor(of: find.text('9:16'), matching: find.byType(ChoiceChip)),
+      find.ancestor(of: find.textContaining('9:16').first, matching: find.byType(ChoiceChip)),
     );
     expect(selected.selected, isTrue);
     await shot(tester, boundary, 'collage-10-shape-picker-ar.png', pixelRatio: 1);
@@ -162,7 +163,7 @@ void main() {
     await tester.runAsync(loadAppFonts);
     phone(tester);
     await pumpApp(tester);
-    await tester.tap(find.text('Start a collage').first);
+    await tester.tap(find.text('Choose a frame first').first);
     await tester.pumpAndSettle();
 
     final locked = find.byWidgetPredicate(
@@ -187,7 +188,7 @@ void main() {
     await tester.runAsync(loadAppFonts);
     phone(tester);
     await pumpApp(tester);
-    await tester.tap(find.byIcon(Icons.settings_outlined));
+    await tester.tap(find.byIcon(Icons.settings_outlined).first);
     await tester.pumpAndSettle();
     expect(find.text('Settings'), findsOneWidget);
     await tester.tap(find.text('العربية'));

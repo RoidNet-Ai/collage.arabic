@@ -99,12 +99,13 @@ void main() {
     expect(draft.emptyFrames, 8);
   });
 
-  test('a smaller frame drops the photos that no longer fit', () {
+  test('a smaller frame never drops placed photos', () {
     final draft = CollageDraft(template: Templates.byId('nine_grid'), rtl: false);
     draft.fillPhotos([for (var i = 0; i < 9; i++) fakePhoto(i)]);
-    draft.setTemplate(Templates.byId('duo_rows'));
-    expect(draft.photos.length, 2);
-    expect(draft.filled, 2);
+    final ok = draft.setTemplate(Templates.byId('duo_rows'));
+    expect(ok, isFalse);
+    expect(draft.photos.length, 9);
+    expect(draft.filled, 9);
   });
 
   test('a caption is part of the spec, not of the photos', () {

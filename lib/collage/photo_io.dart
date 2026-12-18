@@ -1,17 +1,28 @@
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 
 import '../app_config.dart';
 import 'model.dart';
 
-/// Reads a picked file into a [Photo]: the original bytes are kept for the
-/// export, the decoded preview is capped so a phone never holds a full-size
-/// bitmap for every frame, and the true pixel size comes from the file's own
-/// header rather than from the scaled preview.
-Future<Photo?> loadPhoto(Uint8List bytes, {int side = AppConfig.previewDecodeSide}) async {
-  if (bytes.isEmpty) return null;
+/// Native transcode channel (Android): HEIC/HEIF/AVIF and very large camera
+/// files that the Flutter codec cannot open are decoded by the platform
+/// (ImageDecoder/BitmapFactory, EXIF orientation applied) and handed back as
+/// JPEG bytes. Without this, such photos silently failed to appear.
+const _transcodeChannel = MethodChannel('collage/photo_transcode');
+
+Future<Uint8List?> _transcodeNative(Uint8List bytes) async {
+  try {
+    return await _transcodeChannel.invokeMethod<Uint8List>('transcode', {
+      'bytes': bytes,
+      'maxSide': 4096,
+    });
+  } catch (_) {
+    return null;
+  }
+}
+
+Future<Photo?> _decode(Uint8List bytes, int side) async {
   ui.ImmutableBuffer? buffer;
   ui.ImageDescriptor? descriptor;
   try {
@@ -21,49 +32,55 @@ Future<Photo?> loadPhoto(Uint8List bytes, {int side = AppConfig.previewDecodeSid
       descriptor.width.toDouble(),
       descriptor.height.toDouble(),
     );
+    // Cap only the long side: capping both sides distorts the preview.
+    final longSide = original.width > original.height
+        ? original.width
+        : original.height;
     final codec = await descriptor.instantiateCodec(
-      targetWidth: original.width > side ? side : null,
-      targetHeight: original.height > side ? side : null,
+      targetWidth: longSide > side && original.width >= original.height
+          ? side
+          : null,
+      targetHeight: longSide > side && original.height > original.width
+          ? side
+          : null,
     );
     final frame = await codec.getNextFrame();
     codec.dispose();
     return Photo(bytes: bytes, preview: frame.image, originalSize: original);
   } catch (_) {
-    try {
-      final codec = await ui.instantiateImageCodec(bytes,
-          targetWidth: side, targetHeight: side);
-      final frame = await codec.getNextFrame();
-      codec.dispose();
-      return Photo(
-          bytes: bytes,
-          preview: frame.image,
-          originalSize: Size(frame.image.width.toDouble(),
-              frame.image.height.toDouble()));
-    } catch (_) {
-      return null;
-    }
+    return null;
   } finally {
     descriptor?.dispose();
     buffer?.dispose();
   }
 }
 
-/// Decodes one photo at the size its frame actually needs on the way out.
-/// Decoding every original at full size would put hundreds of megabytes of
-/// bitmaps in memory for a nine-frame collage; decoding at frame size keeps
-/// the crop sharp without it.
+/// Reads a picked file into a [Photo]: original bytes are kept for export,
+/// the preview decode is capped on the long side, and anything the Flutter
+/// codec rejects (HEIC/HEIF/AVIF, huge files) is transcoded natively and
+/// retried, so a picked photo never silently disappears.
+Future<Photo?> loadPhoto(
+  Uint8List bytes, {
+  int side = AppConfig.previewDecodeSide,
+}) async {
+  if (bytes.isEmpty) return null;
+  final direct = await _decode(bytes, side);
+  if (direct != null) return direct;
+  final transcoded = await _transcodeNative(bytes);
+  if (transcoded == null || transcoded.isEmpty) return null;
+  return _decode(transcoded, side);
+}
+
+/// Decodes one photo at the size its frame needs on export.
 Future<Bitmap?> decodeForFrame(Uint8List bytes, int targetSide) async {
   if (bytes.isEmpty || targetSide <= 0) return null;
-  try {
-    final codec = await ui.instantiateImageCodec(
-      bytes,
-      targetWidth: targetSide,
-      targetHeight: targetSide,
-    );
-    final frame = await codec.getNextFrame();
-    codec.dispose();
-    return frame.image;
-  } catch (_) {
-    return null;
+  Future<Bitmap?> attempt(Uint8List data) async {
+    final photo = await _decode(data, targetSide);
+    return photo?.preview;
   }
+  return await attempt(bytes) ??
+      await (() async {
+        final transcoded = await _transcodeNative(bytes);
+        return transcoded == null ? null : attempt(transcoded);
+      })();
 }

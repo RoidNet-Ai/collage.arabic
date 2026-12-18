@@ -2,7 +2,7 @@
 
 Build a photo collage in a minute: pick your photos, choose a frame, fit each picture, and save the collage at full quality. This photo collage maker is built for Arabic first, so captions shape correctly from right to left and the first photo lands in the top-right frame the way Arabic reads.
 
-✅ 36 photo collage frames: 18 free, from two photos to sixteen
+✅ 42 photo collage frames: 24 free, from one photo to sixteen, plus occasion designs, gradient backgrounds and photo filters
 ✅ Arabic captions in real Arabic fonts, and English captions that stay left to right
 ✅ Fit every photo in its frame: drag to move it, pinch to zoom, reset whenever you want
 ✅ Save your photo collage as JPG or PNG at up to 4096 px on the long side

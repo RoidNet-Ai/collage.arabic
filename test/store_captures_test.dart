@@ -39,7 +39,7 @@ const _shot = {'en': 'en-US', 'ar': 'ar-SA'};
 void main() {
   setUp(() {
     SharedPreferencesAsyncPlatform.instance =
-        InMemorySharedPreferencesAsync.empty();
+        InMemorySharedPreferencesAsync.withData({'app.onboarding.v2': true});
     ProStore.instance.debugReset();
   });
 
@@ -159,7 +159,7 @@ void main() {
 
       // 10 settings: language and appearance.
       await pumpApp(tester, locale);
-      await tester.tap(find.byIcon(Icons.settings_outlined));
+      await tester.tap(find.byIcon(Icons.settings_outlined).first);
       await tester.pumpAndSettle();
       await save(tester, locale, '10');
 

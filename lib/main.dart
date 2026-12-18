@@ -8,6 +8,8 @@ import 'ads/ads_init.dart';
 import 'ads/app_open_ad.dart';
 import 'ads/interstitial_ad.dart';
 import 'ads/rewarded_ad.dart';
+import 'collage/model.dart';
+import 'collage/sample_photos.dart';
 import 'collage/templates.dart';
 import 'l10n/app_localizations.dart';
 import 'pages/done_page.dart';
@@ -48,10 +50,15 @@ class _CollageAppState extends ConsumerState<CollageApp>
         builder: (_, state) {
           final extra = state.extra;
           if (extra is EditorArgs) {
-            return EditorPage(template: extra.template, setup: extra.setup);
+            return EditorPage(
+              template: extra.template,
+              setup: extra.setup,
+              initialPhotos: extra.photos,
+              preset: extra.preset,
+            );
           }
           return EditorPage(
-            template: extra is CollageTemplate ? extra : Templates.free[4],
+            template: extra is CollageTemplate ? extra : Templates.byId('quad_grid'),
           );
         },
       ),
@@ -62,6 +69,30 @@ class _CollageAppState extends ConsumerState<CollageApp>
             : const FramesPage(),
       ),
       GoRoute(path: '/settings', builder: (_, _) => const SettingsPage()),
+      // Deep link: collagestudio://start/<count> opens the editor with that
+      // many sample photos through the same add-photos path as a gallery
+      // pick (also the release-proof entry). /occasion/<id> likewise.
+      GoRoute(
+        path: '/start/:count',
+        builder: (_, state) {
+          final count =
+              (int.tryParse(state.pathParameters['count'] ?? '4') ?? 4)
+                  .clamp(1, 9);
+          return _SampleStartPage(count: count);
+        },
+      ),
+      GoRoute(
+        path: '/occasion/:id',
+        builder: (_, state) {
+          final preset = OccasionPreset.byId(state.pathParameters['id'] ?? '');
+          return _SampleStartPage(
+            count: preset == null
+                ? 4
+                : Templates.byId(preset.templateId).photoCount,
+            preset: preset,
+          );
+        },
+      ),
     ],
   );
 
@@ -115,6 +146,44 @@ class _CollageAppState extends ConsumerState<CollageApp>
       theme: buildTheme(Brightness.light),
       darkTheme: buildTheme(Brightness.dark),
       themeMode: mode,
+    );
+  }
+}
+
+
+/// Opens the editor seeded with sample photos (deep-link entry).
+class _SampleStartPage extends StatefulWidget {
+  const _SampleStartPage({required this.count, this.preset});
+  final int count;
+  final OccasionPreset? preset;
+
+  @override
+  State<_SampleStartPage> createState() => _SampleStartPageState();
+}
+
+class _SampleStartPageState extends State<_SampleStartPage> {
+  List<Photo>? _photos;
+
+  @override
+  void initState() {
+    super.initState();
+    SamplePhotos.asPhotos(widget.count).then((photos) {
+      if (mounted) setState(() => _photos = photos);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final photos = _photos;
+    if (photos == null) {
+      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    }
+    return EditorPage(
+      template: widget.preset != null
+          ? Templates.byId(widget.preset!.templateId)
+          : Templates.forCount(widget.count),
+      initialPhotos: photos,
+      preset: widget.preset,
     );
   }
 }

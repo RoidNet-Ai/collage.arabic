@@ -60,10 +60,26 @@ class CollagePainter extends CustomPainter {
     final scale = size.width / geometry.canvas.width;
     canvas.save();
     canvas.scale(scale);
-    canvas.drawRect(
-      Rect.fromLTWH(0, 0, geometry.canvas.width, geometry.canvas.height),
-      Paint()..color = spec.background,
+    final bgRect = Rect.fromLTWH(
+      0,
+      0,
+      geometry.canvas.width,
+      geometry.canvas.height,
     );
+    final gradient = CollageGradient.byId(spec.gradientId);
+    if (gradient != null) {
+      canvas.drawRect(
+        bgRect,
+        Paint()
+          ..shader = LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [gradient.from, gradient.to],
+          ).createShader(bgRect),
+      );
+    } else {
+      canvas.drawRect(bgRect, Paint()..color = spec.background);
+    }
     for (var i = 0; i < geometry.frames.length; i++) {
       _paintFrame(canvas, i);
     }
@@ -143,6 +159,18 @@ class CollagePainter extends CustomPainter {
         ),
         paint,
       );
+      if (spec.borderWidth > 0) {
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            rect.deflate(geometry.canvas.width * spec.borderWidth / 2),
+            Radius.circular(geometry.radius),
+          ),
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = geometry.canvas.width * spec.borderWidth
+            ..color = spec.borderColour,
+        );
+      }
       final sticker = index < spec.stickers.length ? spec.stickers[index] : null;
       if (sticker != null) {
         paintSticker(
@@ -238,6 +266,15 @@ class CollagePainter extends CustomPainter {
           fontSize: size,
           fontWeight: FontWeight.w700,
           height: 1.3,
+          shadows: spec.captionShadow
+              ? [
+                  Shadow(
+                    color: const Color(0x66000000),
+                    offset: Offset(size * 0.04, size * 0.05),
+                    blurRadius: size * 0.08,
+                  ),
+                ]
+              : null,
         ),
       ),
       textDirection: isRtlText(spec.caption)

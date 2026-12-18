@@ -1,9 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../ads/interstitial_ad.dart';
@@ -14,7 +12,8 @@ import '../collage/files.dart';
 import '../collage/geometry.dart';
 import '../collage/model.dart';
 import '../collage/painter.dart';
-import '../collage/photo_io.dart';
+import '../collage/photo_pick.dart';
+import '../collage/sample_photos.dart';
 import '../collage/templates.dart';
 import '../pro.dart';
 import '../ui_shared.dart';
@@ -34,7 +33,16 @@ class EditorPage extends ConsumerStatefulWidget {
     this.debugShape,
     this.debugSelect = false,
     this.setup,
+    this.initialPhotos,
+    this.preset,
   });
+
+  /// Photos picked on the home screen, placed on open with a layout that
+  /// fits their count exactly.
+  final List<Photo>? initialPhotos;
+
+  /// Occasion preset chosen on the home screen.
+  final OccasionPreset? preset;
 
   /// A setup to open with, from the one-tap "same frame, new photos" card.
   final LastSetup? setup;
@@ -62,7 +70,6 @@ class EditorPage extends ConsumerStatefulWidget {
 }
 
 class _EditorPageState extends ConsumerState<EditorPage> {
-  final ImagePicker _picker = ImagePicker();
   CollageDraft? _draft;
   bool _busy = false;
   double _zoomAtGestureStart = 1;
@@ -78,16 +85,16 @@ class _EditorPageState extends ConsumerState<EditorPage> {
     // deep link or an old setup falls back to a free frame for non-Pro.
     final proOpen = effectivePro(ref.read(proProvider));
     _draft ??= CollageDraft(
-      template: widget.template.pro && !proOpen
-          ? Templates.free.first
-          : widget.template,
+      template: proOpen
+          ? widget.template
+          : Templates.freeFallbackFor(widget.template),
       rtl: Directionality.of(context) == TextDirection.rtl,
     );
     final debugPhotos = widget.debugPhotos;
     final setup = widget.setup;
     if (!_seeded && setup != null) {
       _seeded = true;
-      draft.setTemplate(setup.template.pro && !proOpen ? Templates.free.first : setup.template);
+      draft.setTemplate(proOpen ? setup.template : Templates.freeFallbackFor(setup.template));
       draft.setShape(setup.shape);
       draft.setBackground(proOpen || freeBackgrounds.contains(setup.background) ? setup.background : freeBackgrounds.first);
       draft.setCaption(setup.caption);
@@ -98,6 +105,25 @@ class _EditorPageState extends ConsumerState<EditorPage> {
       draft.setFont(setupFont.pro && !proOpen ? CaptionFont.all.first : setupFont);
       draft.setCaptionScale(setup.captionScale);
       draft.setCaptionColour(setup.captionColour);
+      if (setup.gradientId != null) draft.setGradient(setup.gradientId);
+      draft.setGapScale(setup.gapScale);
+      draft.setRadiusScale(setup.radiusScale);
+      draft.setBorderWidth(setup.borderWidth);
+      draft.setCaptionShadow(setup.captionShadow);
+      draft.clearTouched();
+    }
+    if (!_seeded && widget.initialPhotos != null && widget.initialPhotos!.isNotEmpty) {
+      _seeded = true;
+      draft.addPhotos(widget.initialPhotos!);
+      final preset = widget.preset;
+      if (preset != null) {
+        draft.applyPreset(preset, arabic: Directionality.of(context) == TextDirection.rtl);
+      }
+      draft.clearTouched();
+    }
+    if (!_seeded && widget.preset != null) {
+      _seeded = true;
+      draft.applyPreset(widget.preset!, arabic: Directionality.of(context) == TextDirection.rtl);
       draft.clearTouched();
     }
     if (!_seeded && debugPhotos != null && debugPhotos.isNotEmpty) {
@@ -130,29 +156,25 @@ class _EditorPageState extends ConsumerState<EditorPage> {
     if (leave && mounted) context.pop();
   }
 
-  Future<Photo?> _read(XFile file) async {
-    try {
-      final bytes = await file.readAsBytes();
-      final photo = await loadPhoto(bytes);
-      if (photo == null && mounted) notice(context, context.l.pickFailed);
-      return photo;
-    } catch (_) {
-      if (mounted) notice(context, context.l.pickFailed);
-      return null;
-    }
+  Future<void> _pickInto(int index) async {
+    // Gallery from an empty frame is multi-pick too: picking 4 photos here
+    // grows the layout to 4 slots instead of keeping only the first.
+    await _fillEmpty();
   }
 
-  Future<void> _pickInto(int index) async {
+  Future<void> _replace(int index) async {
     final l = context.l;
     try {
-      final file = await _picker.pickImage(
-        source: ImageSource.gallery,
-        requestFullMetadata: false,
-      );
-      if (file == null) return;
-      final photo = await _read(file);
-      if (photo != null) draft.setPhoto(index, photo);
-    } on PlatformException {
+      final result = await PhotoPick.gallery(limit: 1);
+      if (result.photos.isNotEmpty) {
+        draft.setPhoto(index, result.photos.first);
+        for (final extra in result.photos.skip(1)) {
+          extra.dispose();
+        }
+      } else if (result.failed > 0 && mounted) {
+        notice(context, l.pickFailed);
+      }
+    } catch (_) {
       if (mounted) notice(context, l.permissionPhotos);
     }
   }
@@ -160,58 +182,47 @@ class _EditorPageState extends ConsumerState<EditorPage> {
   Future<void> _pickCamera(int index) async {
     final l = context.l;
     try {
-      final file = await _picker.pickImage(
-        source: ImageSource.camera,
-        requestFullMetadata: false,
-      );
-      if (file == null) return;
-      final photo = await _read(file);
+      final photo = await PhotoPick.camera();
       if (photo != null) draft.setPhoto(index, photo);
-    } on PlatformException {
+    } catch (_) {
       if (mounted) notice(context, l.cameraDenied);
     }
   }
 
   Future<void> _fillEmpty() async {
     final l = context.l;
-    if (draft.emptyFrames == 0) {
-      notice(context, l.cellsFull);
+    if (draft.filled >= 9) {
+      notice(context, l.maxPhotos);
       return;
     }
     try {
-      final files = await _picker.pickMultiImage(
-        requestFullMetadata: false,
-        limit: 9,
-      );
-      if (files.isEmpty) return;
-      setState(() => _busy = true);
-      final photos = <Photo>[];
-      for (final file in files.take(9)) {
-        final photo = await _read(file);
-        if (photo != null) photos.add(photo);
+      final result = await PhotoPick.gallery(limit: 9 - draft.filled);
+      if (result.photos.isEmpty) {
+        if (result.failed > 0 && mounted) notice(context, l.pickFailed);
+        return;
       }
       if (!mounted) return;
-      setState(() => _busy = false);
-      // Auto-fit: if the person picked more photos than this frame holds,
-      // grow to the smallest free frame that holds them all, so no picked
-      // photo silently disappears (owner test 2026-12-18: 4 picked, 2 shown).
-      final wanted = draft.filled + photos.length;
-      if (wanted > draft.template.photoCount) {
-        final bigger = Templates.free
-            .where((t) => t.photoCount >= wanted)
-            .toList()
-          ..sort((a, b) => a.photoCount.compareTo(b.photoCount));
-        if (bigger.isNotEmpty) draft.setTemplate(bigger.first);
-      }
-      final placed = draft.fillPhotos(photos);
-      for (final extra in photos.skip(placed)) {
+      // addPhotos grows the layout to fit every picked photo: no picked
+      // photo is ever silently dropped, from any entry point.
+      final placed = draft.addPhotos(result.photos);
+      for (final extra in result.photos.skip(placed)) {
         extra.dispose();
       }
-      if (photos.length < files.length && mounted) {
-        notice(context, l.fewerPhotos);
+      if (result.failed > 0 && mounted) {
+        notice(context, l.somePhotosFailed(result.failed));
       }
-    } on PlatformException {
+    } catch (_) {
       if (mounted) notice(context, l.permissionPhotos);
+    }
+  }
+
+  Future<void> _fillSample() async {
+    final count = draft.template.photoCount.clamp(1, 9);
+    final photos = await SamplePhotos.asPhotos(count);
+    if (!mounted) return;
+    final placed = draft.addPhotos(photos);
+    for (final extra in photos.skip(placed)) {
+      extra.dispose();
     }
   }
 
@@ -247,13 +258,19 @@ class _EditorPageState extends ConsumerState<EditorPage> {
               FilledButton.icon(
                 onPressed: () => Navigator.of(sheet).pop('gallery'),
                 icon: const Icon(Icons.photo_library_outlined),
-                label: Text(l.fromGallery),
+                label: Text(l.choosePhotos),
               ),
               const SizedBox(height: 10),
               OutlinedButton.icon(
                 onPressed: () => Navigator.of(sheet).pop('camera'),
                 icon: const Icon(Icons.photo_camera_outlined),
                 label: Text(l.fromCamera),
+              ),
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                onPressed: () => Navigator.of(sheet).pop('sample'),
+                icon: const Icon(Icons.auto_awesome_outlined),
+                label: Text(l.samplePhotos),
               ),
             ],
           ),
@@ -262,6 +279,7 @@ class _EditorPageState extends ConsumerState<EditorPage> {
     );
     if (choice == 'gallery') await _pickInto(index);
     if (choice == 'camera') await _pickCamera(index);
+    if (choice == 'sample') await _fillSample();
   }
 
   Future<void> _openFrameSheet() async {
@@ -358,6 +376,16 @@ class _EditorPageState extends ConsumerState<EditorPage> {
             ),
             actions: [
               IconButton(
+                tooltip: l.undo,
+                onPressed: draft.canUndo ? draft.undo : null,
+                icon: const Icon(Icons.undo),
+              ),
+              IconButton(
+                tooltip: l.redo,
+                onPressed: draft.canRedo ? draft.redo : null,
+                icon: const Icon(Icons.redo),
+              ),
+              IconButton(
                 tooltip: l.export,
                 onPressed: _busy ? null : _export,
                 icon: const Icon(Icons.download_outlined),
@@ -373,6 +401,10 @@ class _EditorPageState extends ConsumerState<EditorPage> {
                 Column(
                   children: [
                     Expanded(child: _stage(theme)),
+                    if (!draft.swapMode &&
+                        draft.selected != null &&
+                        draft.photos[draft.selected!] != null)
+                      _selectedBar(theme),
                     if (draft.swapMode)
                       _SwapBar(
                         label: l.swapMode,
@@ -488,6 +520,48 @@ class _EditorPageState extends ConsumerState<EditorPage> {
     );
   }
 
+  Widget _selectedBar(ThemeData theme) {
+    final l = context.l;
+    final index = draft.selected!;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      color: theme.colorScheme.primary.withValues(alpha: 0.08),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: [
+          TextButton.icon(
+            onPressed: () => _replace(index),
+            icon: const Icon(Icons.swap_horiz, size: 18),
+            label: Text(l.replaceAction),
+          ),
+          TextButton.icon(
+            onPressed: draft.toggleSwap,
+            icon: const Icon(Icons.compare_arrows, size: 18),
+            label: Text(l.swapAction),
+          ),
+          TextButton.icon(
+            onPressed: () => showCropSheet(
+              context,
+              draft: draft,
+              index: index,
+              onReplace: () => _replace(index),
+            ),
+            icon: const Icon(Icons.tune, size: 18),
+            label: Text(l.adjustAction),
+          ),
+          TextButton.icon(
+            onPressed: () => draft.clearPhoto(index),
+            icon: const Icon(Icons.delete_outline, size: 18),
+            label: Text(l.deleteAction),
+          ),
+        ],
+        ),
+      ),
+    );
+  }
+
   Widget _toolbar(ThemeData theme, bool pro) {
     final l = context.l;
     return Container(
@@ -529,7 +603,7 @@ class _EditorPageState extends ConsumerState<EditorPage> {
                 notice(context, l.selectFrameFirst);
                 return;
               }
-              showCropSheet(context, draft: draft, index: index);
+              showCropSheet(context, draft: draft, index: index, onReplace: () => _replace(index));
             },
           ),
         ],
@@ -608,8 +682,15 @@ class _SwapBar extends StatelessWidget {
 /// What the editor can be opened with: a frame, and optionally the setup of
 /// the last collage so the same shape and caption come back in one tap.
 class EditorArgs {
-  const EditorArgs({required this.template, this.setup});
+  const EditorArgs({
+    required this.template,
+    this.setup,
+    this.photos,
+    this.preset,
+  });
 
   final CollageTemplate template;
   final LastSetup? setup;
+  final List<Photo>? photos;
+  final OccasionPreset? preset;
 }

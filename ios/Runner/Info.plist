@@ -72,6 +72,17 @@
 	<string>Take a photo to put in your collage.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
 	<string>Save your finished collage to your photos.</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.roidnet.collage.arabic</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>collagestudio</string>
+			</array>
+		</dict>
+	</array>
 	<key>GADApplicationIdentifier</key>
 	<string>$(ADMOB_APP_ID)</string>
 	<key>NSUserTrackingUsageDescription</key>

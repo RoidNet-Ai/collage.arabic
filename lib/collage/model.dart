@@ -9,15 +9,18 @@ import 'templates.dart';
 /// The shape of the saved picture. Only the collage area is shaped; a caption
 /// adds a band underneath, so the file grows taller rather than squeezing the
 /// photos.
-enum CollageShape { square, portrait, story, wide }
+enum CollageShape { square, portrait, post, story, tall, wide, landscape }
 
 extension CollageShapeInfo on CollageShape {
   /// Width divided by height.
   double get aspect => switch (this) {
     CollageShape.square => 1,
     CollageShape.portrait => 4 / 5,
+    CollageShape.post => 3 / 4,
     CollageShape.story => 9 / 16,
+    CollageShape.tall => 2 / 3,
     CollageShape.wide => 16 / 9,
+    CollageShape.landscape => 4 / 3,
   };
 }
 
@@ -27,8 +30,11 @@ extension CollageShapeRatio on CollageShape {
   String get ratio => switch (this) {
     CollageShape.square => '1:1',
     CollageShape.portrait => '4:5',
+    CollageShape.post => '3:4',
     CollageShape.story => '9:16',
+    CollageShape.tall => '2:3',
     CollageShape.wide => '16:9',
+    CollageShape.landscape => '4:3',
   };
 }
 
@@ -93,7 +99,42 @@ const captionColours = <Color>[
   Color(0xFF8A3A2E),
   Color(0xFFD9903F),
   Color(0xFF3E5C4B),
+  Color(0xFF7A3E6D),
+  Color(0xFF1F5C73),
+  Color(0xFFC2185B),
 ];
+
+/// A two-colour gradient background, drawn by the painter so it exports at
+/// full quality like everything else. Six are free, six are Pro.
+class CollageGradient {
+  const CollageGradient(this.id, this.from, this.to, {this.pro = false});
+  final String id;
+  final Color from;
+  final Color to;
+  final bool pro;
+
+  static const all = <CollageGradient>[
+    CollageGradient('sunset', Color(0xFFF7D9A8), Color(0xFFC4643F)),
+    CollageGradient('rose', Color(0xFFF9E3E0), Color(0xFFE5A9B8)),
+    CollageGradient('sky', Color(0xFFDCEFF7), Color(0xFF9FC6E8)),
+    CollageGradient('sea', Color(0xFFCDE8DF), Color(0xFF3E7C6B)),
+    CollageGradient('peach', Color(0xFFFBEEDD), Color(0xFFF2C49B)),
+    CollageGradient('sand', Color(0xFFF7EFD8), Color(0xFFD9B878)),
+    CollageGradient('night', Color(0xFF2F3E46), Color(0xFF141E24), pro: true),
+    CollageGradient('violet', Color(0xFFE3D7F7), Color(0xFF8E6CC8), pro: true),
+    CollageGradient('mint', Color(0xFFE2F4E4), Color(0xFF8FCB9B), pro: true),
+    CollageGradient('berry', Color(0xFFF7D7E8), Color(0xFFB84A7A), pro: true),
+    CollageGradient('ocean', Color(0xFFBFE3F2), Color(0xFF1F5C73), pro: true),
+    CollageGradient('gold', Color(0xFFF9EBC8), Color(0xFFC9973F), pro: true),
+  ];
+
+  static CollageGradient? byId(String? id) {
+    for (final g in all) {
+      if (g.id == id) return g;
+    }
+    return null;
+  }
+}
 
 /// A decoded bitmap. Named so a file that paints collages never confuses the
 /// engine's image with the Material `Image` widget.
@@ -131,6 +172,12 @@ class CollageSpec {
     required this.fontFamily,
     required this.captionScale,
     required this.captionColour,
+    this.gradientId,
+    this.gapScale = 1,
+    this.radiusScale = 1,
+    this.borderWidth = 0,
+    this.borderColour = const Color(0xFFFFFFFF),
+    this.captionShadow = false,
   });
 
   final CollageTemplate template;
@@ -150,6 +197,18 @@ class CollageSpec {
   final String fontFamily;
   final double captionScale;
   final Color captionColour;
+
+  /// Gradient background id, or null for the flat [background] colour.
+  final String? gradientId;
+
+  /// Frame spacing and corner roundness multipliers (0 to 3).
+  final double gapScale;
+  final double radiusScale;
+
+  /// Photo border width as a fraction of canvas width; 0 means no border.
+  final double borderWidth;
+  final Color borderColour;
+  final bool captionShadow;
 
   bool get hasCaption => caption.trim().isNotEmpty;
 }

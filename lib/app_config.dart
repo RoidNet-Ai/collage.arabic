@@ -45,14 +45,23 @@ abstract final class AppConfig {
   // In-app contact is WhatsApp only, on the owner's Syrian number, and the
   // number is never displayed as text (fleet rule, 2026-12-15). The prefilled
   // message is the approved app-development text.
+  // Arabic UI: WhatsApp with the app-development message. English UI:
+  // support email first; WhatsApp is only a secondary settings entry with an
+  // app-support message, never a development-services pitch (2026-12-18).
   static Uri whatsappUriFor({required bool arabic}) => Uri.https(
     'wa.me',
     '/963933025098',
     {
       'text': arabic
           ? 'السلام عليكم، أنا قادم من تطبيق ($nameAr) وأرغب في الاستفسار عن خدمات تطوير التطبيقات مخصصة.'
-          : 'Hello, I am coming from ($nameEn) app and I want to inquire about custom app development services.',
+          : 'Hello, I need help with the ($nameEn) app.',
     },
+  );
+
+  static Uri get supportEmailUri => Uri(
+    scheme: 'mailto',
+    path: supportEmail,
+    queryParameters: {'subject': '$nameEn support'},
   );
 
   static final website = Uri.https('roidnet.com', '/', {
@@ -94,5 +103,6 @@ abstract final class AppConfig {
 
   static const supportEmail = 'info@roidnet.com';
   static const developerName = 'RoidNet';
-  static const version = '1.0.0';
+  static const version = '1.1.0';
+  static const onboardingKey = 'app.onboarding.v2';
 }

@@ -30,7 +30,9 @@ jobs:
           echo "FLUTTER_ROOT=$RUNNER_TEMP/flutter" >> "$GITHUB_ENV"
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
       - name: Install packages
-        run: flutter pub get
+        run: |
+          flutter pub get
+          flutter gen-l10n
       - name: Analyze
         run: flutter analyze
       # The whole suite in one process. A local crash that looked like a

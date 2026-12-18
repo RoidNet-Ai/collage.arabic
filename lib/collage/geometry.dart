@@ -32,8 +32,8 @@ class CollageGeometry {
   factory CollageGeometry.forWidth(CollageSpec spec, double width) {
     final area = Rect.fromLTWH(0, 0, width, width / spec.shape.aspect);
     final paper = spec.template.style == CollageStyle.paper;
-    final gap = width * (paper ? 0.028 : 0.014);
-    final radius = width * (paper ? 0.008 : 0.022);
+    final gap = width * (paper ? 0.028 : 0.014) * spec.gapScale.clamp(0, 3);
+    final radius = width * (paper ? 0.008 : 0.022) * spec.radiusScale.clamp(0, 3);
     final matte = paper ? width * 0.024 : 0.0;
     final captionHeight = spec.hasCaption ? width * captionBand : 0.0;
     final frames = <Rect>[

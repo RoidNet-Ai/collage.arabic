@@ -81,11 +81,17 @@ void main() {
       isTrue,
       reason: 'approved Arabic WhatsApp message missing',
     );
+    // English/US UI: support email first, WhatsApp secondary with an
+    // app-support message, never selling development services (2026-12-18).
     expect(
       all.contains('inquire about custom app development'),
-      isTrue,
-      reason: 'approved English WhatsApp message missing',
+      isFalse,
+      reason: 'English WhatsApp must not sell development services',
     );
+    expect(all.contains('info@roidnet.com'), isTrue,
+        reason: 'support email missing');
+    expect(all.contains('I need help with the'), isTrue,
+        reason: 'English WhatsApp support message missing');
     expect(
       all.contains('ملاحظات تطبيق'),
       isFalse,
@@ -122,6 +128,7 @@ void main() {
         final hasText =
             src.contains('Text(') &&
             (src.contains('removePhoto') ||
+                src.contains('deleteAction') ||
                 src.contains('recentDelete') ||
                 src.contains('حذف') ||
                 src.contains('تعديل'));
@@ -193,7 +200,7 @@ void main() {
 
   test('picked photos auto-fit a bigger frame, ads wired, no Arabic in title', () {
     final editor = File('lib/pages/editor_page.dart').readAsStringSync();
-    expect(editor.contains('Auto-fit'), isTrue);
+    expect(editor.contains('addPhotos'), isTrue);
     expect(editor.contains('draft.filled'), isTrue);
     final ads = File('lib/ads/ad_config.dart').readAsStringSync();
     expect(ads.contains("= '';"), isFalse);
