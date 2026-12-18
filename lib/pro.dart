@@ -69,7 +69,7 @@ class _ProPageState extends ConsumerState<ProPage> {
         MaterialPageRoute<void>(builder: (_) => const ProPage(discount: true)),
       );
     } else {
-      context.go('/');
+      Navigator.of(context).popUntil((route) => route.isFirst);
     }
   }
 
