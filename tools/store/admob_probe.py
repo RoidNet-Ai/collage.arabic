@@ -31,8 +31,6 @@ if acct:
     print("ADMOB apps total(page)",s,len(apps))
     print("ADMOB collage matches",[(a.get("name"),a.get("appId"),a.get("platform")) for a in apps if "collage" in json.dumps(a).lower()])
     for platform in ("ANDROID","IOS"):
-        body={"displayName":"Arabic Photo Collage","platform":platform}
-        if platform=="ANDROID": body["androidAppInfo"]={"packageName":"com.roidnet.collage.arabic"}
-        else: body["iosAppInfo"]={"bundleId":"com.roidnet.collage.arabic"}
+        body={"platform":platform,"manualAppInfo":{"displayName":"Arabic Photo Collage"}}
         s,d=call("POST",f"/{acct}/apps",body)
         print("ADMOB create",platform,s,str(d)[:400])
