@@ -32,6 +32,7 @@ jobs:
           ASC_SUBSCRIPTION_ISSUER_ID: ${{ secrets.ASC_SUBSCRIPTION_ISSUER_ID }}
         run: python3 tools/revenuecat/rc_keys.py
       - name: Build AAB 1.1.0+3 for Play internal draft
+        if: inputs.which == 'all'
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           KEYSTORE_STORE_PASSWORD: ${{ secrets.KEYSTORE_STORE_PASSWORD }}
@@ -56,5 +57,5 @@ jobs:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           ASC_KEY_ID: XNCL6YSP92
           ASC_ISSUER_ID: b2ce6a35-e81a-49bf-8d70-71266b8ae739
-          AAB_PATH: build/app/outputs/bundle/release/app-release.aab
+          AAB_PATH: ${{ inputs.which == 'all' && 'build/app/outputs/bundle/release/app-release.aab' || '' }}
         run: python3 tools/store/store_setup.py "${{ inputs.which }}"

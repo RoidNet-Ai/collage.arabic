@@ -28,8 +28,8 @@ NAMES = {
     "pro_yearly_discount": ("Pro Yearly Offer", "عرض برو السنوي"),
     "pro_lifetime_discount": ("Pro Lifetime Offer", "عرض برو مدى الحياة"),
 }
-DESC = ("All Pro frames, fonts, gradients and colours, and no ads.",
-        "كل قوالب برو والخطوط والتدرجات والألوان، وبلا إعلانات.")
+DESC = ("All Pro frames, fonts and colours. No ads.",
+        "كل قوالب برو والخطوط والألوان، بلا إعلانات.")
 FAIL = []
 
 
@@ -116,7 +116,7 @@ def play():
                      "description": DESC[1], "benefits": [DESC[1]]}]
         base_plan = {
             "basePlanId": plan, "state": "ACTIVE",
-            "autoRenewingBasePlan": {"billingPeriodDuration": period,
+            "autoRenewingBasePlanType": {"billingPeriodDuration": period,
                                      "gracePeriodDuration": "P3D",
                                      "accountHoldDuration": "P30D",
                                      "resubscribeState": "RESUBSCRIBE_STATE_ACTIVE"},
@@ -128,12 +128,12 @@ def play():
         body = {"packageName": PKG, "productId": pid,
                 "listings": listings, "basePlans": [base_plan]}
         if r.status_code == 404:
-            call("POST", f"{base}/subscriptions?subscriptionId={pid}"
-                         "&regionsVersion.version=2022/02", json=body)
+            call("POST", f"{base}/subscriptions?productId={pid}"
+                         "&regionsVersion.version=2026/01", json=body)
         else:
             call("PATCH", f"{base}/subscriptions/{pid}"
                           "?updateMask=listings,basePlans"
-                          "&regionsVersion.version=2022/02", json=body)
+                          "&regionsVersion.version=2026/01", json=body)
         call("POST", f"{base}/subscriptions/{pid}/basePlans/{plan}:activate",
              json={})
 
@@ -156,13 +156,13 @@ def play():
                         "availability": "AVAILABLE"}],
                     "newRegionsConfig": {"usdPrice": money(PRICES[suf]),
                                          "availability": "AVAILABLE"}}]}
-        if r.status_code == 404:
-            call("POST", f"{base}/oneTimeProducts?oneTimeProductId={pid}"
-                         "&regionsVersion.version=2022/02", json=body)
-        else:
-            call("PATCH", f"{base}/oneTimeProducts/{pid}"
-                          "?updateMask=listings,purchaseOptions"
-                          "&regionsVersion.version=2022/02", json=body)
+        call("POST", f"{base}/oneTimeProducts:batchUpdate", json={
+            "requests": [{"oneTimeProduct": body,
+                          "updateMask": "listings,purchaseOptions",
+                          "regionsVersion": {"version": "2026/01"},
+                          "allowMissing": True,
+                          "latencyTolerance":
+                              "PRODUCT_UPDATE_LATENCY_TOLERANCE_LATENCY_TOLERANT"}]})
         call("POST", f"{base}/oneTimeProducts/{pid}/purchaseOptions:batchUpdateStates",
              json={"requests": [{"activatePurchaseOptionRequest": {
                  "packageName": PKG, "productId": pid,
@@ -234,7 +234,6 @@ def asc():
     # Category Photo & Video; content rights own content.
     call("PATCH", f"/v1/appInfos/{info_id}", {"data": {
         "type": "appInfos", "id": info_id,
-        "attributes": {"contentRightsDeclaration": "DOES_NOT_USE_THIRD_PARTY_CONTENT"},
         "relationships": {
             "primaryCategory": {"data": {"type": "appCategories",
                                          "id": "PHOTO_AND_VIDEO"}}}}})
@@ -243,25 +242,27 @@ def asc():
     # beyond user's own export, no gambling/contests).
     _, decl = call("GET", f"/v1/appInfos/{info_id}/ageRatingDeclaration")
     decl_id = decl["data"]["id"]
-    none_attrs = {k: "NONE" for k in (
-        "alcoholTobaccoOrDrugUseOrReferences", "contests",
-        "gamblingSimulated", "horrorOrFearThemes", "matureOrSuggestiveThemes",
-        "medicalOrTreatmentInformation", "profanityOrCrudeHumor",
-        "sexualContentGraphicAndNudity", "sexualContentOrNudity",
-        "violenceCartoonOrFantasy", "violenceRealistic",
-        "violenceRealisticProlongedGraphicOrSadistic")}
-    false_attrs = {k: False for k in (
-        "gambling", "unrestrictedWebAccess", "lootBox",
-        "parentalControls", "ageAssurance", "healthOrWellnessTopics",
-        "advertising", "messagingAndChat", "userGeneratedContent")}
+    cur_attrs = decl["data"].get("attributes", {})
+    print("ASC age rating current", cur_attrs)
+    attrs = {}
+    for k, v in cur_attrs.items():
+        if isinstance(v, bool):
+            attrs[k] = False
+        elif isinstance(v, str):
+            attrs[k] = "NONE"
+        elif isinstance(v, (int, float)):
+            attrs[k] = 0
+    attrs["gunsOrOtherWeapons"] = "NONE"
     call("PATCH", f"/v1/ageRatingDeclarations/{decl_id}", {"data": {
         "type": "ageRatingDeclarations", "id": decl_id,
-        "attributes": {**none_attrs, **false_attrs}}})
+        "attributes": attrs}})
 
     # Version 1.1.0, MANUAL, copyright.
     _, vers = call("GET", f"/v1/apps/{APP_ID}/appStoreVersions?limit=10")
     ver = next((v for v in vers["data"]
                 if v["attributes"].get("versionString") == "1.1.0"), None)
+    if not ver and vers["data"]:
+        ver = vers["data"][0]  # patch the PREPARE version in place
     if not ver:
         _, created = call("POST", "/v1/appStoreVersions", {"data": {
             "type": "appStoreVersions",
@@ -276,7 +277,8 @@ def asc():
     if ver_id:
         call("PATCH", f"/v1/appStoreVersions/{ver_id}", {"data": {
             "type": "appStoreVersions", "id": ver_id,
-            "attributes": {"releaseType": "MANUAL",
+            "attributes": {"versionString": "1.1.0",
+                           "releaseType": "MANUAL",
                            "copyright": "2026 RoidNet"}}})
 
     # Localizations (appInfo: name/subtitle/privacy; version: rest).
@@ -442,7 +444,7 @@ def asc():
                     for tid in territory_ids]}}}})
 
     # Lifetime IAPs.
-    _, iaps = call("GET", f"/v2/apps/{APP_ID}/inAppPurchases?limit=50")
+    _, iaps = call("GET", f"/v1/apps/{APP_ID}/inAppPurchasesV2?limit=50")
     iap_by_pid = {i["attributes"]["productId"]: i
                   for i in iaps.get("data", [])}
     for suf in ("pro_lifetime", "pro_lifetime_discount"):
@@ -492,7 +494,9 @@ def asc():
                         "type": "inAppPurchasePricePoints",
                         "id": point["id"]}}}}]})
         else:
-            print("ASC iap price point NOT FOUND", suf, PRICES[suf])
+            print("ASC iap price point NOT FOUND", suf, PRICES[suf],
+                  [p["attributes"].get("customerPrice")
+                   for p in points.get("data", [])][:10])
             FAIL.append(f"asc iap price {suf}")
         call("POST", "/v1/inAppPurchaseAvailabilities", {"data": {
             "type": "inAppPurchaseAvailabilities",
@@ -525,7 +529,7 @@ def asc():
     print("ASC readback subs",
           [(s["attributes"]["productId"], s["attributes"].get("state"))
            for s in subs.get("data", [])])
-    _, iaps = call("GET", f"/v2/apps/{APP_ID}/inAppPurchases?limit=50",
+    _, iaps = call("GET", f"/v1/apps/{APP_ID}/inAppPurchasesV2?limit=50",
                    quiet=True)
     print("ASC readback iaps",
           [(i["attributes"]["productId"], i["attributes"].get("state"))
@@ -536,8 +540,8 @@ def asc():
 
 if __name__ == "__main__":
     which = sys.argv[1] if len(sys.argv) > 1 else "all"
-    if which in ("all", "play"):
+    if which in ("all", "play", "products"):
         play()
-    if which in ("all", "asc"):
+    if which in ("all", "asc", "products"):
         asc()
     print("FAILURES", FAIL)
