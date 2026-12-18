@@ -31,6 +31,6 @@
 كل شيء يحدث على هاتفك. تُقرأ صورك وتُرتب وتُحفظ محلياً؛ ولا يوجد خادم خاص بالتطبيق ولا حساب تُنشئه.
 
 للدعم: info@roidnet.com
-شروط الاستخدام: https://roidnet.com/links/app-terms.html
+شروط الاستخدام (EULA): https://roidnet.com/links/app-terms.html
 
 سياسة الخصوصية: https://roidnet.com/links/app-privacy.html

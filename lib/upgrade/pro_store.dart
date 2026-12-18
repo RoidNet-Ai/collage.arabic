@@ -119,16 +119,29 @@ class ProStore extends ChangeNotifier {
       return;
     }
     try {
-      await Purchases.configure(PurchasesConfiguration(key));
+      await Purchases.configure(PurchasesConfiguration(key))
+          .timeout(const Duration(seconds: 20));
       _configured = true;
       Purchases.addCustomerInfoUpdateListener((info) => _setPro(_isPro(info)));
-      _setPro(_isPro(await Purchases.getCustomerInfo()));
+      _setPro(_isPro(await Purchases.getCustomerInfo()
+          .timeout(const Duration(seconds: 20))));
     } catch (e) {
       _configured = false;
       _error = 'init';
       debugPrint('billing: could not reach the store: $e');
     }
     _settle();
+  }
+
+  /// Retry after a failed start: re-runs the whole init instead of
+  /// returning silently because the first attempt already happened.
+  Future<void> retry() async {
+    _started = false;
+    _ready = false;
+    _error = null;
+    _offerings = null;
+    _prices.clear();
+    await start();
   }
 
   void _settle() {
@@ -165,7 +178,8 @@ class ProStore extends ChangeNotifier {
   Future<Offerings?> _loadOfferings() async {
     if (_offerings != null) return _offerings;
     try {
-      _offerings = await Purchases.getOfferings();
+      _offerings = await Purchases.getOfferings()
+          .timeout(const Duration(seconds: 20));
     } catch (e) {
       debugPrint('billing: offerings failed: $e');
       return null;

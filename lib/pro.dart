@@ -222,8 +222,12 @@ class _ProPageState extends ConsumerState<ProPage> {
                             const SizedBox(width: 12),
                             Expanded(child: Text(l.proUnavailable)),
                             TextButton(
-                              onPressed: () =>
-                                  setState(() => _prices = _loadPrices()),
+                              onPressed: () async {
+                                await store.retry();
+                                if (mounted) {
+                                  setState(() => _prices = _loadPrices());
+                                }
+                              },
                               child: Text(l.retry),
                             ),
                           ],

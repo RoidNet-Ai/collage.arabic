@@ -259,8 +259,9 @@ def asc():
         "sexualContentGraphicAndNudity", "sexualContentOrNudity",
         "violenceCartoonOrFantasy", "violenceRealistic",
         "violenceRealisticProlongedGraphicOrSadistic")}
+    attrs.update({"advertising": True})
     attrs.update({k: False for k in (
-        "advertising", "gambling", "lootBox", "parentalControls",
+        "gambling", "lootBox", "parentalControls",
         "ageAssurance", "healthOrWellnessTopics", "messagingAndChat",
         "userGeneratedContent", "unrestrictedWebAccess", "sharedLocation",
         "socialMedia", "socialMediaAgeRestricted",
