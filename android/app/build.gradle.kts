@@ -15,7 +15,7 @@ if (keystorePropertiesFile.exists()) {
 // Empty until the AdMob app record exists (API create blocked 403
 // account-wide); the app then runs ad-free. Test publisher never allowed.
 val admobAppId: String =
-    (project.findProperty("ADMOB_APP_ID_ANDROID") as String?)?.trim().orEmpty()
+    ((project.findProperty("ADMOB_APP_ID_ANDROID") as String?)?.trim()?.takeIf { it.isNotEmpty() } ?: "ca-app-pub-1953373847953177~7376905361")
         .also {
             require(!it.startsWith("ca-app-pub-3940256099942544")) {
                 "ADMOB_APP_ID_ANDROID points at Google's test publisher."

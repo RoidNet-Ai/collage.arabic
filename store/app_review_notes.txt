@@ -1,4 +1,4 @@
-Arabic Photo Collage (com.roidnet.collage.arabic) is a photo collage maker
+Collage Studio (com.roidnet.collage.arabic) is a photo collage maker
 for Arabic and English speakers. No account or sign-in is needed, and no
 demo account exists: every feature is reachable directly in the app.
 

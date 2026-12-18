@@ -181,17 +181,28 @@ class _EditorPageState extends ConsumerState<EditorPage> {
     try {
       final files = await _picker.pickMultiImage(
         requestFullMetadata: false,
-        limit: draft.emptyFrames,
+        limit: 9,
       );
       if (files.isEmpty) return;
       setState(() => _busy = true);
       final photos = <Photo>[];
-      for (final file in files.take(draft.emptyFrames)) {
+      for (final file in files.take(9)) {
         final photo = await _read(file);
         if (photo != null) photos.add(photo);
       }
       if (!mounted) return;
       setState(() => _busy = false);
+      // Auto-fit: if the person picked more photos than this frame holds,
+      // grow to the smallest free frame that holds them all, so no picked
+      // photo silently disappears (owner test 2026-12-18: 4 picked, 2 shown).
+      final wanted = draft.filled + photos.length;
+      if (wanted > draft.template.photoCount) {
+        final bigger = Templates.free
+            .where((t) => t.photoCount >= wanted)
+            .toList()
+          ..sort((a, b) => a.photoCount.compareTo(b.photoCount));
+        if (bigger.isNotEmpty) draft.setTemplate(bigger.first);
+      }
       final placed = draft.fillPhotos(photos);
       for (final extra in photos.skip(placed)) {
         extra.dispose();
@@ -342,7 +353,7 @@ class _EditorPageState extends ConsumerState<EditorPage> {
           appBar: AppBar(
             leading: BackButton(onPressed: _leave),
             title: Text(
-              l.photoCount(draft.template.photoCount),
+              '${draft.filled}/${draft.template.photoCount}',
               style: theme.textTheme.titleMedium,
             ),
             actions: [

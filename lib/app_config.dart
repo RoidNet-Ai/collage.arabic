@@ -5,8 +5,8 @@ import 'package:material_ui/material_ui.dart';
 /// the external links with their UTM source. Nothing in the app hardcodes a
 /// value that belongs to the product.
 abstract final class AppConfig {
-  static const nameEn = 'Arabic Photo Collage';
-  static const nameAr = 'دمج الصور بالعربي';
+  static const nameEn = 'Collage Studio';
+  static const nameAr = 'استوديو الكولاج';
   static const packageName = 'com.roidnet.collage.arabic';
   static const packageSuffix = 'collage.arabic';
 

@@ -1,4 +1,4 @@
-# Arabic Photo Collage (com.roidnet.collage.arabic)
+# Collage Studio (com.roidnet.collage.arabic)
 
 A collage studio for Arabic and English captions, built on the RoidNet Flutter
 backbone. Photos are read from the gallery, arranged in a frame and exported on
