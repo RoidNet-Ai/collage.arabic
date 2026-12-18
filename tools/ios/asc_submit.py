@@ -85,6 +85,7 @@ for loc in getall(f"/v1/appStoreVersions/{ver['id']}/appStoreVersionLocalization
 print('SCREENSHOT_PROBLEMS', shot_problems if shot_problems else 'none')
 
 items = [('appStoreVersion', 'appStoreVersions', ver['id'], VERSION)]
+sub_ids = []
 for iap in getall(f'/v1/apps/{app}/inAppPurchasesV2'):
     pid = iap['attributes']['productId']
     print('IAP', pid, iap['attributes'].get('state'))
@@ -101,6 +102,7 @@ for g in getall(f'/v1/apps/{app}/subscriptionGroups'):
                           'subscriptionGroupVersions', gv['id'], 'group'))
     for sub in getall(f"/v1/subscriptionGroups/{g['id']}/subscriptions"):
         pid = sub['attributes']['productId']
+        sub_ids.append((sub['id'], pid))
         print('SUB', pid, sub['attributes'].get('state'))
         for sv in getall(f"/v1/subscriptions/{sub['id']}/versions"):
             print(' SUBVERSION', sv['id'], sv['attributes'])
@@ -127,6 +129,69 @@ st, d = call('PATCH', f'/v1/apps/{app}', {'data': {
     'attributes': {'contentRightsDeclaration':
                    'DOES_NOT_USE_THIRD_PARTY_CONTENT'}}})
 print('CONTENT_RIGHTS', st)
+
+# Export compliance: standard HTTPS only, no non-exempt encryption.
+if bdata.get('id'):
+    st, d = call('PATCH', f"/v1/builds/{bdata['id']}", {'data': {
+        'type': 'builds', 'id': bdata['id'],
+        'attributes': {'usesNonExemptEncryption': False}}})
+    print('USES_NON_EXEMPT_ENCRYPTION false', st)
+
+# Subscription pricing: USA-only prices leave every other territory
+# MISSING_METADATA. Post Apple's equalized price point per territory.
+for sid, pid in sub_ids:
+    prices = getall(f'/v1/subscriptions/{sid}/prices',
+                    **{'include': 'subscriptionPricePoint,territory',
+                       'limit': 200})
+    # included data is not returned by getall; re-read with include.
+    st, d = call('GET', f'/v1/subscriptions/{sid}/prices',
+                 **{'include': 'subscriptionPricePoint,territory',
+                    'limit': 200})
+    priced = set()
+    usa_point = None
+    terr_of = {}
+    for inc in d.get('included') or []:
+        if inc['type'] == 'subscriptionPricePoints':
+            rel = (inc.get('relationships') or {}).get('territory') or {}
+            terr_of[inc['id']] = ((rel.get('data') or {}).get('id'))
+    for pr in d.get('data') or []:
+        rel = pr.get('relationships') or {}
+        terr = ((rel.get('territory') or {}).get('data') or {}).get('id')
+        point = ((rel.get('subscriptionPricePoint') or {}).get('data')
+                 or {}).get('id')
+        if terr:
+            priced.add(terr)
+        if terr == 'USA' and point:
+            usa_point = point
+    print('SUBPRICES', pid, 'priced territories', len(priced),
+          'usa_point', bool(usa_point))
+    if not usa_point:
+        continue
+    eq = getall(f'/v1/subscriptionPricePoints/{usa_point}/equalizations',
+                **{'limit': 200})
+    added = failed = 0
+    for point in eq:
+        st, d2 = call('GET',
+                      f"/v1/subscriptionPricePoints/{point['id']}/territory")
+        terr = (d2.get('data') or {}).get('id')
+        if not terr or terr in priced:
+            continue
+        st, d2 = call('POST', '/v1/subscriptionPrices', {'data': {
+            'type': 'subscriptionPrices',
+            'attributes': {'preserveCurrentPrice': False},
+            'relationships': {
+                'subscription': {'data': {'type': 'subscriptions',
+                                          'id': sid}},
+                'subscriptionPricePoint': {'data': {
+                    'type': 'subscriptionPricePoints',
+                    'id': point['id']}}}}})
+        if st < 300:
+            added += 1
+            priced.add(terr)
+        else:
+            failed += 1
+    print('SUBPRICES_EQUALIZED', pid, 'added', added, 'failed', failed,
+          'total priced', len(priced))
 
 # Free app: ensure an app price schedule exists (Apple blocker otherwise).
 st, d = call('GET', f'/v1/apps/{app}/appPriceSchedule',
