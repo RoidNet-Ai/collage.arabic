@@ -22,7 +22,8 @@ for node in re.findall(r'<node[^>]*>',xml):
 PY
 ); if [ -z "$xy" ]; then echo "::error::tap_text MISS: $needle"; FAIL=1; return 1; fi; echo "tap '$needle' at $xy"; adb shell input tap $xy; sleep 3; }
 see_text() { dump_ui; if grep -qi "$1" "$OUT/ui.xml"; then echo "OK: sees '$1'"; else echo "::error::missing: $1"; FAIL=1; fi; }
-deep() { adb shell am start -a android.intent.action.VIEW -d "collagestudio://app/start/$1" "$PKG" >/dev/null 2>&1 || adb shell am start -a android.intent.action.VIEW -d "collagestudio://app/start/$1" >/dev/null 2>&1; sleep 6; }
+deep() { adb shell am force-stop "$PKG"; sleep 2; adb shell am start -a android.intent.action.VIEW -d "collagestudio://app/start/$1" "$PKG" >/dev/null 2>&1 || adb shell am start -a android.intent.action.VIEW -d "collagestudio://app/start/$1" >/dev/null 2>&1; sleep 7; }
+go_home() { adb shell am force-stop "$PKG"; sleep 2; adb shell am start -W -n "$PKG/.MainActivity" >/dev/null 2>&1 || true; sleep 8; }
 
 adb shell settings put global hide_error_dialogs 1 || true
 adb uninstall "$PKG" >/dev/null 2>&1 || true
@@ -32,31 +33,23 @@ adb shell am start -W -n "$PKG/.MainActivity" || true
 sleep 10
 adb shell pidof "$PKG" || echo "NO PID for $PKG"
 shot 01_welcome
-tap_text "Start now" || tap_text "ابدأ الآن" || true
+dump_ui; if grep -qi "Start now" "$OUT/ui.xml"; then tap_text "Start now" || true; else echo "welcome dialog not shown (already seen)"; fi
 sleep 2; shot 02_home; see_text "Pick photos"
 see_text "Occasions"
 # 4 photos first: the owner regression.
 deep 4; shot 03_editor_4photos; see_text "4/4"
-adb shell input keyevent KEYCODE_BACK; sleep 3
-# Back from a seeded editor may ask to leave; confirm if asked.
-tap_text "Leave" >/dev/null 2>&1 || true
-sleep 2
 for n in 2 3 5 9; do
   deep $n; shot "04_editor_${n}photos"; see_text "$n/$n"
-  adb shell input keyevent KEYCODE_BACK; sleep 2
-  tap_text "Leave" >/dev/null 2>&1 || true
-  sleep 2
 done
 # Occasion preset deep link.
-adb shell am start -a android.intent.action.VIEW -d "collagestudio://app/occasion/birthday" >/dev/null 2>&1 || true
-sleep 6; shot 05_occasion_birthday
-adb shell input keyevent KEYCODE_BACK; sleep 2
-tap_text "Leave" >/dev/null 2>&1 || true
-sleep 2
+adb shell am force-stop "$PKG"; sleep 2
+adb shell am start -a android.intent.action.VIEW -d "collagestudio://app/occasion/birthday" "$PKG" >/dev/null 2>&1 || true
+sleep 7; shot 05_occasion_birthday; see_text "4/4"
+go_home
 # Frames page.
-tap_text "Choose a frame first" || tap_text "Frames" || true
+dump_ui; if grep -qi "Choose a frame first" "$OUT/ui.xml"; then tap_text "Choose a frame first" || true; else tap_text "Frames" || true; fi
 sleep 3; shot 06_frames; see_text "Frames"
-adb shell input keyevent KEYCODE_BACK; sleep 3
+go_home
 # Paywall with real prices, discount on close, then home.
 tap_text "Pro"; sleep 6; shot 07_paywall; see_text "Pro"
 dump_ui; grep -oE '\$[0-9]+\.[0-9]{2}' "$OUT/ui.xml" | sort -u || true
@@ -69,7 +62,7 @@ for i in 1 2 3 4 5; do adb shell input swipe 540 1800 540 700 400; sleep 1; done
 shot 10_home_scroll; see_text "Watch a video"
 # Settings.
 adb shell input swipe 540 700 540 1800 400; sleep 1
-tap_text "Settings" || true
+dump_ui; if grep -qi "Settings" "$OUT/ui.xml"; then tap_text "Settings" || true; else adb shell input tap 900 2250; sleep 3; fi
 sleep 3; shot 11_settings; see_text "Settings"
 adb shell input keyevent KEYCODE_BACK; sleep 2
 # App-open: background 20s, resume.
