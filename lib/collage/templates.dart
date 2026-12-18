@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../app_config.dart';
+
 /// One photo slot. Coordinates are fractions of the collage area, so a
 /// template is resolution-free: the same numbers drive the editor preview
 /// and the full-size export.
@@ -8,8 +10,12 @@ class Frame {
 
   final double x, y, w, h;
 
-  Rect toRect(Size size) =>
-      Rect.fromLTWH(x * size.width, y * size.height, w * size.width, h * size.height);
+  Rect toRect(Size size) => Rect.fromLTWH(
+    x * size.width,
+    y * size.height,
+    w * size.width,
+    h * size.height,
+  );
 
   /// Reading order: top to bottom, and right to left in Arabic. Photos fill
   /// frames in this order, so the first photo a person adds lands where their
@@ -63,7 +69,11 @@ abstract final class Templates {
     CollageTemplate(id: 'single_full', frames: [Frame(0, 0, 1, 1)]),
     CollageTemplate(
       id: 'trio_rows',
-      frames: [Frame(0, 0, 1, 1 / 3), Frame(0, 1 / 3, 1, 1 / 3), Frame(0, 2 / 3, 1, 1 / 3)],
+      frames: [
+        Frame(0, 0, 1, 1 / 3),
+        Frame(0, 1 / 3, 1, 1 / 3),
+        Frame(0, 2 / 3, 1, 1 / 3),
+      ],
     ),
     CollageTemplate(
       id: 'quad_paper',
@@ -98,8 +108,14 @@ abstract final class Templates {
           for (var c = 0; c < 4; c++) Frame(c / 4, r / 2, .25, .5),
       ],
     ),
-    CollageTemplate(id: 'duo_columns', frames: [Frame(0, 0, .5, 1), Frame(.5, 0, .5, 1)]),
-    CollageTemplate(id: 'duo_rows', frames: [Frame(0, 0, 1, .5), Frame(0, .5, 1, .5)]),
+    CollageTemplate(
+      id: 'duo_columns',
+      frames: [Frame(0, 0, .5, 1), Frame(.5, 0, .5, 1)],
+    ),
+    CollageTemplate(
+      id: 'duo_rows',
+      frames: [Frame(0, 0, 1, .5), Frame(0, .5, 1, .5)],
+    ),
     CollageTemplate(
       id: 'trio_hero',
       frames: [Frame(0, 0, .6, 1), Frame(.6, 0, .4, .5), Frame(.6, .5, .4, .5)],
@@ -160,12 +176,20 @@ abstract final class Templates {
     ),
     CollageTemplate(
       id: 'poster_three',
-      frames: [Frame(0, 0, 1, .62), Frame(0, .62, .5, .38), Frame(.5, .62, .5, .38)],
+      frames: [
+        Frame(0, 0, 1, .62),
+        Frame(0, .62, .5, .38),
+        Frame(.5, .62, .5, .38),
+      ],
     ),
     CollageTemplate(
       id: 'paper_stack',
       style: CollageStyle.paper,
-      frames: [Frame(.03, .02, .58, .55), Frame(.33, .2, .6, .56), Frame(.09, .42, .58, .52)],
+      frames: [
+        Frame(.03, .02, .58, .55),
+        Frame(.33, .2, .6, .56),
+        Frame(.09, .42, .58, .52),
+      ],
     ),
     CollageTemplate(
       id: 'story_duo_stack',
@@ -216,12 +240,16 @@ abstract final class Templates {
   ];
 
   static final pro = <CollageTemplate>[
+    // 2 + 3 + 4 rows: the rhythm a full twelve-tile grid had, at the nine
+    // photos the picker actually takes.
     CollageTemplate(
-      id: 'twelve_grid',
+      id: 'nine_band_grid',
       pro: true,
       frames: [
-        for (var r = 0; r < 4; r++)
-          for (var c = 0; c < 3; c++) Frame(c / 3, r / 4, 1 / 3, .25),
+        Frame(0, 0, .5, .34),
+        Frame(.5, 0, .5, .34),
+        for (var c = 0; c < 3; c++) Frame(c / 3, .34, 1 / 3, .33),
+        for (var c = 0; c < 4; c++) Frame(c / 4, .67, .25, .33),
       ],
     ),
     CollageTemplate(
@@ -255,7 +283,11 @@ abstract final class Templates {
       id: 'trio_stagger',
       pro: true,
       style: CollageStyle.paper,
-      frames: [Frame(0, 0, .6, .5), Frame(.2, .25, .6, .5), Frame(.4, .5, .6, .5)],
+      frames: [
+        Frame(0, 0, .6, .5),
+        Frame(.2, .25, .6, .5),
+        Frame(.4, .5, .6, .5),
+      ],
     ),
     CollageTemplate(
       id: 'six_paper',
@@ -306,20 +338,24 @@ abstract final class Templates {
         Frame(.5, .5, .5, .5),
       ],
     ),
+    // One wide strip over two columns of four: the strip layout at nine.
     CollageTemplate(
-      id: 'ten_strips',
+      id: 'nine_strips',
       pro: true,
       frames: [
+        Frame(0, 0, 1, .28),
         for (var c = 0; c < 2; c++)
-          for (var r = 0; r < 5; r++) Frame(c / 2, r / 5, .5, .2),
+          for (var r = 0; r < 4; r++) Frame(c / 2, .28 + r * .18, .5, .18),
       ],
     ),
+    // A hero down the left, a 2x4 block beside it: the dense grid at nine.
     CollageTemplate(
-      id: 'sixteen_grid',
+      id: 'nine_hero_block',
       pro: true,
       frames: [
+        Frame(0, 0, .5, 1),
         for (var r = 0; r < 4; r++)
-          for (var c = 0; c < 4; c++) Frame(c / 4, r / 4, .25, .25),
+          for (var c = 0; c < 2; c++) Frame(.5 + c * .25, r * .25, .25, .25),
       ],
     ),
     CollageTemplate(
@@ -394,13 +430,13 @@ abstract final class Templates {
       8: 'eight_band',
       9: 'nine_grid',
     };
-    final id = preferred[count.clamp(1, 9)];
+    final id = preferred[count.clamp(1, AppConfig.maxPhotos)];
     return byId(id ?? 'quad_grid');
   }
 
   /// Smallest free layout that holds [count] photos (exact when one exists).
   static CollageTemplate freeFitting(int count) {
-    if (count <= 9) return forCount(count);
+    if (count <= AppConfig.maxPhotos) return forCount(count);
     return byId('nine_grid');
   }
 
@@ -432,14 +468,71 @@ class OccasionPreset {
   final String shapeName;
 
   static const all = <OccasionPreset>[
-    OccasionPreset(id: 'birthday', templateId: 'quad_grid', gradientId: 'sunset', captionAr: 'عيد ميلاد سعيد', captionEn: 'Happy birthday', sticker: 'star'),
-    OccasionPreset(id: 'wedding', templateId: 'trio_hero', gradientId: 'rose', captionAr: 'ألف مبروك', captionEn: 'Congratulations', sticker: 'heart'),
-    OccasionPreset(id: 'baby', templateId: 'quad_paper', gradientId: 'sky', captionAr: 'أهلًا بالمولود', captionEn: 'Welcome, baby', sticker: 'sun'),
-    OccasionPreset(id: 'graduation', templateId: 'five_mosaic', gradientId: 'night', captionAr: 'مبروك التخرج', captionEn: 'Happy graduation', sticker: 'rosette'),
-    OccasionPreset(id: 'travel', templateId: 'six_grid', gradientId: 'sea', captionAr: 'ذكريات سفر', captionEn: 'Travel memories', sticker: 'palm'),
-    OccasionPreset(id: 'ramadan', templateId: 'trio_hero', gradientId: 'night', captionAr: 'رمضان كريم', captionEn: 'Ramadan Kareem', sticker: 'lantern'),
-    OccasionPreset(id: 'family', templateId: 'nine_grid', gradientId: 'peach', captionAr: 'لحظات عائلية', captionEn: 'Family moments', sticker: 'heart'),
-    OccasionPreset(id: 'story', templateId: 'story_trio_stack', gradientId: 'violet', captionAr: 'قصتي اليوم', captionEn: 'My story today', sticker: 'wave', shapeName: 'story'),
+    OccasionPreset(
+      id: 'birthday',
+      templateId: 'quad_grid',
+      gradientId: 'sunset',
+      captionAr: 'عيد ميلاد سعيد',
+      captionEn: 'Happy birthday',
+      sticker: 'star',
+    ),
+    OccasionPreset(
+      id: 'wedding',
+      templateId: 'trio_hero',
+      gradientId: 'rose',
+      captionAr: 'ألف مبروك',
+      captionEn: 'Congratulations',
+      sticker: 'heart',
+    ),
+    OccasionPreset(
+      id: 'baby',
+      templateId: 'quad_paper',
+      gradientId: 'sky',
+      captionAr: 'أهلًا بالمولود',
+      captionEn: 'Welcome, baby',
+      sticker: 'sun',
+    ),
+    OccasionPreset(
+      id: 'graduation',
+      templateId: 'five_mosaic',
+      gradientId: 'night',
+      captionAr: 'مبروك التخرج',
+      captionEn: 'Happy graduation',
+      sticker: 'rosette',
+    ),
+    OccasionPreset(
+      id: 'travel',
+      templateId: 'six_grid',
+      gradientId: 'sea',
+      captionAr: 'ذكريات سفر',
+      captionEn: 'Travel memories',
+      sticker: 'palm',
+    ),
+    OccasionPreset(
+      id: 'ramadan',
+      templateId: 'trio_hero',
+      gradientId: 'night',
+      captionAr: 'رمضان كريم',
+      captionEn: 'Ramadan Kareem',
+      sticker: 'lantern',
+    ),
+    OccasionPreset(
+      id: 'family',
+      templateId: 'nine_grid',
+      gradientId: 'peach',
+      captionAr: 'لحظات عائلية',
+      captionEn: 'Family moments',
+      sticker: 'heart',
+    ),
+    OccasionPreset(
+      id: 'story',
+      templateId: 'story_trio_stack',
+      gradientId: 'violet',
+      captionAr: 'قصتي اليوم',
+      captionEn: 'My story today',
+      sticker: 'wave',
+      shapeName: 'story',
+    ),
   ];
 
   static OccasionPreset? byId(String id) {

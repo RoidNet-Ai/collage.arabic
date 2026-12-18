@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 /// How one photo sits inside its frame: [zoom] is a multiple of the
@@ -37,10 +39,16 @@ double coverScale(Size image, Size cell) {
 }
 
 /// The largest pan, in cell-relative units, that still covers the frame.
+///
+/// Never negative: a picture that already covers the cell exactly has nothing
+/// to pan. Floating point can leave a hair of the wrong sign there (a frame
+/// whose aspect matches the photo's, which a tablet canvas hits), and a
+/// negative limit turns the pan clamp below into an inverted range that throws
+/// during paint.
 Offset maxPan(Size image, Size cell, double zoom) {
   final s = coverScale(image, cell) * zoom;
-  final overW = (image.width * s - cell.width) / 2;
-  final overH = (image.height * s - cell.height) / 2;
+  final overW = math.max(0.0, (image.width * s - cell.width) / 2);
+  final overH = math.max(0.0, (image.height * s - cell.height) / 2);
   return Offset(
     cell.width == 0 ? 0 : overW / cell.width,
     cell.height == 0 ? 0 : overH / cell.height,

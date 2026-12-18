@@ -511,13 +511,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get discountTitle => 'Wait, a special offer';
 
   @override
-  String get discountSub => 'A lower price for the same Pro. This offer shows once.';
+  String get discountSub =>
+      'A lower price for the same Pro. This offer shows once.';
 
   @override
   String get rewardedTitle => 'Watch a video, use a Pro frame';
 
   @override
-  String get rewardedBody => 'One video opens all Pro frames, fonts and colours for this collage.';
+  String get rewardedBody =>
+      'One video opens all Pro frames, fonts and colours for this collage.';
 
   @override
   String get rewardedWatch => 'Watch the video';
@@ -526,7 +528,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rewardedDone => 'Pro frames are open for this collage.';
 
   @override
-  String get rewardedFailed => 'The video is not ready yet. Try again in a moment.';
+  String get rewardedFailed =>
+      'The video is not ready yet. Try again in a moment.';
 
   @override
   String get homeTab => 'Home';
@@ -535,5 +538,208 @@ class AppLocalizationsEn extends AppLocalizations {
   String get framesTab => 'Frames';
 
   @override
-  String get subscriptionNote => 'Subscriptions renew automatically until you cancel in your store settings. Lifetime is paid once.';
+  String get subscriptionNote =>
+      'Subscriptions renew automatically until you cancel in your store settings. Lifetime is paid once.';
+
+  @override
+  String get pickPhotosStart => 'Pick photos and start';
+
+  @override
+  String get pickPhotosHint =>
+      'Pick 1 to 9 photos. The layout fits your photos by itself.';
+
+  @override
+  String get chooseFrame => 'Choose a frame first';
+
+  @override
+  String get occasions => 'Occasions';
+
+  @override
+  String get occasionsHint => 'One tap: layout, colours and caption are ready.';
+
+  @override
+  String get occBirthday => 'Birthday';
+
+  @override
+  String get occWedding => 'Wedding';
+
+  @override
+  String get occBaby => 'New baby';
+
+  @override
+  String get occGraduation => 'Graduation';
+
+  @override
+  String get occTravel => 'Travel';
+
+  @override
+  String get occRamadan => 'Ramadan';
+
+  @override
+  String get occFamily => 'Family';
+
+  @override
+  String get occStory => 'Story';
+
+  @override
+  String get newFeatures => 'New in this version';
+
+  @override
+  String get featGradients => 'Gradient backgrounds';
+
+  @override
+  String get featFilters => 'Photo filters';
+
+  @override
+  String get featOccasions => 'Occasion designs';
+
+  @override
+  String get featUndo => 'Undo and redo';
+
+  @override
+  String get featShapes => 'Social sizes';
+
+  @override
+  String get featSample => 'Try sample photos';
+
+  @override
+  String get samplePhotos => 'Sample photos';
+
+  @override
+  String get undo => 'Undo';
+
+  @override
+  String get redo => 'Redo';
+
+  @override
+  String get shuffle => 'Shuffle photos';
+
+  @override
+  String get gap => 'Spacing';
+
+  @override
+  String get corners => 'Corners';
+
+  @override
+  String get border => 'Photo border';
+
+  @override
+  String get gradients => 'Gradients';
+
+  @override
+  String get solidColours => 'Solid colours';
+
+  @override
+  String get filters => 'Filters';
+
+  @override
+  String get filterNone => 'Original';
+
+  @override
+  String get filterWarm => 'Warm';
+
+  @override
+  String get filterCool => 'Cool';
+
+  @override
+  String get filterMono => 'Black and white';
+
+  @override
+  String get filterSepia => 'Sepia';
+
+  @override
+  String get filterVivid => 'Vivid';
+
+  @override
+  String get filterSoft => 'Soft';
+
+  @override
+  String get saturation => 'Colour strength';
+
+  @override
+  String get captionShadow => 'Text shadow';
+
+  @override
+  String get shapePost => 'Post';
+
+  @override
+  String get shapeTall2 => 'Tall';
+
+  @override
+  String get shapeLandscape => 'Landscape';
+
+  @override
+  String get socialSizes => 'Sizes for social apps';
+
+  @override
+  String get layoutTooSmall =>
+      'This layout holds fewer photos than you added. Your photos stay as they are.';
+
+  @override
+  String photosAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos added',
+      one: '1 photo added',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String somePhotosFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos could not be opened and were skipped.',
+      one: '1 photo could not be opened and was skipped.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get maxPhotos => 'You can add up to 9 photos.';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get shareRecent => 'Share';
+
+  @override
+  String get welcomeTitle => 'Welcome to Collage Studio';
+
+  @override
+  String get welcomeBody =>
+      'Pick photos and the layout fits them by itself. Then add a caption, colours and stickers, and save at full quality. No account, no watermark.';
+
+  @override
+  String get welcomeStart => 'Start now';
+
+  @override
+  String get howItWorks => 'How it works';
+
+  @override
+  String get contactEmail => 'Email support';
+
+  @override
+  String get contactWhatsapp => 'WhatsApp support';
+
+  @override
+  String get swapAction => 'Swap';
+
+  @override
+  String get replaceAction => 'Replace';
+
+  @override
+  String get deleteAction => 'Delete';
+
+  @override
+  String get adjustAction => 'Adjust';
+
+  @override
+  String get addMorePhotos => 'Add more photos';
+
+  @override
+  String get allFrames => 'All';
 }

@@ -14,11 +14,15 @@ Future<T?> _sheet<T>(
   BuildContext context, {
   required Widget Function(BuildContext) builder,
   bool scrollControlled = false,
+  Color? barrierColor,
 }) {
   return showModalBottomSheet<T>(
     context: context,
     showDragHandle: true,
     isScrollControlled: scrollControlled,
+    // A store capture wants the sheet over the collage at its own colours; a
+    // barrier over it turns most of the image flat grey. The app always dims.
+    barrierColor: barrierColor,
     builder: (sheet) => SafeArea(
       top: false,
       child: Padding(
@@ -209,11 +213,13 @@ Future<void> showCaptionSheet(
   BuildContext context, {
   required CollageDraft draft,
   required bool pro,
+  bool undimmed = false,
 }) {
   final controller = TextEditingController(text: draft.caption);
   return _sheet<void>(
     context,
     scrollControlled: true,
+    barrierColor: undimmed ? const Color(0x00000000) : null,
     builder: (sheet) => ListenableBuilder(
       listenable: draft,
       builder: (context, _) => SingleChildScrollView(

@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../app_config.dart';
 import 'model.dart';
 import 'photo_io.dart';
 
@@ -16,14 +17,14 @@ class PickResult {
 abstract final class PhotoPick {
   static final _picker = ImagePicker();
 
-  static Future<PickResult> gallery({int limit = 9}) async {
+  static Future<PickResult> gallery({int limit = AppConfig.maxPhotos}) async {
     final files = await _picker.pickMultiImage(
       requestFullMetadata: false,
-      limit: limit.clamp(1, 9),
+      limit: limit.clamp(1, AppConfig.maxPhotos),
     );
     final photos = <Photo>[];
     var failed = 0;
-    for (final file in files.take(9)) {
+    for (final file in files.take(AppConfig.maxPhotos)) {
       try {
         final photo = await loadPhoto(await file.readAsBytes());
         if (photo == null) {

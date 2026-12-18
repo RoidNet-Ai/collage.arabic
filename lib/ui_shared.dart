@@ -57,7 +57,9 @@ class AppThemeMode extends Notifier<ThemeMode> {
 
   Future<void> restore() async {
     try {
-      final stored = await ref.read(prefsProvider).getString(AppConfig.themeKey);
+      final stored = await ref
+          .read(prefsProvider)
+          .getString(AppConfig.themeKey);
       if (!ref.mounted) return;
       state = switch (stored) {
         'light' => ThemeMode.light,
@@ -72,9 +74,7 @@ class AppThemeMode extends Notifier<ThemeMode> {
   Future<void> select(ThemeMode mode) async {
     state = mode;
     try {
-      await ref
-          .read(prefsProvider)
-          .setString(AppConfig.themeKey, mode.name);
+      await ref.read(prefsProvider).setString(AppConfig.themeKey, mode.name);
     } catch (_) {
       // Keep the choice for this session.
     }
@@ -181,9 +181,7 @@ ThemeData buildTheme(Brightness brightness) {
         onSecondary: dark ? const Color(0xFF3A2A10) : Colors.white,
         surface: dark ? const Color(0xFF17110E) : AppConfig.paper,
         onSurface: dark ? const Color(0xFFF6EDE3) : AppConfig.ink,
-        surfaceContainerLow: dark
-            ? const Color(0xFF211913)
-            : AppConfig.cream,
+        surfaceContainerLow: dark ? const Color(0xFF211913) : AppConfig.cream,
         surfaceContainerHigh: dark
             ? const Color(0xFF2B211A)
             : const Color(0xFFEFE2D2),
@@ -326,7 +324,12 @@ Future<bool> confirmAction(
 /// A section heading with its one-line explanation. Every screen here is a
 /// studio: a title, a short line, then the work.
 class SectionHeader extends StatelessWidget {
-  const SectionHeader({super.key, required this.title, this.body, this.trailing});
+  const SectionHeader({
+    super.key,
+    required this.title,
+    this.body,
+    this.trailing,
+  });
 
   final String title;
   final String? body;
@@ -423,7 +426,11 @@ class StudioTile extends StatelessWidget {
 
 /// Opens a link in the system browser. A phone with no browser is a notice,
 /// not a crash.
-Future<void> openExternal(BuildContext context, Uri uri, {String? failure}) async {
+Future<void> openExternal(
+  BuildContext context,
+  Uri uri, {
+  String? failure,
+}) async {
   final messenger = ScaffoldMessenger.of(context);
   final message = failure ?? AppLocalizations.of(context)!.openFailed;
   try {
@@ -438,4 +445,23 @@ Future<void> openExternal(BuildContext context, Uri uri, {String? failure}) asyn
       ..clearSnackBars()
       ..showSnackBar(SnackBar(content: Text(message)));
   }
+}
+
+/// A page's content, held at the app's page width and centred on a wide screen.
+///
+/// The phone layout is the layout: on an iPad the same card stretched to 1032
+/// points is a phone screen pulled wide, which is what a tablet listing must
+/// not show. Below [AppConfig.pageWidth] this changes nothing.
+class PageWidth extends StatelessWidget {
+  const PageWidth({super.key, required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: AppConfig.pageWidth),
+      child: child,
+    ),
+  );
 }

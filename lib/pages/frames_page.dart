@@ -31,110 +31,114 @@ class _FramesPageState extends ConsumerState<FramesPage> {
         : Templates.all.where((t) => t.photoCount == _count).toList();
     return Scaffold(
       appBar: AppBar(title: Text(l.templatesTitle)),
-      body: ListenableBuilder(
-        listenable: store,
-        builder: (context, _) => CustomScrollView(
-          slivers: [
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppConfig.pagePadding,
-                  4,
-                  AppConfig.pagePadding,
-                  14,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l.framesIntro,
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        ChoiceChip(
-                          label: Text(l.allFrames),
-                          selected: _count == null,
-                          onSelected: (_) => setState(() => _count = null),
-                        ),
-                        for (var n = 1; n <= 9; n++)
-                          ChoiceChip(
-                            label: Text(l.byCount(n)),
-                            selected: _count == n,
-                            onSelected: (_) => setState(() => _count = n),
-                          ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            SliverPadding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppConfig.pagePadding,
-              ),
-              sliver: SliverGrid(
-                gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                  maxCrossAxisExtent: 132,
-                  mainAxisSpacing: 10,
-                  crossAxisSpacing: 10,
-                  childAspectRatio: 0.72,
-                ),
-                delegate: SliverChildBuilderDelegate((context, index) {
-                  final template = shown[index];
-                  final locked = template.pro && !effectivePro(store);
-                  final thumb = TemplateThumb(
-                    template: template,
-                    locked: locked,
-                    onTap: () => locked
-                        ? _locked(context)
-                        : context.push('/editor', extra: template),
-                  );
-                  if (!template.forStory) return thumb;
-                  return Stack(
+      body: PageWidth(
+        child: ListenableBuilder(
+          listenable: store,
+          builder: (context, _) => CustomScrollView(
+            slivers: [
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppConfig.pagePadding,
+                    4,
+                    AppConfig.pagePadding,
+                    14,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Positioned.fill(child: thumb),
-                      Positioned(
-                        top: 6,
-                        left: 6,
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.surface.withValues(alpha: 0.9),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 5,
-                              vertical: 2,
-                            ),
-                            child: Text(
-                              '9:16',
-                              style: Theme.of(context).textTheme.labelSmall,
-                            ),
-                          ),
+                      Text(
+                        l.framesIntro,
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
+                      ),
+                      const SizedBox(height: 12),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          ChoiceChip(
+                            label: Text(l.allFrames),
+                            selected: _count == null,
+                            onSelected: (_) => setState(() => _count = null),
+                          ),
+                          for (var n = 1; n <= 9; n++)
+                            ChoiceChip(
+                              label: Text(l.photoCount(n)),
+                              selected: _count == n,
+                              onSelected: (_) => setState(() => _count = n),
+                            ),
+                        ],
                       ),
                     ],
-                  );
-                }, childCount: shown.length),
-              ),
-            ),
-            if (!store.pro)
-              const SliverToBoxAdapter(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: AppConfig.pagePadding),
-                  child: NativeAdCard(),
+                  ),
                 ),
               ),
-            const SliverToBoxAdapter(child: SizedBox(height: 24)),
-          ],
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppConfig.pagePadding,
+                ),
+                sliver: SliverGrid(
+                  gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                    maxCrossAxisExtent: 132,
+                    mainAxisSpacing: 10,
+                    crossAxisSpacing: 10,
+                    childAspectRatio: 0.72,
+                  ),
+                  delegate: SliverChildBuilderDelegate((context, index) {
+                    final template = shown[index];
+                    final locked = template.pro && !effectivePro(store);
+                    final thumb = TemplateThumb(
+                      template: template,
+                      locked: locked,
+                      onTap: () => locked
+                          ? _locked(context)
+                          : context.push('/editor', extra: template),
+                    );
+                    if (!template.forStory) return thumb;
+                    return Stack(
+                      children: [
+                        Positioned.fill(child: thumb),
+                        Positioned(
+                          top: 6,
+                          left: 6,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.surface.withValues(alpha: 0.9),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 5,
+                                vertical: 2,
+                              ),
+                              child: Text(
+                                '9:16',
+                                style: Theme.of(context).textTheme.labelSmall,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  }, childCount: shown.length),
+                ),
+              ),
+              if (!store.pro)
+                const SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: AppConfig.pagePadding,
+                    ),
+                    child: NativeAdCard(),
+                  ),
+                ),
+              const SliverToBoxAdapter(child: SizedBox(height: 24)),
+            ],
+          ),
         ),
       ),
     );
@@ -151,7 +155,10 @@ class _FramesPageState extends ConsumerState<FramesPage> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(l.proLockedTitle, style: Theme.of(sheet).textTheme.titleMedium),
+            Text(
+              l.proLockedTitle,
+              style: Theme.of(sheet).textTheme.titleMedium,
+            ),
             const SizedBox(height: 8),
             Text(
               l.proLocked,
@@ -180,9 +187,9 @@ class _FramesPageState extends ConsumerState<FramesPage> {
     );
     if (!context.mounted) return;
     if (go == 'pro') {
-      await Navigator.of(context).push(
-        MaterialPageRoute<void>(builder: (_) => const ProPage()),
-      );
+      await Navigator.of(
+        context,
+      ).push(MaterialPageRoute<void>(builder: (_) => const ProPage()));
     } else if (go == 'rewarded') {
       final earned = await RewardedAds.show();
       if (context.mounted) {

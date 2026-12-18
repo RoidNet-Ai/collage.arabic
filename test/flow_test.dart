@@ -8,6 +8,7 @@ import 'package:collage_arabic/collage/model.dart';
 import 'package:collage_arabic/collage/template_thumb.dart';
 import 'package:collage_arabic/collage/templates.dart';
 import 'package:collage_arabic/l10n/app_localizations.dart';
+import 'package:collage_arabic/l10n/delegates.dart';
 import 'package:collage_arabic/main.dart';
 import 'package:collage_arabic/pages/editor_page.dart';
 import 'package:collage_arabic/ui_shared.dart';
@@ -52,7 +53,7 @@ Future<void> pumpEditor(
           debugShowCheckedModeBanner: false,
           locale: Locale(locale),
           supportedLocales: AppLocalizations.supportedLocales,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           theme: buildTheme(Brightness.light),
           home: EditorPage(template: template, debugPhotos: photos),
         ),

@@ -83,77 +83,82 @@ class _DonePageState extends ConsumerState<DonePage> {
         automaticallyImplyLeading: false,
         title: Text(l.savedTitle),
       ),
-      body: SafeArea(
-        top: false,
-        child: Column(
-          children: [
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(
-                  AppConfig.pagePadding,
-                  8,
-                  AppConfig.pagePadding,
-                  24,
-                ),
-                children: [
-                  Center(
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(18),
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxHeight: MediaQuery.sizeOf(context).height * 0.46,
+      body: PageWidth(
+        child: SafeArea(
+          top: false,
+          child: Column(
+            children: [
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppConfig.pagePadding,
+                    8,
+                    AppConfig.pagePadding,
+                    24,
+                  ),
+                  children: [
+                    Center(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(18),
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxHeight: MediaQuery.sizeOf(context).height * 0.46,
+                          ),
+                          child: Image.memory(
+                            result.bytes,
+                            fit: BoxFit.contain,
+                          ),
                         ),
-                        child: Image.memory(result.bytes, fit: BoxFit.contain),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(l.savedBody, style: theme.textTheme.bodyMedium),
-                  const SizedBox(height: 4),
-                  Text(
-                    '${result.width} x ${result.height} - '
-                    '${result.megabytes.toStringAsFixed(1)} MB',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
+                    const SizedBox(height: 16),
+                    Text(l.savedBody, style: theme.textTheme.bodyMedium),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${result.width} x ${result.height} - '
+                      '${result.megabytes.toStringAsFixed(1)} MB',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 20),
-                  Builder(
-                    builder: (button) => OutlinedButton.icon(
-                      onPressed: _busy
-                          ? null
-                          : () {
-                              final render = button.findRenderObject();
-                              final anchor =
-                                  render is RenderBox && render.hasSize
-                                  ? render.localToGlobal(Offset.zero) &
-                                        render.size
-                                  : null;
-                              _share(anchor);
-                            },
-                      icon: const Icon(Icons.ios_share),
-                      label: Text(l.share),
+                    const SizedBox(height: 20),
+                    Builder(
+                      builder: (button) => OutlinedButton.icon(
+                        onPressed: _busy
+                            ? null
+                            : () {
+                                final render = button.findRenderObject();
+                                final anchor =
+                                    render is RenderBox && render.hasSize
+                                    ? render.localToGlobal(Offset.zero) &
+                                          render.size
+                                    : null;
+                                _share(anchor);
+                              },
+                        icon: const Icon(Icons.ios_share),
+                        label: Text(l.share),
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 10),
-                  OutlinedButton.icon(
-                    onPressed: _busy ? null : _saveAgain,
-                    icon: const Icon(Icons.download_outlined),
-                    label: Text(l.saveToDevice),
-                  ),
-                  const SizedBox(height: 10),
-                  FilledButton.icon(
-                    onPressed: () => context.go('/frames'),
-                    icon: const Icon(Icons.add_photo_alternate_outlined),
-                    label: Text(l.newCollage),
-                  ),
-                  const SizedBox(height: 18),
-                  const _DoneProCard(),
-                ],
+                    const SizedBox(height: 10),
+                    OutlinedButton.icon(
+                      onPressed: _busy ? null : _saveAgain,
+                      icon: const Icon(Icons.download_outlined),
+                      label: Text(l.saveToDevice),
+                    ),
+                    const SizedBox(height: 10),
+                    FilledButton.icon(
+                      onPressed: () => context.go('/frames'),
+                      icon: const Icon(Icons.add_photo_alternate_outlined),
+                      label: Text(l.newCollage),
+                    ),
+                    const SizedBox(height: 18),
+                    const _DoneProCard(),
+                  ],
+                ),
               ),
-            ),
-            const BannerAdBar(),
-          ],
+              const BannerAdBar(),
+            ],
+          ),
         ),
       ),
     );

@@ -1,11 +1,16 @@
 // Writes the raw screens the store sheet composes around.
 //
 //     flutter test --dart-define=CAPTURES=true test/store_captures_test.dart
+//     flutter test --dart-define=CAPTURES=true --dart-define=TABLET=true \
+//         test/store_captures_test.dart
 //
-// Each capture is a real app screen at 1179x2556, in both locales, written to
-// fastlane/screenshots/<locale>/raw/NN.png. store/make_art.py refuses a capture
-// that is not declared ok in store/captures.json, so this file and that one
-// move together.
+// Each capture is a real app screen in both locales: at 1179x2556 for the
+// phone sheet, and with TABLET at 2064x2752 (an iPad Pro 13in at 2x, so the
+// app lays out at 1032x1376 logical points) for the iPad sheet. The tablet set
+// is a tablet render of the app, not the phone set enlarged. The screens go to
+// fastlane/screenshots/<locale>/raw/NN.png and .../raw-ipad/NN.png.
+// store/make_art.py refuses a capture that is not declared ok in
+// store/captures.json, so this file and that one move together.
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -23,10 +28,13 @@ import 'package:collage_arabic/collage/export.dart';
 import 'package:collage_arabic/collage/model.dart';
 import 'package:collage_arabic/collage/sample_photos.dart';
 import 'package:collage_arabic/collage/templates.dart';
+import 'package:collage_arabic/iap_config.dart';
 import 'package:collage_arabic/l10n/app_localizations.dart';
+import 'package:collage_arabic/l10n/delegates.dart';
 import 'package:collage_arabic/main.dart';
 import 'package:collage_arabic/pages/done_page.dart';
 import 'package:collage_arabic/pages/editor_page.dart';
+import 'package:collage_arabic/pro.dart';
 import 'package:collage_arabic/ui_shared.dart';
 import 'package:collage_arabic/upgrade/pro_store.dart';
 
@@ -34,7 +42,19 @@ import 'render_harness.dart';
 
 const boundary = ValueKey('capture');
 const _on = bool.fromEnvironment('CAPTURES');
+const _tablet = bool.fromEnvironment('TABLET');
 const _shot = {'en': 'en-US', 'ar': 'ar-SA'};
+
+// The tablet capture is the iPad Pro 13in portrait canvas the store asks for,
+// at its own 2x, so the app sees 1032x1376 points and lays itself out for a
+// tablet instead of being scaled up from a phone.
+const _phoneSize = Size(1179, 2556);
+const _tabletSize = Size(2064, 2752);
+const _phoneRatio = 3.0;
+const _tabletRatio = 2.0;
+const _size = _tablet ? _tabletSize : _phoneSize;
+const _ratio = _tablet ? _tabletRatio : _phoneRatio;
+const _rawDir = _tablet ? 'raw-ipad' : 'raw';
 
 void main() {
   setUp(() {
@@ -46,8 +66,8 @@ void main() {
   for (final locale in ['en', 'ar']) {
     testWidgets('captures for $locale', (tester) async {
       await tester.runAsync(loadAppFonts);
-      tester.view.physicalSize = const Size(1179, 2556);
-      tester.view.devicePixelRatio = 3;
+      tester.view.physicalSize = _size;
+      tester.view.devicePixelRatio = _ratio;
       addTearDown(tester.view.reset);
       tester.platformDispatcher.localeTestValue = Locale(locale);
       addTearDown(tester.platformDispatcher.clearLocaleTestValue);
@@ -91,6 +111,17 @@ void main() {
       await close(tester);
 
       // 04 the caption sheet with the Arabic fonts.
+      // A fresh editor that opens its caption sheet without the barrier: the
+      // dimmed copy turned most of the frame flat grey.
+      photos = await makePhotos();
+      await pumpEditor(
+        tester,
+        locale: locale,
+        template: Templates.byId('trio_hero'),
+        photos: photos,
+        caption: caption,
+        undimmedSheet: true,
+      );
       await tester.tap(find.byIcon(Icons.text_fields));
       await tester.pumpAndSettle();
       await save(tester, locale, '04');
@@ -138,8 +169,11 @@ void main() {
       await pumpApp(tester, locale);
       await save(tester, locale, '07');
 
-      // 08 the whole frame set.
-      await tester.tap(find.byType(FilledButton).first);
+      // 08 the whole frame set: the Frames tab, not the pick button. Tapping
+      // the first FilledButton lands on the picker, which has no gallery in a
+      // test, so the frame used to come out as the home screen with a dead
+      // button. The nav destination is the screen the frame is about.
+      await tester.tap(find.byType(NavigationDestination).at(1));
       await tester.pumpAndSettle();
       await save(tester, locale, '08');
 
@@ -182,6 +216,61 @@ void main() {
       await tester.pumpAndSettle();
       await save(tester, locale, '11');
 
+      // 12 an occasion preset: layout, gradient, caption and sticker applied
+      // together from one tap, with the preset's own photos in place.
+      final occasion = OccasionPreset.all.first;
+      // The preset's layout holds as many photos as the preset was written
+      // for; a slot left empty would show a plus sign in a store frame.
+      photos = [
+        for (final image in SamplePhotos.all().take(4))
+          await photoFrom(tester, image),
+      ];
+      await pumpEditor(
+        tester,
+        locale: locale,
+        template: Templates.byId(occasion.templateId),
+        photos: photos,
+        preset: occasion,
+      );
+      await save(tester, locale, '12');
+
+      // 15 the paywall with prices on the plans. The store is not reachable
+      // from a widget test, so the prices the store returns are seeded; the
+      // frame is what Apple reviews the subscriptions against, so it must not
+      // be the "store is not available" branch. store/seeded.json records
+      // where these prices came from and what has to be re-checked.
+      ProStore.instance.debugSetPrices({
+        IAPConfig.weekly: r'$1.99',
+        IAPConfig.monthly: r'$3.99',
+        IAPConfig.yearly: r'$19.99',
+        IAPConfig.lifetime: r'$39.99',
+      });
+      // The paywall keeps a pulse running, so pumpAndSettle never settles;
+      // pump a fixed span instead, which is also what a phone shows.
+      await tester.pumpWidget(
+        RepaintBoundary(
+          key: boundary,
+          child: ProviderScope(
+            child: MaterialApp(
+              debugShowCheckedModeBanner: false,
+              locale: Locale(locale),
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: appLocalizationsDelegates,
+              theme: buildTheme(Brightness.light),
+              home: const ProPage(),
+            ),
+          ),
+        ),
+      );
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 150)),
+      );
+      for (var i = 0; i < 8; i++) {
+        await tester.pump(const Duration(milliseconds: 220));
+      }
+      await save(tester, locale, '15');
+      ProStore.instance.debugReset();
+
       // The English set opens with the app's Arabic mode, which is the one
       // thing an English-first collage maker cannot show: the same collage
       // with the first photo top right and an Arabic caption. Written last so
@@ -207,12 +296,12 @@ Future<void> save(WidgetTester tester, String locale, String name) async {
   final render = tester.renderObject<RenderRepaintBoundary>(
     find.byKey(boundary),
   );
-  final image = await tester.runAsync(() => render.toImage(pixelRatio: 3));
+  final image = await tester.runAsync(() => render.toImage(pixelRatio: _ratio));
   final png = await tester.runAsync(
     () => image!.toByteData(format: ui.ImageByteFormat.png),
   );
   image!.dispose();
-  final dir = Directory('fastlane/screenshots/${_shot[locale]}/raw')
+  final dir = Directory('fastlane/screenshots/${_shot[locale]}/$_rawDir')
     ..createSync(recursive: true);
   File('${dir.path}/$name.png').writeAsBytesSync(png!.buffer.asUint8List());
 }
@@ -246,7 +335,7 @@ Future<void> pumpPage(
           debugShowCheckedModeBanner: false,
           locale: Locale(locale),
           supportedLocales: AppLocalizations.supportedLocales,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           theme: buildTheme(Brightness.light),
           home: page,
         ),
@@ -263,6 +352,8 @@ Future<void> pumpEditor(
   required List<Photo> photos,
   String? caption,
   bool select = false,
+  OccasionPreset? preset,
+  bool undimmedSheet = false,
 }) async {
   await tester.pumpWidget(
     RepaintBoundary(
@@ -272,13 +363,15 @@ Future<void> pumpEditor(
           debugShowCheckedModeBanner: false,
           locale: Locale(locale),
           supportedLocales: AppLocalizations.supportedLocales,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           theme: buildTheme(Brightness.light),
           home: EditorPage(
             template: template,
             debugPhotos: photos,
             debugCaption: caption,
             debugSelect: select,
+            preset: preset,
+            debugUndimmedSheet: undimmedSheet,
           ),
         ),
       ),

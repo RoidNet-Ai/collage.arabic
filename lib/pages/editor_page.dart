@@ -32,6 +32,7 @@ class EditorPage extends ConsumerStatefulWidget {
     this.debugCaption,
     this.debugShape,
     this.debugSelect = false,
+    this.debugUndimmedSheet = false,
     this.setup,
     this.initialPhotos,
     this.preset,
@@ -64,6 +65,11 @@ class EditorPage extends ConsumerStatefulWidget {
   /// sheet without a tap that depends on where the canvas landed.
   @visibleForTesting
   final bool debugSelect;
+
+  /// Test seam: open the caption sheet without the barrier dimming the
+  /// collage behind it, so a store capture shows both at their true colours.
+  @visibleForTesting
+  final bool debugUndimmedSheet;
 
   @override
   ConsumerState<EditorPage> createState() => _EditorPageState();
@@ -125,6 +131,15 @@ class _EditorPageState extends ConsumerState<EditorPage> {
       _seeded = true;
       draft.applyPreset(widget.preset!, arabic: Directionality.of(context) == TextDirection.rtl);
       draft.clearTouched();
+      // An occasion chosen on the home screen normally arrives with the photos
+      // the user just picked; a store capture arrives with the same preset and
+      // its own photos, so the frame shows the finished preset, not an empty
+      // grid.
+      final presetPhotos = widget.debugPhotos;
+      if (presetPhotos != null && presetPhotos.isNotEmpty) {
+        draft.fillPhotos(presetPhotos);
+        if (widget.debugSelect) draft.select(0);
+      }
     }
     if (!_seeded && debugPhotos != null && debugPhotos.isNotEmpty) {
       _seeded = true;
@@ -191,12 +206,13 @@ class _EditorPageState extends ConsumerState<EditorPage> {
 
   Future<void> _fillEmpty() async {
     final l = context.l;
-    if (draft.filled >= 9) {
+    if (draft.filled >= AppConfig.maxPhotos) {
       notice(context, l.maxPhotos);
       return;
     }
     try {
-      final result = await PhotoPick.gallery(limit: 9 - draft.filled);
+      final result = await PhotoPick.gallery(
+          limit: AppConfig.maxPhotos - draft.filled);
       if (result.photos.isEmpty) {
         if (result.failed > 0 && mounted) notice(context, l.pickFailed);
         return;
@@ -217,7 +233,7 @@ class _EditorPageState extends ConsumerState<EditorPage> {
   }
 
   Future<void> _fillSample() async {
-    final count = draft.template.photoCount.clamp(1, 9);
+    final count = draft.template.photoCount.clamp(1, AppConfig.maxPhotos);
     final photos = await SamplePhotos.asPhotos(count);
     if (!mounted) return;
     final placed = draft.addPhotos(photos);
@@ -587,7 +603,12 @@ class _EditorPageState extends ConsumerState<EditorPage> {
           _Tool(
             icon: Icons.text_fields,
             label: l.caption,
-            onTap: () => showCaptionSheet(context, draft: draft, pro: pro),
+            onTap: () => showCaptionSheet(
+                context,
+                draft: draft,
+                pro: pro,
+                undimmed: widget.debugUndimmedSheet,
+              ),
           ),
           _Tool(
             icon: Icons.palette_outlined,

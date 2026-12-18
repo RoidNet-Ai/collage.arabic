@@ -521,7 +521,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rewardedTitle => 'شاهد فيديو واستخدم إطار Pro';
 
   @override
-  String get rewardedBody => 'فيديو واحد يفتح كل إطارات Pro وخطوطها وألوانها لهذه الصورة.';
+  String get rewardedBody =>
+      'فيديو واحد يفتح كل إطارات Pro وخطوطها وألوانها لهذه الصورة.';
 
   @override
   String get rewardedWatch => 'شاهد الفيديو';
@@ -539,5 +540,216 @@ class AppLocalizationsAr extends AppLocalizations {
   String get framesTab => 'الإطارات';
 
   @override
-  String get subscriptionNote => 'تتجدد الاشتراكات تلقائياً حتى تلغيها من إعدادات المتجر. مدى الحياة يُدفع مرة واحدة.';
+  String get subscriptionNote =>
+      'تتجدد الاشتراكات تلقائياً حتى تلغيها من إعدادات المتجر. مدى الحياة يُدفع مرة واحدة.';
+
+  @override
+  String get pickPhotosStart => 'اختر صورًا وابدأ';
+
+  @override
+  String get pickPhotosHint =>
+      'اختر من 1 إلى 9 صور، والقالب يتظبط على عدد صورك بنفسه.';
+
+  @override
+  String get chooseFrame => 'اختر قالبًا أولًا';
+
+  @override
+  String get occasions => 'المناسبات';
+
+  @override
+  String get occasionsHint => 'بلمسة واحدة: القالب والألوان والتعليق جاهزة.';
+
+  @override
+  String get occBirthday => 'عيد ميلاد';
+
+  @override
+  String get occWedding => 'زواج';
+
+  @override
+  String get occBaby => 'مولود جديد';
+
+  @override
+  String get occGraduation => 'تخرج';
+
+  @override
+  String get occTravel => 'سفر';
+
+  @override
+  String get occRamadan => 'رمضان';
+
+  @override
+  String get occFamily => 'عائلة';
+
+  @override
+  String get occStory => 'قصة';
+
+  @override
+  String get newFeatures => 'جديد في هذا الإصدار';
+
+  @override
+  String get featGradients => 'خلفيات متدرجة';
+
+  @override
+  String get featFilters => 'فلاتر للصور';
+
+  @override
+  String get featOccasions => 'تصاميم مناسبات';
+
+  @override
+  String get featUndo => 'تراجع وإعادة';
+
+  @override
+  String get featShapes => 'مقاسات سوشيال';
+
+  @override
+  String get featSample => 'جرّب صورًا جاهزة';
+
+  @override
+  String get samplePhotos => 'صور جاهزة للتجربة';
+
+  @override
+  String get undo => 'تراجع';
+
+  @override
+  String get redo => 'إعادة';
+
+  @override
+  String get shuffle => 'خلط الصور';
+
+  @override
+  String get gap => 'التباعد';
+
+  @override
+  String get corners => 'الزوايا';
+
+  @override
+  String get border => 'إطار الصور';
+
+  @override
+  String get gradients => 'خلفيات متدرجة';
+
+  @override
+  String get solidColours => 'ألوان ثابتة';
+
+  @override
+  String get filters => 'الفلاتر';
+
+  @override
+  String get filterNone => 'الأصلية';
+
+  @override
+  String get filterWarm => 'دافئ';
+
+  @override
+  String get filterCool => 'بارد';
+
+  @override
+  String get filterMono => 'أبيض وأسود';
+
+  @override
+  String get filterSepia => 'قديم';
+
+  @override
+  String get filterVivid => 'حيوي';
+
+  @override
+  String get filterSoft => 'ناعم';
+
+  @override
+  String get saturation => 'قوة الألوان';
+
+  @override
+  String get captionShadow => 'ظل النص';
+
+  @override
+  String get shapePost => 'منشور';
+
+  @override
+  String get shapeTall2 => 'طويل';
+
+  @override
+  String get shapeLandscape => 'أفقي';
+
+  @override
+  String get socialSizes => 'مقاسات لتطبيقات التواصل';
+
+  @override
+  String get layoutTooSmall =>
+      'هذا القالب أصغر من عدد صورك، فبقيت صورك كما هي.';
+
+  @override
+  String photosAdded(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'أُضيفت $count صورة',
+      many: 'أُضيفت $count صورة',
+      few: 'أُضيفت $count صور',
+      two: 'أُضيفت صورتان',
+      one: 'أُضيفت صورة واحدة',
+      zero: 'لم تُضف صور',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String somePhotosFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تعذر فتح $count صورة فتخطيناها.',
+      many: 'تعذر فتح $count صورة فتخطيناها.',
+      few: 'تعذر فتح $count صور فتخطيناها.',
+      two: 'تعذر فتح صورتين فتخطيناهما.',
+      one: 'تعذر فتح صورة واحدة فتخطيناها.',
+      zero: 'تعذر فتح بعض الصور فتخطيناها.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get maxPhotos => 'يمكنك إضافة 9 صور كحد أقصى.';
+
+  @override
+  String get edit => 'تعديل';
+
+  @override
+  String get shareRecent => 'مشاركة';
+
+  @override
+  String get welcomeTitle => 'أهلًا بك في استوديو الكولاج';
+
+  @override
+  String get welcomeBody =>
+      'اختر صورك وسيتظبط القالب على عددها بنفسه. ثم أضف تعليقًا وألوانًا وملصقات، واحفظ بجودة أصلية. بلا حساب وبلا علامة مائية.';
+
+  @override
+  String get welcomeStart => 'ابدأ الآن';
+
+  @override
+  String get howItWorks => 'كيف يعمل التطبيق';
+
+  @override
+  String get contactEmail => 'الدعم بالبريد';
+
+  @override
+  String get contactWhatsapp => 'الدعم على واتساب';
+
+  @override
+  String get swapAction => 'تبديل';
+
+  @override
+  String get replaceAction => 'استبدال';
+
+  @override
+  String get deleteAction => 'حذف';
+
+  @override
+  String get adjustAction => 'تعديل';
+
+  @override
+  String get addMorePhotos => 'أضف صورًا أخرى';
+
+  @override
+  String get allFrames => 'الكل';
 }

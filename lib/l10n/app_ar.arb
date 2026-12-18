@@ -460,7 +460,7 @@
   "@socialSizes": {},
   "layoutTooSmall": "هذا القالب أصغر من عدد صورك، فبقيت صورك كما هي.",
   "@layoutTooSmall": {},
-  "photosAdded": "أُضيفت {count} صور",
+  "photosAdded": "{count, plural, zero{لم تُضف صور} one{أُضيفت صورة واحدة} two{أُضيفت صورتان} few{أُضيفت {count} صور} many{أُضيفت {count} صورة} other{أُضيفت {count} صورة}}",
   "@photosAdded": {
     "placeholders": {
       "count": {
@@ -468,7 +468,7 @@
       }
     }
   },
-  "somePhotosFailed": "تعذر فتح {count} صور فتخطيناها.",
+  "somePhotosFailed": "{count, plural, zero{تعذر فتح بعض الصور فتخطيناها.} one{تعذر فتح صورة واحدة فتخطيناها.} two{تعذر فتح صورتين فتخطيناهما.} few{تعذر فتح {count} صور فتخطيناها.} many{تعذر فتح {count} صورة فتخطيناها.} other{تعذر فتح {count} صورة فتخطيناها.}}",
   "@somePhotosFailed": {
     "placeholders": {
       "count": {
@@ -505,13 +505,5 @@
   "addMorePhotos": "أضف صورًا أخرى",
   "@addMorePhotos": {},
   "allFrames": "الكل",
-  "@allFrames": {},
-  "byCount": "صور: {count}",
-  "@byCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  }
+  "@allFrames": {}
 }
