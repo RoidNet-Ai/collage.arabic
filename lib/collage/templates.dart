@@ -55,11 +55,49 @@ class CollageTemplate {
   }
 }
 
-/// The eighteen free frames and the eighteen Pro ones. Every layout is drawn
+/// The free frames and the Pro ones. Every layout is drawn
 /// from plain rectangles, so no template depends on an image asset and every
 /// one prints at any resolution.
 abstract final class Templates {
   static final free = <CollageTemplate>[
+    CollageTemplate(id: 'single_full', frames: [Frame(0, 0, 1, 1)]),
+    CollageTemplate(
+      id: 'trio_rows',
+      frames: [Frame(0, 0, 1, 1 / 3), Frame(0, 1 / 3, 1, 1 / 3), Frame(0, 2 / 3, 1, 1 / 3)],
+    ),
+    CollageTemplate(
+      id: 'quad_paper',
+      style: CollageStyle.paper,
+      frames: [
+        Frame(.02, .02, .46, .46),
+        Frame(.52, .02, .46, .46),
+        Frame(.02, .52, .46, .46),
+        Frame(.52, .52, .46, .46),
+      ],
+    ),
+    CollageTemplate(
+      id: 'five_columns',
+      frames: [for (var i = 0; i < 5; i++) Frame(i / 5, 0, 1 / 5, 1)],
+    ),
+    CollageTemplate(
+      id: 'seven_band',
+      frames: [
+        Frame(0, 0, 1, .34),
+        Frame(0, .34, 1 / 3, .33),
+        Frame(1 / 3, .34, 1 / 3, .33),
+        Frame(2 / 3, .34, 1 / 3, .33),
+        Frame(0, .67, 1 / 3, .33),
+        Frame(1 / 3, .67, 1 / 3, .33),
+        Frame(2 / 3, .67, 1 / 3, .33),
+      ],
+    ),
+    CollageTemplate(
+      id: 'eight_band',
+      frames: [
+        for (var r = 0; r < 2; r++)
+          for (var c = 0; c < 4; c++) Frame(c / 4, r / 2, .25, .5),
+      ],
+    ),
     CollageTemplate(id: 'duo_columns', frames: [Frame(0, 0, .5, 1), Frame(.5, 0, .5, 1)]),
     CollageTemplate(id: 'duo_rows', frames: [Frame(0, 0, 1, .5), Frame(0, .5, 1, .5)]),
     CollageTemplate(
@@ -339,5 +377,75 @@ abstract final class Templates {
   static List<CollageTemplate> get all => [...free, ...pro];
 
   static CollageTemplate byId(String id) =>
-      all.firstWhere((t) => t.id == id, orElse: () => free[4]);
+      all.firstWhere((t) => t.id == id, orElse: () => byId('quad_grid'));
+
+  /// The layout a photo count opens with: exact slots, no empty frame and
+  /// no picked photo left out. This is the single rule every entry point
+  /// (home pick, editor add, saved setup, deep link) goes through.
+  static CollageTemplate forCount(int count) {
+    const preferred = <int, String>{
+      1: 'single_full',
+      2: 'duo_columns',
+      3: 'trio_hero',
+      4: 'quad_grid',
+      5: 'five_mosaic',
+      6: 'six_grid',
+      7: 'seven_band',
+      8: 'eight_band',
+      9: 'nine_grid',
+    };
+    final id = preferred[count.clamp(1, 9)];
+    return byId(id ?? 'quad_grid');
+  }
+
+  /// Smallest free layout that holds [count] photos (exact when one exists).
+  static CollageTemplate freeFitting(int count) {
+    if (count <= 9) return forCount(count);
+    return byId('nine_grid');
+  }
+
+  /// A locked Pro layout falls back to a free layout with the SAME number
+  /// of slots, never to the first free layout: falling back to a 2-slot
+  /// layout is what made 4 picked photos show as 2 (owner test 2026-12-18).
+  static CollageTemplate freeFallbackFor(CollageTemplate template) =>
+      template.pro ? freeFitting(template.photoCount) : template;
+}
+
+/// One-tap occasion preset: layout, gradient, caption and sticker together,
+/// so a birthday or wedding collage starts finished-looking, not blank.
+class OccasionPreset {
+  const OccasionPreset({
+    required this.id,
+    required this.templateId,
+    required this.gradientId,
+    required this.captionAr,
+    required this.captionEn,
+    required this.sticker,
+    this.shapeName = 'portrait',
+  });
+  final String id;
+  final String templateId;
+  final String gradientId;
+  final String captionAr;
+  final String captionEn;
+  final String sticker;
+  final String shapeName;
+
+  static const all = <OccasionPreset>[
+    OccasionPreset(id: 'birthday', templateId: 'quad_grid', gradientId: 'sunset', captionAr: 'عيد ميلاد سعيد', captionEn: 'Happy birthday', sticker: 'star'),
+    OccasionPreset(id: 'wedding', templateId: 'trio_hero', gradientId: 'rose', captionAr: 'ألف مبروك', captionEn: 'Congratulations', sticker: 'heart'),
+    OccasionPreset(id: 'baby', templateId: 'quad_paper', gradientId: 'sky', captionAr: 'أهلًا بالمولود', captionEn: 'Welcome, baby', sticker: 'sun'),
+    OccasionPreset(id: 'graduation', templateId: 'five_mosaic', gradientId: 'night', captionAr: 'مبروك التخرج', captionEn: 'Happy graduation', sticker: 'rosette'),
+    OccasionPreset(id: 'travel', templateId: 'six_grid', gradientId: 'sea', captionAr: 'ذكريات سفر', captionEn: 'Travel memories', sticker: 'palm'),
+    OccasionPreset(id: 'ramadan', templateId: 'trio_hero', gradientId: 'night', captionAr: 'رمضان كريم', captionEn: 'Ramadan Kareem', sticker: 'lantern'),
+    OccasionPreset(id: 'family', templateId: 'nine_grid', gradientId: 'peach', captionAr: 'لحظات عائلية', captionEn: 'Family moments', sticker: 'heart'),
+    OccasionPreset(id: 'story', templateId: 'story_trio_stack', gradientId: 'violet', captionAr: 'قصتي اليوم', captionEn: 'My story today', sticker: 'wave', shapeName: 'story'),
+  ];
+
+  static OccasionPreset? byId(String id) {
+    for (final p in all) {
+      if (p.id == id) return p;
+    }
+    return null;
+  }
 }

@@ -12,13 +12,23 @@ import '../ui_shared.dart';
 
 /// Every frame the app has, free first. A locked frame still shows what it
 /// looks like: hiding Pro frames is how an upgrade page becomes a mystery.
-class FramesPage extends ConsumerWidget {
+class FramesPage extends ConsumerStatefulWidget {
   const FramesPage({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<FramesPage> createState() => _FramesPageState();
+}
+
+class _FramesPageState extends ConsumerState<FramesPage> {
+  int? _count;
+
+  @override
+  Widget build(BuildContext context) {
     final l = context.l;
     final store = ref.watch(proProvider);
+    final shown = _count == null
+        ? Templates.all
+        : Templates.all.where((t) => t.photoCount == _count).toList();
     return Scaffold(
       appBar: AppBar(title: Text(l.templatesTitle)),
       body: ListenableBuilder(
@@ -33,11 +43,34 @@ class FramesPage extends ConsumerWidget {
                   AppConfig.pagePadding,
                   14,
                 ),
-                child: Text(
-                  l.framesIntro,
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: Theme.of(context).colorScheme.onSurfaceVariant,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l.framesIntro,
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        ChoiceChip(
+                          label: Text(l.allFrames),
+                          selected: _count == null,
+                          onSelected: (_) => setState(() => _count = null),
+                        ),
+                        for (var n = 1; n <= 9; n++)
+                          ChoiceChip(
+                            label: Text(l.byCount(n)),
+                            selected: _count == n,
+                            onSelected: (_) => setState(() => _count = n),
+                          ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -53,7 +86,7 @@ class FramesPage extends ConsumerWidget {
                   childAspectRatio: 0.72,
                 ),
                 delegate: SliverChildBuilderDelegate((context, index) {
-                  final template = Templates.all[index];
+                  final template = shown[index];
                   final locked = template.pro && !effectivePro(store);
                   final thumb = TemplateThumb(
                     template: template,
@@ -90,7 +123,7 @@ class FramesPage extends ConsumerWidget {
                       ),
                     ],
                   );
-                }, childCount: Templates.all.length),
+                }, childCount: shown.length),
               ),
             ),
             if (!store.pro)

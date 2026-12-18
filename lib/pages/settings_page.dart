@@ -116,10 +116,43 @@ class SettingsPage extends ConsumerWidget {
               title: l.terms,
               onTap: () => openExternal(context, AppConfig.terms),
             ),
+            if (context.isArabic)
+              StudioTile(
+                icon: Icons.chat_bubble_outline,
+                title: l.contact,
+                onTap: () => openExternal(
+                    context, AppConfig.whatsappUriFor(arabic: true)),
+              )
+            else ...[
+              StudioTile(
+                icon: Icons.mail_outline,
+                title: l.contactEmail,
+                subtitle: AppConfig.supportEmail,
+                onTap: () => openExternal(context, AppConfig.supportEmailUri),
+              ),
+              StudioTile(
+                icon: Icons.chat_bubble_outline,
+                title: l.contactWhatsapp,
+                onTap: () => openExternal(
+                    context, AppConfig.whatsappUriFor(arabic: false)),
+              ),
+            ],
             StudioTile(
-              icon: Icons.chat_bubble_outline,
-              title: l.contact,
-              onTap: () => openExternal(context, AppConfig.whatsappUriFor(arabic: context.isArabic)),
+              icon: Icons.help_outline,
+              title: l.howItWorks,
+              onTap: () => showDialog<void>(
+                context: context,
+                builder: (dialog) => AlertDialog(
+                  title: Text(l.welcomeTitle),
+                  content: Text(l.welcomeBody),
+                  actions: [
+                    FilledButton(
+                      onPressed: () => Navigator.of(dialog).pop(),
+                      child: Text(l.welcomeStart),
+                    ),
+                  ],
+                ),
+              ),
             ),
             StudioTile(
               icon: Icons.info_outline,

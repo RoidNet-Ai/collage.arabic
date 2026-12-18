@@ -32,8 +32,22 @@ jobs:
           channel: stable
           flutter-version: 3.50.3
           cache: true
-      - run: flutter pub get
-      - run: flutter test test/owner_rules_guard_test.dart 
+      - run: |
+          flutter pub get
+          flutter gen-l10n
+      - run: flutter test test/owner_rules_guard_test.dart test/autofit_features_test.dart
+      - name: RevenueCat keys + store credentials (org secrets, masked)
+        env:
+          REVENUECAT_DEV_KEY: ${{ secrets.REVENUECAT_DEV_KEY }}
+          GOOGLE_PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_PLAY_SERVICE_ACCOUNT_JSON }}
+          FIREBASE_SA_JSON: ${{ secrets.FIREBASE_SA_JSON }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: XNCL6YSP92
+          ASC_ISSUER_ID: b2ce6a35-e81a-49bf-8d70-71266b8ae739
+          ASC_SUBSCRIPTION_KEY_P8: ${{ secrets.ASC_SUBSCRIPTION_KEY_P8 }}
+          ASC_SUBSCRIPTION_KEY_ID: ${{ secrets.ASC_SUBSCRIPTION_KEY_ID }}
+          ASC_SUBSCRIPTION_ISSUER_ID: ${{ secrets.ASC_SUBSCRIPTION_ISSUER_ID }}
+        run: python3 tools/revenuecat/rc_keys.py
       - name: Prepare Android signing (org secrets if present)
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -54,11 +68,10 @@ jobs:
             echo "::warning::KEYSTORE_BASE64 does not reach this repo; APK will be DEBUG-signed (owner test only, not for stores)"
           fi
       - name: Build release APK (arm64 + x86_64, same file for proof and owner)
-        env:
-          RC_ANDROID_KEY: ${{ secrets.RC_ANDROID_KEY }}
         run: |
-          if [ -z "$RC_ANDROID_KEY" ]; then echo "::warning::RC_ANDROID_KEY empty; paywall will show plans-unavailable (fail-closed)"; fi
-          flutter build apk --release --target-platform android-arm64,android-x64 --no-pub --dart-define=RC_ANDROID_KEY="$RC_ANDROID_KEY"
+          if [ -z "$RC_ANDROID_KEY" ]; then echo "::error::RC_ANDROID_KEY empty after RevenueCat fetch"; exit 1; fi
+          echo "RC keys present: android=${#RC_ANDROID_KEY} ios=${#RC_IOS_KEY}"
+          flutter build apk --release --target-platform android-arm64,android-x64 --no-pub --dart-define=RC_ANDROID_KEY="$RC_ANDROID_KEY" --dart-define=RC_IOS_KEY="$RC_IOS_KEY"
           ls -la build/app/outputs/flutter-apk/
           grep '^version:' pubspec.yaml
       - name: APK contents check (icon inside, no test ad unit ids)
@@ -107,4 +120,4 @@ jobs:
           VERSION=$(grep '^version:' pubspec.yaml | awk '{print $2}')
           SEND_PATH="collage.arabic-v${VERSION}.apk"
           cp build/app/outputs/flutter-apk/app-release.apk "$SEND_PATH"
-          python .github/scripts/send_to_telegram.py "$SEND_PATH" "🚀 collage.arabic v${VERSION} — دمج الصور بالعربي: 36 قالباً (18 مجاناً)، تعليقات عربية، حفظ كامل بلا علامة مائية، أيقونة جديدة وخصم حقيقي. جرّبها."
+          python .github/scripts/send_to_telegram.py "$SEND_PATH" "🚀 collage.arabic v${VERSION} — إصلاح اختيار الصور: اختر 1-9 صور والقالب يتظبط عليها، بلا اختفاء أي صورة. جديد: تصاميم مناسبات، خلفيات متدرجة، فلاتر، إطارات وتباعد وزوايا، ظل نص، تراجع وإعادة، مقاسات سوشيال، صور جاهزة للتجربة، 42 قالبًا (24 مجانًا). جرّب اختيار 4 صور أولًا."

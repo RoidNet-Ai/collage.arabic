@@ -3,7 +3,7 @@ Collage Studio makes a collage with Arabic captions and saves it at full quality
 Pick your photos, choose a frame, fit each picture, write a caption, and save. The app is built for Arabic first: photos fill the frames from right to left, so the first picture you choose lands top-right, and the caption shapes with a real Arabic font instead of falling apart letter by letter. An English caption stays left to right when you mix both languages.
 
 FRAMES AND CROPPING
-- 36 frames, 18 of them free, from two photos to sixteen
+- 42 frames, 24 of them free, from one photo to sixteen, plus occasion designs, gradients and filters
 - Drag a photo to move it, pinch to zoom, reset the crop whenever you want
 - Swap two frames when the order is not what you meant
 - Square, 4:5, 9:16 and 16:9 shapes for feed posts and stories

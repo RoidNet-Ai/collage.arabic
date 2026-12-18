@@ -18,7 +18,7 @@ void main() {
 
   setUp(() {
     SharedPreferencesAsyncPlatform.instance =
-        InMemorySharedPreferencesAsync.empty();
+        InMemorySharedPreferencesAsync.withData({'app.onboarding.v2': true});
   });
 
   test('the last setup survives a save and a reload', () async {

@@ -25,7 +25,7 @@ const boundary = ValueKey('capture');
 void main() {
   setUp(() {
     SharedPreferencesAsyncPlatform.instance =
-        InMemorySharedPreferencesAsync.empty();
+        InMemorySharedPreferencesAsync.withData({'app.onboarding.v2': true});
     ProStore.instance.debugReset();
   });
 
@@ -44,7 +44,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('ابدأ دمج الصور').first);
+    await tester.tap(find.text('اختر قالبًا أولًا').first);
     await tester.pumpAndSettle();
     expect(find.textContaining('photos'), findsNothing);
     expect(find.textContaining('صور'), findsWidgets);

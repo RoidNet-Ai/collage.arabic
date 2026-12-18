@@ -4,8 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:collage_arabic/collage/templates.dart';
 
 void main() {
-  test('eighteen free frames and eighteen Pro frames, all ids unique', () {
-    expect(Templates.free.length, 18);
+  test('twenty-four free frames and eighteen Pro frames, all ids unique', () {
+    expect(Templates.free.length, 24);
     expect(Templates.pro.length, 18);
     final ids = Templates.all.map((t) => t.id).toList();
     expect(ids.toSet().length, ids.length);
@@ -26,9 +26,9 @@ void main() {
     }
   });
 
-  test('every frame holds at least two photos and never more than sixteen', () {
+  test('every frame holds at least one photo and never more than sixteen', () {
     for (final template in Templates.all) {
-      expect(template.photoCount, greaterThanOrEqualTo(2), reason: template.id);
+      expect(template.photoCount, greaterThanOrEqualTo(1), reason: template.id);
       expect(template.photoCount, lessThanOrEqualTo(16), reason: template.id);
     }
   });

@@ -97,6 +97,7 @@ class PhotoAdjust {
     this.brightness = 0,
     this.contrast = 0,
     this.warmth = 0,
+    this.saturation = 0,
     this.quarterTurns = 0,
     this.flipH = false,
   });
@@ -110,6 +111,9 @@ class PhotoAdjust {
   /// -0.4 (cooler) to 0.4 (warmer).
   final double warmth;
 
+  /// -1 (black and white) to 0.6 (vivid colour).
+  final double saturation;
+
   /// Clockwise quarter turns: 0 to 3.
   final int quarterTurns;
 
@@ -119,7 +123,7 @@ class PhotoAdjust {
   static const max = 0.4;
 
   bool get isDefault =>
-      brightness == 0 && contrast == 0 && warmth == 0 && quarterTurns == 0 && !flipH;
+      brightness == 0 && contrast == 0 && warmth == 0 && saturation == 0 && quarterTurns == 0 && !flipH;
 
   bool get isRotated => quarterTurns.isOdd;
 
@@ -127,12 +131,14 @@ class PhotoAdjust {
     double? brightness,
     double? contrast,
     double? warmth,
+    double? saturation,
     int? quarterTurns,
     bool? flipH,
   }) => PhotoAdjust(
     brightness: brightness ?? this.brightness,
     contrast: contrast ?? this.contrast,
     warmth: warmth ?? this.warmth,
+    saturation: saturation ?? this.saturation,
     quarterTurns: quarterTurns ?? this.quarterTurns,
     flipH: flipH ?? this.flipH,
   );
@@ -144,6 +150,25 @@ class PhotoAdjust {
 
   PhotoAdjust withWarmth(double value) => copyWith(warmth: value.clamp(min, max));
 
+  PhotoAdjust withSaturation(double value) =>
+      copyWith(saturation: value.clamp(-1, 0.6));
+
+  /// One-tap filter presets, keeping rotation and flip.
+  PhotoAdjust withFilter(String id) {
+    final base = switch (id) {
+      'warm' => const PhotoAdjust(brightness: 0.04, contrast: 0.06, warmth: 0.22, saturation: 0.12),
+      'cool' => const PhotoAdjust(brightness: 0.02, contrast: 0.05, warmth: -0.22, saturation: 0.05),
+      'mono' => const PhotoAdjust(contrast: 0.12, saturation: -1),
+      'sepia' => const PhotoAdjust(brightness: 0.03, contrast: 0.04, warmth: 0.34, saturation: -0.55),
+      'vivid' => const PhotoAdjust(brightness: 0.03, contrast: 0.14, saturation: 0.45),
+      'soft' => const PhotoAdjust(brightness: 0.09, contrast: -0.12, saturation: -0.12),
+      _ => const PhotoAdjust(),
+    };
+    return base.copyWith(quarterTurns: quarterTurns, flipH: flipH);
+  }
+
+  static const filterIds = ['none', 'warm', 'cool', 'mono', 'sepia', 'vivid', 'soft'];
+
   PhotoAdjust rotated() => copyWith(quarterTurns: (quarterTurns + 1) % 4);
 
   PhotoAdjust flipped() => copyWith(flipH: !flipH);
@@ -152,14 +177,21 @@ class PhotoAdjust {
   /// alone. Light and contrast work on every channel; warmth lifts red and
   /// drops blue, which is what makes a warm paper look warm.
   List<double>? get colourMatrix {
-    if (brightness == 0 && contrast == 0 && warmth == 0) return null;
+    if (brightness == 0 && contrast == 0 && warmth == 0 && saturation == 0) {
+      return null;
+    }
     final scale = 1 + contrast;
     final lift = 128 * (1 - scale) + brightness * 255;
     final warm = warmth * 60;
+    // Saturation matrix (Rec. 601 luma weights), then light/contrast/warmth.
+    final s = 1 + saturation;
+    const lr = 0.299, lg = 0.587, lb = 0.114;
+    double m(double luma, bool own) =>
+        scale * (luma * (1 - s) + (own ? s : 0));
     return <double>[
-      scale, 0, 0, 0, lift + warm, //
-      0, scale, 0, 0, lift, //
-      0, 0, scale, 0, lift - warm, //
+      m(lr, true), m(lg, false), m(lb, false), 0, lift + warm, //
+      m(lr, false), m(lg, true), m(lb, false), 0, lift, //
+      m(lr, false), m(lg, false), m(lb, true), 0, lift - warm, //
       0, 0, 0, 1, 0, //
     ];
   }

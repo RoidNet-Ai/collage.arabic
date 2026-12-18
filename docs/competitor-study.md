@@ -11,7 +11,7 @@ behind payment, and confusing plan names. This app: first save complete at
 full quality with no watermark and no account, Arabic captions in reading
 order with 8 Arabic fonts, photos never leave the device, one plain Pro.
 
-Our content is smaller (36 frames), so price is clearly below rivals for
+Our content is smaller (42 frames, 24 free, plus occasion presets, gradients and filters), so price is clearly below rivals for
 best value: weekly $1.99, monthly $3.99, yearly $19.99, lifetime $39.99;
 discount offer yearly $14.99 and lifetime $29.99 (real discount products).
 

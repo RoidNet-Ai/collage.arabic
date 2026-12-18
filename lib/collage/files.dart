@@ -169,6 +169,11 @@ abstract final class CollageFiles {
       'caption': spec.caption,
       'scale': spec.captionScale,
       'colour': spec.captionColour.toARGB32(),
+      'gradient': spec.gradientId,
+      'gap': spec.gapScale,
+      'radius': spec.radiusScale,
+      'border': spec.borderWidth,
+      'shadow': spec.captionShadow,
     };
     await SharedPreferencesAsync().setString(
       AppConfig.lastSetupKey,
@@ -238,6 +243,11 @@ class LastSetup {
     required this.caption,
     required this.captionScale,
     required this.captionColour,
+    this.gradientId,
+    this.gapScale = 1,
+    this.radiusScale = 1,
+    this.borderWidth = 0,
+    this.captionShadow = false,
   });
 
   final CollageTemplate template;
@@ -247,6 +257,11 @@ class LastSetup {
   final String caption;
   final double captionScale;
   final Color captionColour;
+  final String? gradientId;
+  final double gapScale;
+  final double radiusScale;
+  final double borderWidth;
+  final bool captionShadow;
 
   static LastSetup? fromJson(Map<dynamic, dynamic> raw) {
     final id = raw['template'];
@@ -269,6 +284,11 @@ class LastSetup {
       caption: raw['caption'] as String? ?? '',
       captionScale: (raw['scale'] as num?)?.toDouble() ?? 1,
       captionColour: colour is int ? Color(colour) : captionColours.first,
+      gradientId: raw['gradient'] as String?,
+      gapScale: (raw['gap'] as num?)?.toDouble() ?? 1,
+      radiusScale: (raw['radius'] as num?)?.toDouble() ?? 1,
+      borderWidth: (raw['border'] as num?)?.toDouble() ?? 0,
+      captionShadow: raw['shadow'] == true,
     );
   }
 }

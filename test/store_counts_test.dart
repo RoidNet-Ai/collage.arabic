@@ -30,8 +30,8 @@ void main() {
       'freecolours': '${freeBackgrounds.length}',
     };
 
-    expect(counts['n'], '36');
-    expect(counts['free'], '18');
+    expect(counts['n'], '42');
+    expect(counts['free'], '24');
     expect(counts['proframes'], '18');
     expect(counts['photos'], '16');
     expect(counts['sizes'], '4');

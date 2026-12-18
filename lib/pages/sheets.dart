@@ -41,7 +41,7 @@ Future<void> showFramesSheet(
   return _sheet<void>(
     context,
     builder: (sheet) => SizedBox(
-      height: MediaQuery.sizeOf(sheet).height * 0.72,
+      height: MediaQuery.sizeOf(sheet).height * 0.92,
       child: ListenableBuilder(
         listenable: draft,
         builder: (context, _) => Column(
@@ -54,7 +54,9 @@ Future<void> showFramesSheet(
               style: Theme.of(sheet).textTheme.titleMedium,
             ),
           ),
-          Padding(
+          Flexible(
+            child: SingleChildScrollView(
+          child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -64,19 +66,47 @@ Future<void> showFramesSheet(
                   style: Theme.of(sheet).textTheme.labelLarge,
                 ),
                 const SizedBox(height: 8),
+                Text(
+                  context.l.socialSizes,
+                  style: Theme.of(sheet).textTheme.bodySmall,
+                ),
+                const SizedBox(height: 6),
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
                   children: [
                     for (final shape in CollageShape.values)
                       ChoiceChip(
-                        label: Text(shape.ratio),
+                        label: Text('${_shapeName(context, shape)} ${shape.ratio}'),
                         selected: draft.shape == shape,
                         onSelected: (_) => draft.setShape(shape),
                       ),
                   ],
                 ),
+                const SizedBox(height: 12),
+                _StyleSliders(draft: draft),
+                const SizedBox(height: 4),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    OutlinedButton.icon(
+                      onPressed: draft.filled >= 2 ? draft.shufflePhotos : null,
+                      icon: const Icon(Icons.shuffle, size: 18),
+                      label: Text(context.l.shuffle),
+                    ),
+                    for (final preset in OccasionPreset.all)
+                      ActionChip(
+                        label: Text(_occasionName(context, preset.id)),
+                        onPressed: () => draft.applyPreset(
+                          preset,
+                          arabic: context.isArabic,
+                        ),
+                      ),
+                  ],
+                ),
               ],
+            ),
+          ),
             ),
           ),
           Expanded(
@@ -98,7 +128,9 @@ Future<void> showFramesSheet(
                   selected: template.id == draft.template.id,
                   onTap: () {
                     if (locked) return;
-                    draft.setTemplate(template);
+                    if (!draft.setTemplate(template)) {
+                      notice(context, context.l.layoutTooSmall);
+                    }
                   },
                 );
               },
@@ -109,6 +141,67 @@ Future<void> showFramesSheet(
       ),
     ),
   );
+}
+
+String _shapeName(BuildContext context, CollageShape shape) =>
+    switch (shape) {
+      CollageShape.square => context.l.shapeSquare,
+      CollageShape.portrait => context.l.shapePortrait,
+      CollageShape.post => context.l.shapePost,
+      CollageShape.story => context.l.shapeStory,
+      CollageShape.tall => context.l.shapeTall2,
+      CollageShape.wide => context.l.shapeWide,
+      CollageShape.landscape => context.l.shapeLandscape,
+    };
+
+String _occasionName(BuildContext context, String id) => switch (id) {
+  'birthday' => context.l.occBirthday,
+  'wedding' => context.l.occWedding,
+  'baby' => context.l.occBaby,
+  'graduation' => context.l.occGraduation,
+  'travel' => context.l.occTravel,
+  'ramadan' => context.l.occRamadan,
+  'family' => context.l.occFamily,
+  _ => context.l.occStory,
+};
+
+/// Spacing, corners and photo border, live over the canvas.
+class _StyleSliders extends StatelessWidget {
+  const _StyleSliders({required this.draft});
+  final CollageDraft draft;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l;
+    Widget row(String label, double value, double max, ValueChanged<double> onChanged) {
+      return Row(
+        children: [
+          SizedBox(width: 86, child: Text(label, style: Theme.of(context).textTheme.bodySmall)),
+          Expanded(child: Slider(value: value.clamp(0, max), min: 0, max: max, onChanged: onChanged)),
+        ],
+      );
+    }
+
+    return Column(
+      children: [
+        row(l.gap, draft.gapScale, 3, draft.setGapScale),
+        row(l.corners, draft.radiusScale, 3, draft.setRadiusScale),
+        row(l.border, draft.borderWidth, 0.03, draft.setBorderWidth),
+        if (draft.borderWidth > 0)
+          Wrap(
+            spacing: 10,
+            children: [
+              for (final colour in captionColours)
+                _Swatch(
+                  colour: colour,
+                  selected: draft.borderColour == colour,
+                  onTap: () => draft.setBorderColour(colour),
+                ),
+            ],
+          ),
+      ],
+    );
+  }
 }
 
 /// Caption editor: text, face, size and colour, live over the canvas.
@@ -123,7 +216,8 @@ Future<void> showCaptionSheet(
     scrollControlled: true,
     builder: (sheet) => ListenableBuilder(
       listenable: draft,
-      builder: (context, _) => Padding(
+      builder: (context, _) => SingleChildScrollView(
+        child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -202,7 +296,13 @@ Future<void> showCaptionSheet(
                   ),
               ],
             ),
-            const SizedBox(height: 16),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(context.l.captionShadow),
+              value: draft.captionShadow,
+              onChanged: draft.setCaptionShadow,
+            ),
+            const SizedBox(height: 8),
             Row(
               children: [
                 Expanded(
@@ -225,6 +325,7 @@ Future<void> showCaptionSheet(
             ),
           ],
         ),
+        ),
       ),
     ),
   );
@@ -239,7 +340,8 @@ Future<void> showBackgroundSheet(
     context,
     builder: (sheet) => ListenableBuilder(
       listenable: draft,
-      builder: (context, _) => Padding(
+      builder: (context, _) => SingleChildScrollView(
+        child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -249,6 +351,49 @@ Future<void> showBackgroundSheet(
               context.l.backgroundColour,
               style: Theme.of(context).textTheme.titleMedium,
             ),
+            Text(context.l.gradients, style: Theme.of(context).textTheme.labelLarge),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 12,
+              runSpacing: 12,
+              children: [
+                for (final gradient in CollageGradient.all)
+                  InkWell(
+                    borderRadius: BorderRadius.circular(14),
+                    onTap: () {
+                      if (gradient.pro && !pro) {
+                        notice(context, context.l.proLockedTitle);
+                        return;
+                      }
+                      draft.setGradient(gradient.id);
+                    },
+                    child: Container(
+                      width: 52,
+                      height: 52,
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [gradient.from, gradient.to],
+                        ),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: draft.gradientId == gradient.id
+                              ? Theme.of(context).colorScheme.primary
+                              : Theme.of(context).colorScheme.outlineVariant,
+                          width: draft.gradientId == gradient.id ? 3 : 1,
+                        ),
+                      ),
+                      child: gradient.pro && !pro
+                          ? const Icon(Icons.lock_outline, size: 17)
+                          : null,
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            Text(context.l.solidColours, style: Theme.of(context).textTheme.labelLarge),
+            const SizedBox(height: 8),
             const SizedBox(height: 14),
             Wrap(
               spacing: 12,
@@ -257,13 +402,13 @@ Future<void> showBackgroundSheet(
                 for (final colour in freeBackgrounds)
                   _Swatch(
                     colour: colour,
-                    selected: draft.background == colour,
+                    selected: draft.gradientId == null && draft.background == colour,
                     onTap: () => draft.setBackground(colour),
                   ),
                 for (final colour in proBackgrounds)
                   _Swatch(
                     colour: colour,
-                    selected: draft.background == colour,
+                    selected: draft.gradientId == null && draft.background == colour,
                     locked: !pro,
                     onTap: () {
                       if (!pro) {
@@ -277,6 +422,7 @@ Future<void> showBackgroundSheet(
             ),
           ],
         ),
+        ),
       ),
     ),
   );
@@ -288,6 +434,7 @@ Future<void> showCropSheet(
   BuildContext context, {
   required CollageDraft draft,
   required int index,
+  VoidCallback? onReplace,
 }) {
   return _sheet<void>(
     context,
@@ -331,7 +478,24 @@ Future<void> showCropSheet(
                   Text(context.num((crop.zoom * 100).round())),
                 ],
               ),
-              const SizedBox(height: 4),
+              Text(
+                context.l.filters,
+                style: Theme.of(sheet).textTheme.labelLarge,
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final id in PhotoAdjust.filterIds)
+                    ActionChip(
+                      label: Text(_filterName(context, id)),
+                      onPressed: () =>
+                          draft.setAdjust(index, adjust.withFilter(id)),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 10),
               Text(
                 context.l.adjustments,
                 style: Theme.of(context).textTheme.labelLarge,
@@ -353,6 +517,24 @@ Future<void> showCropSheet(
                 value: adjust.warmth,
                 onChanged: (value) =>
                     draft.setAdjust(index, adjust.withWarmth(value)),
+              ),
+              Row(
+                children: [
+                  SizedBox(
+                    width: 96,
+                    child: Text(context.l.saturation,
+                        style: Theme.of(sheet).textTheme.bodySmall),
+                  ),
+                  Expanded(
+                    child: Slider(
+                      value: adjust.saturation.clamp(-1, 0.6),
+                      min: -1,
+                      max: 0.6,
+                      onChanged: (value) => draft.setAdjust(
+                          index, adjust.withSaturation(value)),
+                    ),
+                  ),
+                ],
               ),
               Row(
                 children: [
@@ -407,6 +589,19 @@ Future<void> showCropSheet(
                       label: Text(context.l.fitPhoto),
                     ),
                   ),
+                  if (onReplace != null) ...[
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        onPressed: () {
+                          Navigator.of(sheet).pop();
+                          onReplace();
+                        },
+                        icon: const Icon(Icons.swap_horiz, size: 18),
+                        label: Text(context.l.replaceAction),
+                      ),
+                    ),
+                  ],
                   const SizedBox(width: 10),
                   Expanded(
                     child: OutlinedButton.icon(
@@ -428,6 +623,16 @@ Future<void> showCropSheet(
     ),
   );
 }
+
+String _filterName(BuildContext context, String id) => switch (id) {
+  'warm' => context.l.filterWarm,
+  'cool' => context.l.filterCool,
+  'mono' => context.l.filterMono,
+  'sepia' => context.l.filterSepia,
+  'vivid' => context.l.filterVivid,
+  'soft' => context.l.filterSoft,
+  _ => context.l.filterNone,
+};
 
 class ExportChoice {
   const ExportChoice({required this.format, required this.longSide});

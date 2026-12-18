@@ -54,9 +54,7 @@ class _BannerAdBarState extends State<BannerAdBar> {
         ),
       );
       _ad = ad;
-      debugPrint(
-        '${AdsInit.logTag}: banner requesting ${AdConfig.bannerUnitId}',
-      );
+      debugPrint('${AdsInit.logTag}: banner requesting');
       await ad.load();
     } catch (e) {
       debugPrint('${AdsInit.logTag}: banner load threw $e');
@@ -85,10 +83,13 @@ class _BannerAdBarState extends State<BannerAdBar> {
     if (!_loaded || ad == null) return const SizedBox.shrink();
     return SafeArea(
       top: false,
-      child: SizedBox(
+      child: Center(
+        heightFactor: 1,
+        child: SizedBox(
         width: ad.size.width.toDouble(),
         height: ad.size.height.toDouble(),
-        child: AdWidget(ad: ad),
+          child: AdWidget(ad: ad),
+        ),
       ),
     );
   }
