@@ -116,7 +116,7 @@ PLAY_FULL_AR = """🎨 دمج الصور — صور مدموجة بتعليق ع
 ⭐ برو
 
 ✅ إزالة جميع الإعلانات
-✅ 12 قالب دمج صور إضافياً
+✅ {proframes} قالب دمج صور إضافياً
 ✅ {fonts} خطوط للتعليق، منها {freefonts} مجاناً
 ✅ جميع ألوان الخلفية
 
@@ -142,7 +142,7 @@ PLAY_CHANGELOG_AR = """الإصدار الأول.
 IOS_NAME_EN = "Arabic Photo Collage"
 IOS_SUBTITLE_EN = "Frames, captions, full quality"
 IOS_KEYWORDS_EN = "collagemaker,photogrid,picturelayout,montage,دمج,الصور,كولاج,تجميع,إطار,تعليق,خطوط,قص"
-IOS_PROMO_EN = "Your first collage is complete and free: no account, no watermark, full-quality save. 24 frames, and Arabic captions that read right to left."
+IOS_PROMO_EN = "Your first collage is complete and free: no account, no watermark, full-quality save. {n} frames, and Arabic captions that read right to left."
 IOS_DESC_EN = """Arabic Photo Collage makes a collage with Arabic captions and saves it at full quality, on your phone.
 
 Pick your photos, choose a frame, fit each picture, write a caption, and save. The app is built for Arabic first: photos fill the frames from right to left, so the first picture you choose lands top-right, and the caption shapes with a real Arabic font instead of falling apart letter by letter. An English caption stays left to right when you mix both languages.
@@ -181,13 +181,13 @@ Terms of Use: https://roidnet.com/links/app-terms.html"""
 IOS_NAME_AR = "دمج الصور بالعربي"
 IOS_SUBTITLE_AR = "دمج صورك بخط عربي"
 IOS_KEYWORDS_AR = "كولاج,تجميع,تركيب,إطارات,تصميم,خطوط,تعليقات,قص,تحرير,ألبوم,بطاقة,معايدة,ذكرى"
-IOS_PROMO_AR = "أول دمج لك كامل ومجاني: بلا حساب، وبلا علامة مائية، وبجودة أصلية. 24 قالباً، وتعليق عربي يُقرأ من اليمين إلى اليسار."
+IOS_PROMO_AR = "أول دمج لك كامل ومجاني: بلا حساب، وبلا علامة مائية، وبجودة أصلية. {n} قالباً، وتعليق عربي يُقرأ من اليمين إلى اليسار."
 IOS_DESC_AR = """دمج الصور بالعربي يجمع صورك في صورة واحدة بتعليق عربي ويحفظها بجودة أصلية على هاتفك.
 
 اختر صورك، واختر القالب، واضبط كل صورة، واكتب تعليقاً، ثم احفظ. التطبيق مبني للعربية أولاً: تُملأ القوالب من اليمين إلى اليسار، فتأتي الصورة الأولى أعلى اليمين، ويتصل التعليق بخط عربي حقيقي بدل أن تتفرق حروفه. ويبقى التعليق الإنجليزي من اليسار إلى اليمين إذا جمعت اللغتين.
 
 القوالب والقص
-- 24 قالباً، منها 12 مجاناً، من صورتين حتى 16 صورة
+- {n} قالباً، منها {free} مجاناً، من صورتين حتى 16 صورة
 - اسحب الصورة لتحريكها، واقرص للتكبير، وأعد ضبط القص متى شئت
 - استبدل قالبين إذا لم يكن الترتيب كما أردت
 - أشكال 1:1 و4:5 و9:16 و16:9 للمنشورات والستوري
@@ -254,10 +254,25 @@ def main():
     limit('iOS subtitle AR', IOS_SUBTITLE_AR, IOS_SUBTITLE_MAX)
     limit('iOS keywords EN', IOS_KEYWORDS_EN, IOS_KEYWORDS_MAX)
     limit('iOS keywords AR', IOS_KEYWORDS_AR, IOS_KEYWORDS_MAX)
-    limit('iOS promo EN', IOS_PROMO_EN, IOS_PROMO_MAX)
-    limit('iOS promo AR', IOS_PROMO_AR, IOS_PROMO_MAX)
-    limit('iOS description EN', IOS_DESC_EN, FULL_MAX)
-    limit('iOS description AR', IOS_DESC_AR, FULL_MAX)
+    filled = {
+        'Play full EN': PLAY_FULL_EN.format(**COUNTS),
+        'Play full AR': PLAY_FULL_AR.format(**COUNTS),
+        'iOS promo EN': IOS_PROMO_EN.format(**COUNTS),
+        'iOS promo AR': IOS_PROMO_AR.format(**COUNTS),
+        'iOS description EN': IOS_DESC_EN.format(**COUNTS),
+        'iOS description AR': IOS_DESC_AR.format(**COUNTS),
+    }
+    limit('iOS promo EN', filled['iOS promo EN'], IOS_PROMO_MAX)
+    limit('iOS promo AR', filled['iOS promo AR'], IOS_PROMO_MAX)
+    limit('iOS description EN', filled['iOS description EN'], FULL_MAX)
+    limit('iOS description AR', filled['iOS description AR'], FULL_MAX)
+
+    # A number typed into the copy is how the last count went stale: the promo
+    # still said 24 frames after the app had 36. Refuse the old counts by name.
+    for name, text in filled.items():
+        for stale in ('24 frames', '24 قالب', '12 frames', '12 قالب'):
+            if stale in text:
+                problems.append(f'{name} still says "{stale}" instead of reading store/counts.json')
 
     # Apple: the subtitle must not repeat a word from the name, and the keyword
     # field must not repeat either, must have no spaces and no emoji.
@@ -306,16 +321,16 @@ def main():
         ('Play title AR', PLAY_TITLE_AR),
         ('Play short EN', PLAY_SHORT_EN),
         ('Play short AR', PLAY_SHORT_AR),
-        ('Play full EN', PLAY_FULL_EN),
-        ('Play full AR', PLAY_FULL_AR),
+        ('Play full EN', filled['Play full EN']),
+        ('Play full AR', filled['Play full AR']),
         ('iOS name EN', IOS_NAME_EN),
         ('iOS name AR', IOS_NAME_AR),
         ('iOS subtitle EN', IOS_SUBTITLE_EN),
         ('iOS subtitle AR', IOS_SUBTITLE_AR),
         ('iOS keywords EN', IOS_KEYWORDS_EN),
         ('iOS keywords AR', IOS_KEYWORDS_AR),
-        ('iOS promo EN', IOS_PROMO_EN),
-        ('iOS promo AR', IOS_PROMO_AR),
+        ('iOS promo EN', filled['iOS promo EN']),
+        ('iOS promo AR', filled['iOS promo AR']),
     ]:
         print(f'  {label}: {len(value)} chars')
     return 0
