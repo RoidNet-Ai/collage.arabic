@@ -96,7 +96,9 @@ CONFIG = {
              'sub': 'الترتيب العربي يبدأ من أول صورة'},
             {'capture': '05',
              'pill': 'جودة أصلية',
-             'lines': [[('احفظ بأي من', False)], [('{sizes} أحجام.', True)]],
+             # Muse read «احفظ بأي من 4 أحجام» as stiff. A heading says
+             # what the screen does, in the plainest words that fit.
+             'lines': [[('{sizes} أحجام', False)], [('للحفظ.', True)]],
              'sub': 'JPG أو PNG، حتى 4096 بكسل، مجاناً'},
             {'capture': '07',
              'pill': 'على جهازك',
