@@ -32,6 +32,7 @@ class EditorPage extends ConsumerStatefulWidget {
     this.debugCaption,
     this.debugShape,
     this.debugSelect = false,
+    this.debugUndimmedSheet = false,
     this.setup,
     this.initialPhotos,
     this.preset,
@@ -64,6 +65,11 @@ class EditorPage extends ConsumerStatefulWidget {
   /// sheet without a tap that depends on where the canvas landed.
   @visibleForTesting
   final bool debugSelect;
+
+  /// Test seam: open the caption sheet without the barrier dimming the
+  /// collage behind it, so a store capture shows both at their true colours.
+  @visibleForTesting
+  final bool debugUndimmedSheet;
 
   @override
   ConsumerState<EditorPage> createState() => _EditorPageState();
@@ -596,7 +602,12 @@ class _EditorPageState extends ConsumerState<EditorPage> {
           _Tool(
             icon: Icons.text_fields,
             label: l.caption,
-            onTap: () => showCaptionSheet(context, draft: draft, pro: pro),
+            onTap: () => showCaptionSheet(
+                context,
+                draft: draft,
+                pro: pro,
+                undimmed: widget.debugUndimmedSheet,
+              ),
           ),
           _Tool(
             icon: Icons.palette_outlined,

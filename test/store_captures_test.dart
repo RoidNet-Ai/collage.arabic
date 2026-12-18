@@ -93,6 +93,17 @@ void main() {
       await close(tester);
 
       // 04 the caption sheet with the Arabic fonts.
+      // A fresh editor that opens its caption sheet without the barrier: the
+      // dimmed copy turned most of the frame flat grey.
+      photos = await makePhotos();
+      await pumpEditor(
+        tester,
+        locale: locale,
+        template: Templates.byId('trio_hero'),
+        photos: photos,
+        caption: caption,
+        undimmedSheet: true,
+      );
       await tester.tap(find.byIcon(Icons.text_fields));
       await tester.pumpAndSettle();
       await save(tester, locale, '04');
@@ -324,6 +335,7 @@ Future<void> pumpEditor(
   String? caption,
   bool select = false,
   OccasionPreset? preset,
+  bool undimmedSheet = false,
 }) async {
   await tester.pumpWidget(
     RepaintBoundary(
@@ -341,6 +353,7 @@ Future<void> pumpEditor(
             debugCaption: caption,
             debugSelect: select,
             preset: preset,
+            debugUndimmedSheet: undimmedSheet,
           ),
         ),
       ),
