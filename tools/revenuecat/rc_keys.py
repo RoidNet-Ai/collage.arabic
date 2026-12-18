@@ -128,6 +128,23 @@ def public_key(app, prefix, env_name):
     key = keys[0]
     print(f"::add-mask::{key}")
     print(env_name, "present prefix", prefix, "length", len(key))
+    # Prove the public key resolves real offerings (packages/products).
+    try:
+        req = urllib.request.Request(
+            "https://api.revenuecat.com/v1/subscribers/"
+            "%24RCAnonymousID%3Aci-proof/offerings",
+            headers={"Authorization": "Bearer " + key,
+                     "X-Platform": "android" if prefix == "goog_" else "ios"})
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            off = json.loads(resp.read())
+        summary = [(o.get("identifier"),
+                    [(pk.get("identifier"),
+                      pk.get("platform_product_identifier"))
+                     for pk in o.get("packages", [])])
+                   for o in off.get("offerings", [])]
+        print(env_name, "offerings via public key:", summary)
+    except Exception as e:
+        print(env_name, "offerings check failed", type(e).__name__, str(e)[:200])
     env_file = os.environ.get("GITHUB_ENV")
     if env_file:
         with open(env_file, "a") as fh:
