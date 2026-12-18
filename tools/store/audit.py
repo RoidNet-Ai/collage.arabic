@@ -82,7 +82,14 @@ for ver in all_(f"/v1/apps/{APP}/appStoreVersions?limit=10"):
                for p in pl.get("data", [])])
 for b in all_(f"/v1/builds?filter[app]={APP}&limit=20&sort=-uploadedDate"):
     print("ASC build", b["id"], b["attributes"])
-st, avail = call("GET", f"/v2/appAvailabilities/{APP}?include=territoryAvailabilities&limit[territoryAvailabilities]=200")
+st, avail = call("GET", f"/v2/appAvailabilities/{APP}")
+terr = all_(f"/v2/appAvailabilities/{APP}/territoryAvailabilities?limit=200")
+print("ASC territoryAvailabilities", len(terr),
+      "available", sum(1 for i in terr if (i.get("attributes") or {}).get("available")))
+for i in terr:
+    rel = ((i.get("relationships") or {}).get("territory") or {}).get("data") or {}
+    if rel.get("id") in ("TUR", "USA"):
+        print("ASC territory", rel.get("id"), i.get("attributes"))
 inc2 = avail.get("included", [])
 print("ASC availability", st, bool(avail.get("data")),
       "territories included", len(inc2),
