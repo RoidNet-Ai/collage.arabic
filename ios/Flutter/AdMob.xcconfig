@@ -1,3 +1,2 @@
-// Empty until the AdMob app record exists (API create is 403 account-wide);
-// the app then runs ad-free. Never Google's test publisher.
-ADMOB_APP_ID =
+// Live-verified AdMob iOS app id (API run 50319043837).
+ADMOB_APP_ID = ca-app-pub-1953373847953177~7823270109

@@ -9,7 +9,7 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
-  String get brand => 'دمج الصور بالعربي';
+  String get brand => 'استوديو الكولاج';
 
   @override
   String get tagline => 'قوالب وخطوط عربية وحفظ بجودة أصلية. كل شيء على هاتفك.';

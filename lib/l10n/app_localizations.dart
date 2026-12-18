@@ -98,7 +98,7 @@ abstract class AppLocalizations {
   /// No description provided for @brand.
   ///
   /// In en, this message translates to:
-  /// **'Arabic Photo Collage'**
+  /// **'Collage Studio'**
   String get brand;
 
   /// No description provided for @tagline.

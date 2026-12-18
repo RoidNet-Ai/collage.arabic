@@ -190,4 +190,22 @@ void main() {
       isTrue,
     );
   });
+
+  test('picked photos auto-fit a bigger frame, ads wired, no Arabic in title', () {
+    final editor = File('lib/pages/editor_page.dart').readAsStringSync();
+    expect(editor.contains('Auto-fit'), isTrue);
+    expect(editor.contains('draft.filled'), isTrue);
+    final ads = File('lib/ads/ad_config.dart').readAsStringSync();
+    expect(ads.contains("= '';"), isFalse);
+    for (final f in [
+      'fastlane/metadata/android/en-US/title.txt',
+      'fastlane/metadata/ios/en-US/name.txt',
+      'fastlane/metadata/android/ar/title.txt',
+      'fastlane/metadata/ios/ar-SA/name.txt',
+    ]) {
+      final title = File(f).readAsStringSync();
+      expect(title.contains('Arabic'), isFalse, reason: f);
+      expect(title.contains('عربي'), isFalse, reason: f);
+    }
+  });
 }

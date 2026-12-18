@@ -31,13 +31,6 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
-            <!-- Empty APPLICATION_ID until the AdMob record exists: the SDK
-             auto-init provider crashes on an empty id, so it is removed
-             until then. Delete this provider block with the real id. -->
-        <provider
-            android:name="com.google.android.gms.ads.MobileAdsInitProvider"
-            android:authorities="${applicationId}.mobileadsinitprovider"
-            tools:node="remove" />
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="${admobAppId}" />

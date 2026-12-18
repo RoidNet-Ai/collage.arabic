@@ -29,7 +29,19 @@ Future<Photo?> loadPhoto(Uint8List bytes, {int side = AppConfig.previewDecodeSid
     codec.dispose();
     return Photo(bytes: bytes, preview: frame.image, originalSize: original);
   } catch (_) {
-    return null;
+    try {
+      final codec = await ui.instantiateImageCodec(bytes,
+          targetWidth: side, targetHeight: side);
+      final frame = await codec.getNextFrame();
+      codec.dispose();
+      return Photo(
+          bytes: bytes,
+          preview: frame.image,
+          originalSize: Size(frame.image.width.toDouble(),
+              frame.image.height.toDouble()));
+    } catch (_) {
+      return null;
+    }
   } finally {
     descriptor?.dispose();
     buffer?.dispose();

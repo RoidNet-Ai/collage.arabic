@@ -1,4 +1,4 @@
-Arabic Photo Collage makes a collage with Arabic captions and saves it at full quality, on your phone.
+Collage Studio makes a collage with Arabic captions and saves it at full quality, on your phone.
 
 Pick your photos, choose a frame, fit each picture, write a caption, and save. The app is built for Arabic first: photos fill the frames from right to left, so the first picture you choose lands top-right, and the caption shapes with a real Arabic font instead of falling apart letter by letter. An English caption stays left to right when you mix both languages.
 
