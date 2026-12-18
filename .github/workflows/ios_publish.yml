@@ -53,11 +53,11 @@ jobs:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
           if [ "${{ inputs.dry_run }}" = "true" ]; then
-            python3 tools/ios/asc_publish.py --skip-build --dry-run --short-version 1.1.0 --build-number 4
+            python3 tools/ios/asc_publish.py --skip-build --dry-run --short-version 1.1.0 --build-number 5
           elif [ "${{ inputs.skip_build }}" = "true" ]; then
-            python3 tools/ios/asc_publish.py --skip-build --short-version 1.1.0 --build-number 4
+            python3 tools/ios/asc_publish.py --skip-build --short-version 1.1.0 --build-number 5
           else
             IPA=$(ls build/ios/ipa/*.ipa | head -1)
             test -n "$IPA" || { echo "no .ipa"; exit 1; }
-            python3 tools/ios/asc_publish.py --ipa "$IPA" --short-version 1.1.0 --build-number 4
+            python3 tools/ios/asc_publish.py --ipa "$IPA" --short-version 1.1.0 --build-number 5
           fi

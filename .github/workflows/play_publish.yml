@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
-      VERSION_CODE: '4'
+      VERSION_CODE: '5'
       VERSION_NAME: '1.1.0'
       IMAGES_READY: ${{ inputs.images_ready }}
     steps:
@@ -47,7 +47,7 @@ jobs:
           ASC_SUBSCRIPTION_KEY_ID: ${{ secrets.ASC_SUBSCRIPTION_KEY_ID }}
           ASC_SUBSCRIPTION_ISSUER_ID: ${{ secrets.ASC_SUBSCRIPTION_ISSUER_ID }}
         run: python3 tools/revenuecat/rc_keys.py
-      - name: Build AAB 1.1.0+4
+      - name: Build AAB 1.1.0+5
         if: inputs.mode != 'inspect'
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
