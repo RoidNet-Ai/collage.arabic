@@ -1,5 +1,5 @@
 First release.
-- {n} photo collage frames, {free} of them free
+- 36 photo collage frames, 18 of them free
 - Arabic captions in Arabic fonts, right-to-left photo order
 - Per-photo crop with drag and pinch
 - Save as JPG or PNG up to 4096 px on the device

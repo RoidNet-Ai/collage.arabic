@@ -42,6 +42,11 @@ PLACEHOLDER_MARKERS = [
     'lorem ipsum',
 ]
 
+# Placeholders the app's counts file fills. Anything left is a typo the person
+# would paste into a store.
+COUNT_PLACEHOLDERS = ['{n}', '{free}', '{proframes}', '{photos}', '{sizes}',
+                      '{fonts}', '{freefonts}', '{colours}', '{freecolours}']
+
 STOPWORDS = {
     'the', 'and', 'for', 'with', 'your', 'you', 'that', 'this', 'from', 'into',
     'كل', 'على', 'في', 'من', 'إلى', 'مع', 'التي', 'هذا', 'هذه',
@@ -79,6 +84,14 @@ def main():
         for marker in PLACEHOLDER_MARKERS:
             if marker.lower() in body:
                 problems.append(f'{path}: unfilled placeholder {marker}')
+        # A {count} from store/counts.json that never got filled is a
+        # placeholder too, and it reached the release notes once already.
+        for marker in COUNT_PLACEHOLDERS:
+            if marker in body:
+                problems.append(
+                    f'{path}: unfilled count placeholder {marker} '
+                    '(store/counts.json was not applied)'
+                )
 
     # The product test: the two stores must describe the same app. A shared
     # word count below three means one of them is still another product's text.

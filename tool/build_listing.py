@@ -217,12 +217,12 @@ IOS_DESC_AR = """دمج الصور بالعربي يجمع صورك في صور�
 للدعم: info@roidnet.com
 شروط الاستخدام: https://roidnet.com/links/app-terms.html"""
 
-IOS_NOTES_EN = """Version 1.0
+IOS_NOTES_EN = """Our First Release
 - {n} frames with Arabic captions, right-to-left photo order
 - Per-photo crop with drag and pinch
 - Save as JPG or PNG up to 4096 px, on the device
 - Arabic and English interface, light and dark"""
-IOS_NOTES_AR = """الإصدار 1.0
+IOS_NOTES_AR = """إصدارنا الأول
 - {n} قالباً مع تعليق عربي وترتيب صور من اليمين إلى اليسار
 - قص كل صورة بالسحب والقرص
 - حفظ بصيغة JPG أو PNG حتى 4096 بكسل على الجهاز
@@ -296,24 +296,24 @@ def main():
     write('android/en-US/title.txt', PLAY_TITLE_EN)
     write('android/en-US/short_description.txt', PLAY_SHORT_EN)
     write('android/en-US/full_description.txt', PLAY_FULL_EN.format(**COUNTS))
-    write('android/en-US/changelogs/default.txt', PLAY_CHANGELOG_EN)
+    write('android/en-US/changelogs/default.txt', PLAY_CHANGELOG_EN.format(**COUNTS))
     write('android/ar/title.txt', PLAY_TITLE_AR)
     write('android/ar/short_description.txt', PLAY_SHORT_AR)
     write('android/ar/full_description.txt', PLAY_FULL_AR.format(**COUNTS))
-    write('android/ar/changelogs/default.txt', PLAY_CHANGELOG_AR)
+    write('android/ar/changelogs/default.txt', PLAY_CHANGELOG_AR.format(**COUNTS))
 
     write('ios/en-US/name.txt', IOS_NAME_EN)
     write('ios/en-US/subtitle.txt', IOS_SUBTITLE_EN)
     write('ios/en-US/keywords.txt', IOS_KEYWORDS_EN)
     write('ios/en-US/promotional_text.txt', IOS_PROMO_EN.format(**COUNTS))
     write('ios/en-US/description.txt', IOS_DESC_EN.format(**COUNTS))
-    write('ios/en-US/release_notes.txt', IOS_NOTES_EN)
+    write('ios/en-US/release_notes.txt', IOS_NOTES_EN.format(**COUNTS))
     write('ios/ar-SA/name.txt', IOS_NAME_AR)
     write('ios/ar-SA/subtitle.txt', IOS_SUBTITLE_AR)
     write('ios/ar-SA/keywords.txt', IOS_KEYWORDS_AR)
     write('ios/ar-SA/promotional_text.txt', IOS_PROMO_AR.format(**COUNTS))
     write('ios/ar-SA/description.txt', IOS_DESC_AR.format(**COUNTS))
-    write('ios/ar-SA/release_notes.txt', IOS_NOTES_AR)
+    write('ios/ar-SA/release_notes.txt', IOS_NOTES_AR.format(**COUNTS))
 
     print('listing written')
     for label, value in [
