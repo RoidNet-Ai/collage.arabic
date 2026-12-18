@@ -282,13 +282,13 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get benefitFonts => 'خطان إضافيان للتعليق';
+  String get benefitFonts => '4 خطوط إضافية للتعليق';
 
   @override
   String get benefitColours => 'جميع ألوان الخلفية';
 
   @override
-  String get proIntro => 'دفعة واحدة. بلا حاجة إلى حساب.';
+  String get proIntro => 'بلا حاجة إلى حساب. ألغِ في أي وقت من المتجر.';
 
   @override
   String get priceUnavailable => 'السعر غير متاح';
@@ -537,4 +537,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get framesTab => 'الإطارات';
+
+  @override
+  String get subscriptionNote => 'تتجدد الاشتراكات تلقائياً حتى تلغيها من إعدادات المتجر. مدى الحياة يُدفع مرة واحدة.';
 }

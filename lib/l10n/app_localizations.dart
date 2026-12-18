@@ -1052,4 +1052,6 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
   String get homeTab;
 
   String get framesTab;
+
+  String get subscriptionNote;
 }

@@ -222,6 +222,11 @@ class _ProPageState extends ConsumerState<ProPage> {
                             Icon(Icons.storefront_outlined, color: theme.colorScheme.onSurfaceVariant),
                             const SizedBox(width: 12),
                             Expanded(child: Text(l.proUnavailable)),
+                            TextButton(
+                              onPressed: () =>
+                                  setState(() => _prices = _loadPrices()),
+                              child: Text(l.retry),
+                            ),
                           ],
                         ),
                       );
@@ -253,6 +258,26 @@ class _ProPageState extends ConsumerState<ProPage> {
               TextButton(
                 onPressed: _busy ? null : _restore,
                 child: Text(l.proRestore),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                l.subscriptionNote,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  TextButton(
+                    onPressed: () => openExternal(context, AppConfig.terms),
+                    child: Text(l.terms),
+                  ),
+                  TextButton(
+                    onPressed: () => openExternal(context, AppConfig.privacy),
+                    child: Text(l.privacy),
+                  ),
+                ],
               ),
             ],
           ),

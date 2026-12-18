@@ -62,7 +62,7 @@ class AppOpenAds {
       );
       return;
     }
-    if (bg == null || DateTime.now().difference(bg).inSeconds < 5) {
+    if (bg == null || DateTime.now().difference(bg).inSeconds < 15) {
       debugPrint('${AdsInit.logTag}: app-open skipped short-background');
       return;
     }

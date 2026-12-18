@@ -65,7 +65,6 @@ class InterstitialAds {
       return;
     }
     if (!AdsInit.adsReady.value) return;
-    _shownThisSession = true;
     final done = Completer<void>();
     void finish() {
       if (!done.isCompleted) done.complete();
@@ -73,8 +72,10 @@ class InterstitialAds {
 
     void show(InterstitialAd ad) {
       ad.fullScreenContentCallback = FullScreenContentCallback(
-        onAdShowedFullScreenContent: (_) =>
-            debugPrint('${AdsInit.logTag}: interstitial shown'),
+        onAdShowedFullScreenContent: (_) {
+          _shownThisSession = true;
+          debugPrint('${AdsInit.logTag}: interstitial shown');
+        },
         onAdDismissedFullScreenContent: (ad) {
           ad.dispose();
           finish();
