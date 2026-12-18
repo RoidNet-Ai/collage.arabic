@@ -37,7 +37,7 @@ adb shell input keyevent KEYCODE_BACK; sleep 3
 tap_text "Pro"; sleep 4; shot 03_paywall; see_text "Pro"
 adb shell input keyevent KEYCODE_BACK; sleep 4; shot 04_discount; see_text "special offer"
 adb shell input keyevent KEYCODE_BACK; sleep 4; shot 05_home_again; see_text "collage"
-adb shell input swipe 540 1800 540 700 400; sleep 2; shot 06_home_scroll
+for i in 1 2 3 4; do adb shell input swipe 540 1800 540 700 400; sleep 1; done; shot 06_home_scroll
 see_text "Watch a video"
 adb shell input keyevent KEYCODE_HOME; sleep 3; shot 10_launcher
 adb shell am start -W -n "$PKG/.MainActivity" >/dev/null 2>&1 || true
