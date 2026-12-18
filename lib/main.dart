@@ -13,6 +13,7 @@ import 'collage/model.dart';
 import 'collage/sample_photos.dart';
 import 'collage/templates.dart';
 import 'l10n/app_localizations.dart';
+import 'l10n/delegates.dart';
 import 'pages/done_page.dart';
 import 'pages/editor_page.dart';
 import 'pages/frames_page.dart';
@@ -143,7 +144,7 @@ class _CollageAppState extends ConsumerState<CollageApp>
       routerConfig: _router,
       locale: Locale(language),
       supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       theme: buildTheme(Brightness.light),
       darkTheme: buildTheme(Brightness.dark),
       themeMode: mode,

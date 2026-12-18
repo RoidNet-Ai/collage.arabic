@@ -10,6 +10,7 @@ import 'package:collage_arabic/collage/files.dart';
 import 'package:collage_arabic/collage/model.dart';
 import 'package:collage_arabic/collage/templates.dart';
 import 'package:collage_arabic/l10n/app_localizations.dart';
+import 'package:collage_arabic/l10n/delegates.dart';
 import 'package:collage_arabic/pages/editor_page.dart';
 import 'package:collage_arabic/ui_shared.dart';
 
@@ -82,7 +83,7 @@ void main() {
         child: MaterialApp(
           locale: const Locale('ar'),
           supportedLocales: AppLocalizations.supportedLocales,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           theme: buildTheme(Brightness.light),
           home: EditorPage(template: setup.template, setup: setup),
         ),

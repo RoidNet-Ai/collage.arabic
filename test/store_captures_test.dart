@@ -30,6 +30,7 @@ import 'package:collage_arabic/collage/sample_photos.dart';
 import 'package:collage_arabic/collage/templates.dart';
 import 'package:collage_arabic/iap_config.dart';
 import 'package:collage_arabic/l10n/app_localizations.dart';
+import 'package:collage_arabic/l10n/delegates.dart';
 import 'package:collage_arabic/main.dart';
 import 'package:collage_arabic/pages/done_page.dart';
 import 'package:collage_arabic/pages/editor_page.dart';
@@ -254,7 +255,7 @@ void main() {
               debugShowCheckedModeBanner: false,
               locale: Locale(locale),
               supportedLocales: AppLocalizations.supportedLocales,
-              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              localizationsDelegates: appLocalizationsDelegates,
               theme: buildTheme(Brightness.light),
               home: const ProPage(),
             ),
@@ -334,7 +335,7 @@ Future<void> pumpPage(
           debugShowCheckedModeBanner: false,
           locale: Locale(locale),
           supportedLocales: AppLocalizations.supportedLocales,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           theme: buildTheme(Brightness.light),
           home: page,
         ),
@@ -362,7 +363,7 @@ Future<void> pumpEditor(
           debugShowCheckedModeBanner: false,
           locale: Locale(locale),
           supportedLocales: AppLocalizations.supportedLocales,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          localizationsDelegates: appLocalizationsDelegates,
           theme: buildTheme(Brightness.light),
           home: EditorPage(
             template: template,

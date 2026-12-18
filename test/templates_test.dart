@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:collage_arabic/app_config.dart';
 import 'package:collage_arabic/collage/templates.dart';
 
 void main() {
@@ -26,10 +27,14 @@ void main() {
     }
   });
 
-  test('every frame holds at least one photo and never more than sixteen', () {
+  test('every frame holds at least one photo and never more than the picker', () {
     for (final template in Templates.all) {
       expect(template.photoCount, greaterThanOrEqualTo(1), reason: template.id);
-      expect(template.photoCount, lessThanOrEqualTo(16), reason: template.id);
+      expect(template.photoCount, lessThanOrEqualTo(AppConfig.maxPhotos),
+          reason: '${template.id} has ${template.photoCount} slots, and no '
+              'picker in the app will ever add more than '
+              '${AppConfig.maxPhotos}: the extra slots could only ever show '
+              'empty frames');
     }
   });
 

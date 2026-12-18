@@ -103,7 +103,6 @@ class _HomePageState extends ConsumerState<HomePage> {
     }
   }
 
-
   /// A saved collage is worth keeping only if it can go out again, so a tap on
   /// a recent thumbnail opens the share sheet with that file.
   Future<void> _sendRecent(BuildContext context, RecentCollage entry) async {
@@ -137,227 +136,235 @@ class _HomePageState extends ConsumerState<HomePage> {
           icon: const Icon(Icons.settings_outlined),
         ),
       ),
-      body: SafeArea(
-        top: false,
-        child: Column(
-          children: [
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(
-                  AppConfig.pagePadding,
-                  4,
-                  AppConfig.pagePadding,
-                  24,
-                ),
-                children: [
-                  _Hero(sample: Templates.byId('trio_hero')),
-                  const SizedBox(height: 20),
-                  Text(l.heroTitle, style: theme.textTheme.displaySmall),
-                  const SizedBox(height: 8),
-                  Text(
-                    l.heroBody,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
+      body: PageWidth(
+        child: SafeArea(
+          top: false,
+          child: Column(
+            children: [
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppConfig.pagePadding,
+                    4,
+                    AppConfig.pagePadding,
+                    24,
                   ),
-                  const SizedBox(height: 18),
-                  FilledButton.icon(
-                    onPressed: _busy ? null : () => _pickAndStart(),
-                    icon: const Icon(Icons.add_photo_alternate_outlined),
-                    label: Text(l.pickPhotosStart),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    l.pickPhotosHint,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  OutlinedButton.icon(
-                    onPressed: () => context.push('/frames'),
-                    icon: const Icon(Icons.dashboard_customize_outlined),
-                    label: Text(l.chooseFrame),
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.lock_outline,
-                        size: 15,
+                  children: [
+                    _Hero(sample: Templates.byId('trio_hero')),
+                    const SizedBox(height: 20),
+                    Text(l.heroTitle, style: theme.textTheme.displaySmall),
+                    const SizedBox(height: 8),
+                    Text(
+                      l.heroBody,
+                      style: theme.textTheme.bodyMedium?.copyWith(
                         color: theme.colorScheme.onSurfaceVariant,
                       ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          l.privacyLine,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 22),
-                  SectionHeader(title: l.occasions, body: l.occasionsHint),
-                  SizedBox(
-                    height: 46 * 2,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: OccasionPreset.all.length,
-                      separatorBuilder: (_, _) => const SizedBox(width: 10),
-                      itemBuilder: (context, index) {
-                        final preset = OccasionPreset.all[index];
-                        final gradient =
-                            CollageGradient.byId(preset.gradientId)!;
-                        return InkWell(
-                          borderRadius: BorderRadius.circular(18),
-                          onTap: _busy
-                              ? null
-                              : () => _pickAndStart(preset: preset),
-                          child: Container(
-                            width: 118,
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: [gradient.from, gradient.to],
-                              ),
-                              borderRadius: BorderRadius.circular(18),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisAlignment: MainAxisAlignment.end,
-                              children: [
-                                const Icon(Icons.auto_awesome,
-                                    color: Colors.white, size: 20),
-                                const SizedBox(height: 6),
-                                Text(
-                                  _occasionLabel(context, preset.id),
-                                  style: theme.textTheme.titleSmall
-                                      ?.copyWith(color: Colors.white),
-                                ),
-                              ],
-                            ),
-                          ),
-                        );
-                      },
                     ),
-                  ),
-                  const SizedBox(height: 22),
-                  SectionHeader(title: l.newFeatures),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (final (icon, label) in [
-                        (Icons.gradient, l.featGradients),
-                        (Icons.filter_vintage_outlined, l.featFilters),
-                        (Icons.celebration_outlined, l.featOccasions),
-                        (Icons.undo, l.featUndo),
-                        (Icons.aspect_ratio, l.featShapes),
-                        (Icons.photo_library_outlined, l.featSample),
-                      ])
-                        Chip(
-                          avatar: Icon(icon, size: 17),
-                          label: Text(label),
-                        ),
-                    ],
-                  ),
-                  if (lastSetup != null) ...[
-                    const SizedBox(height: 14),
-                    _ReuseCard(
-                      setup: lastSetup,
-                      onTap: () => context.push(
-                        '/editor',
-                        extra: EditorArgs(
-                          template: lastSetup.template,
-                          setup: lastSetup,
-                        ),
+                    const SizedBox(height: 18),
+                    FilledButton.icon(
+                      onPressed: _busy ? null : () => _pickAndStart(),
+                      icon: const Icon(Icons.add_photo_alternate_outlined),
+                      label: Text(l.pickPhotosStart),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      l.pickPhotosHint,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
                       ),
                     ),
-                  ],
-                  const SizedBox(height: 26),
-                  SectionHeader(
-                    title: l.templatesTitle,
-                    body: l.framesIntro,
-                    trailing: TextButton(
+                    const SizedBox(height: 10),
+                    OutlinedButton.icon(
                       onPressed: () => context.push('/frames'),
-                      child: Text(l.seeAll),
+                      icon: const Icon(Icons.dashboard_customize_outlined),
+                      label: Text(l.chooseFrame),
                     ),
-                  ),
-                  SizedBox(
-                    height: 75 * 2,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      padding: EdgeInsets.zero,
-                      itemCount: Templates.free.length,
-                      separatorBuilder: (_, _) => const SizedBox(width: 10),
-                      itemBuilder: (context, index) {
-                        final template = Templates.free[index];
-                        return SizedBox(
-                          width: 104,
-                          child: TemplateThumb(
-                            template: template,
-                            onTap: () => context.push(
-                              '/editor',
-                              extra: template,
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.lock_outline,
+                          size: 15,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            l.privacyLine,
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
                             ),
                           ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 22),
+                    SectionHeader(title: l.occasions, body: l.occasionsHint),
+                    SizedBox(
+                      height: 46 * 2,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: OccasionPreset.all.length,
+                        separatorBuilder: (_, _) => const SizedBox(width: 10),
+                        itemBuilder: (context, index) {
+                          final preset = OccasionPreset.all[index];
+                          final gradient = CollageGradient.byId(
+                            preset.gradientId,
+                          )!;
+                          return InkWell(
+                            borderRadius: BorderRadius.circular(18),
+                            onTap: _busy
+                                ? null
+                                : () => _pickAndStart(preset: preset),
+                            child: Container(
+                              width: 118,
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: [gradient.from, gradient.to],
+                                ),
+                                borderRadius: BorderRadius.circular(18),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  const Icon(
+                                    Icons.auto_awesome,
+                                    color: Colors.white,
+                                    size: 20,
+                                  ),
+                                  const SizedBox(height: 6),
+                                  Text(
+                                    _occasionLabel(context, preset.id),
+                                    style: theme.textTheme.titleSmall?.copyWith(
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: 22),
+                    SectionHeader(title: l.newFeatures),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final (icon, label) in [
+                          (Icons.gradient, l.featGradients),
+                          (Icons.filter_vintage_outlined, l.featFilters),
+                          (Icons.celebration_outlined, l.featOccasions),
+                          (Icons.undo, l.featUndo),
+                          (Icons.aspect_ratio, l.featShapes),
+                          (Icons.photo_library_outlined, l.featSample),
+                        ])
+                          Chip(
+                            avatar: Icon(icon, size: 17),
+                            label: Text(label),
+                          ),
+                      ],
+                    ),
+                    if (lastSetup != null) ...[
+                      const SizedBox(height: 14),
+                      _ReuseCard(
+                        setup: lastSetup,
+                        onTap: () => context.push(
+                          '/editor',
+                          extra: EditorArgs(
+                            template: lastSetup.template,
+                            setup: lastSetup,
+                          ),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: 26),
+                    SectionHeader(
+                      title: l.templatesTitle,
+                      body: l.framesIntro,
+                      trailing: TextButton(
+                        onPressed: () => context.push('/frames'),
+                        child: Text(l.seeAll),
+                      ),
+                    ),
+                    SizedBox(
+                      height: 75 * 2,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        padding: EdgeInsets.zero,
+                        itemCount: Templates.free.length,
+                        separatorBuilder: (_, _) => const SizedBox(width: 10),
+                        itemBuilder: (context, index) {
+                          final template = Templates.free[index];
+                          return SizedBox(
+                            width: 104,
+                            child: TemplateThumb(
+                              template: template,
+                              onTap: () =>
+                                  context.push('/editor', extra: template),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                    const SizedBox(height: 26),
+                    SectionHeader(title: l.howTitle),
+                    _Step(number: 1, text: l.how1),
+                    _Step(number: 2, text: l.how2),
+                    _Step(number: 3, text: l.how3),
+                    const SizedBox(height: 20),
+                    SectionHeader(
+                      title: l.recent,
+                      body: recents.isEmpty ? l.recentEmpty : null,
+                    ),
+                    _RecentStrip(
+                      recents: recents,
+                      onSend: (entry) => _sendRecent(context, entry),
+                      onEdit: (entry) => context.push(
+                        '/editor',
+                        extra: EditorArgs(template: entry.template),
+                      ),
+                      onDelete: (entry) async {
+                        final ok = await showDialog<bool>(
+                          context: context,
+                          builder: (dialog) => AlertDialog(
+                            title: Text(l.recentDeleteTitle),
+                            content: Text(l.recentDeleteBody),
+                            actions: [
+                              TextButton(
+                                onPressed: () =>
+                                    Navigator.of(dialog).pop(false),
+                                child: Text(l.cancel),
+                              ),
+                              TextButton(
+                                onPressed: () => Navigator.of(dialog).pop(true),
+                                child: Text(l.recentDelete),
+                              ),
+                            ],
+                          ),
                         );
+                        if (ok == true) {
+                          await ref
+                              .read(recentsProvider.notifier)
+                              .remove(entry);
+                        }
                       },
                     ),
-                  ),
-                  const SizedBox(height: 26),
-                  SectionHeader(title: l.howTitle),
-                  _Step(number: 1, text: l.how1),
-                  _Step(number: 2, text: l.how2),
-                  _Step(number: 3, text: l.how3),
-                  const SizedBox(height: 20),
-                  SectionHeader(
-                    title: l.recent,
-                    body: recents.isEmpty ? l.recentEmpty : null,
-                  ),
-                  _RecentStrip(
-                    recents: recents,
-                    onSend: (entry) => _sendRecent(context, entry),
-                    onEdit: (entry) => context.push(
-                      '/editor',
-                      extra: EditorArgs(template: entry.template),
-                    ),
-                    onDelete: (entry) async {
-                      final ok = await showDialog<bool>(
-                        context: context,
-                        builder: (dialog) => AlertDialog(
-                          title: Text(l.recentDeleteTitle),
-                          content: Text(l.recentDeleteBody),
-                          actions: [
-                            TextButton(
-                              onPressed: () => Navigator.of(dialog).pop(false),
-                              child: Text(l.cancel),
-                            ),
-                            TextButton(
-                              onPressed: () => Navigator.of(dialog).pop(true),
-                              child: Text(l.recentDelete),
-                            ),
-                          ],
-                        ),
-                      );
-                      if (ok == true) {
-                        await ref.read(recentsProvider.notifier).remove(entry);
-                      }
-                    },
-                  ),
-                  const SizedBox(height: 20),
-                  const _RewardedCard(),
-                  const SizedBox(height: 12),
-                  const _ProTeaser(),
-                  const NativeAdCard(),
-                ],
+                    const SizedBox(height: 20),
+                    const _RewardedCard(),
+                    const SizedBox(height: 12),
+                    const _ProTeaser(),
+                    const NativeAdCard(),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
       // Slim bottom bar with the banner fully above it (fleet rule).
@@ -420,9 +427,7 @@ class _Hero extends StatelessWidget {
     );
     final geometry = CollageGeometry.forWidth(spec, 360);
     final drawn = SamplePhotos.all().take(sample.photoCount).toList();
-    final ordered = <Bitmap?>[
-      ...(rtl ? drawn.reversed : drawn),
-    ];
+    final ordered = <Bitmap?>[...(rtl ? drawn.reversed : drawn)];
     return Container(
       height: 78 * 4,
       padding: const EdgeInsets.all(16),
@@ -502,7 +507,12 @@ class _Step extends StatelessWidget {
 }
 
 class _RecentStrip extends StatelessWidget {
-  const _RecentStrip({required this.recents, required this.onSend, required this.onDelete, required this.onEdit});
+  const _RecentStrip({
+    required this.recents,
+    required this.onSend,
+    required this.onDelete,
+    required this.onEdit,
+  });
 
   final List<RecentCollage> recents;
   final void Function(RecentCollage) onSend;
@@ -539,26 +549,28 @@ class _RecentStrip extends StatelessWidget {
           return Column(
             children: [
               InkWell(
-            onTap: () => onSend(entry),
-            borderRadius: BorderRadius.circular(14),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(14),
-              child: SizedBox(
-                width: 86,
-                height: 54 * 2,
-                child: Image.file(
-                  File(entry.path),
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, _, _) => ColoredBox(
-                    color: Theme.of(context).colorScheme.surfaceContainerHigh,
-                    child: Icon(
-                      Icons.broken_image_outlined,
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                onTap: () => onSend(entry),
+                borderRadius: BorderRadius.circular(14),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: SizedBox(
+                    width: 86,
+                    height: 54 * 2,
+                    child: Image.file(
+                      File(entry.path),
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, _, _) => ColoredBox(
+                        color: Theme.of(
+                          context,
+                        ).colorScheme.surfaceContainerHigh,
+                        child: Icon(
+                          Icons.broken_image_outlined,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ),
               ),
               Row(
                 mainAxisSize: MainAxisSize.min,
@@ -597,9 +609,9 @@ class _ProTeaser extends ConsumerWidget {
           borderRadius: BorderRadius.circular(20),
           child: InkWell(
             borderRadius: BorderRadius.circular(20),
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const ProPage()),
-            ),
+            onTap: () => Navigator.of(
+              context,
+            ).push(MaterialPageRoute<void>(builder: (_) => const ProPage())),
             child: Padding(
               padding: const EdgeInsets.all(18),
               child: Row(
@@ -610,7 +622,10 @@ class _ProTeaser extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(context.l.proTitle, style: theme.textTheme.titleMedium),
+                        Text(
+                          context.l.proTitle,
+                          style: theme.textTheme.titleMedium,
+                        ),
                         const SizedBox(height: 4),
                         Text(
                           context.l.proMore,
@@ -690,7 +705,6 @@ class _ReuseCard extends StatelessWidget {
   }
 }
 
-
 /// Rewarded entry, visible on home before any free limit: one video opens
 /// the Pro frames, fonts and colours for this collage. Hidden for Pro.
 class _RewardedCard extends ConsumerWidget {
@@ -716,10 +730,16 @@ class _RewardedCard extends ConsumerWidget {
             children: [
               Row(
                 children: [
-                  Icon(Icons.play_circle_outline, color: theme.colorScheme.primary),
+                  Icon(
+                    Icons.play_circle_outline,
+                    color: theme.colorScheme.primary,
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
-                    child: Text(l.rewardedTitle, style: theme.textTheme.titleMedium),
+                    child: Text(
+                      l.rewardedTitle,
+                      style: theme.textTheme.titleMedium,
+                    ),
                   ),
                 ],
               ),
@@ -749,7 +769,6 @@ class _RewardedCard extends ConsumerWidget {
     );
   }
 }
-
 
 String _occasionLabel(BuildContext context, String id) => switch (id) {
   'birthday' => context.l.occBirthday,
