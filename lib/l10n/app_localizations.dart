@@ -620,7 +620,7 @@ abstract class AppLocalizations {
   /// No description provided for @benefitFonts.
   ///
   /// In en, this message translates to:
-  /// **'Two more caption fonts'**
+  /// **'4 more caption fonts'**
   String get benefitFonts;
 
   /// No description provided for @benefitColours.
@@ -632,7 +632,7 @@ abstract class AppLocalizations {
   /// No description provided for @proIntro.
   ///
   /// In en, this message translates to:
-  /// **'One purchase. No account needed.'**
+  /// **'No account needed. Cancel any time in your store.'**
   String get proIntro;
 
   /// No description provided for @priceUnavailable.
@@ -1000,6 +1000,438 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'One tap brings back your last frame, shape and caption.'**
   String get reuseBody;
+
+  /// No description provided for @discountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait, a special offer'**
+  String get discountTitle;
+
+  /// No description provided for @discountSub.
+  ///
+  /// In en, this message translates to:
+  /// **'A lower price for the same Pro. This offer shows once.'**
+  String get discountSub;
+
+  /// No description provided for @rewardedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch a video, use a Pro frame'**
+  String get rewardedTitle;
+
+  /// No description provided for @rewardedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'One video opens all Pro frames, fonts and colours for this collage.'**
+  String get rewardedBody;
+
+  /// No description provided for @rewardedWatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch the video'**
+  String get rewardedWatch;
+
+  /// No description provided for @rewardedDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Pro frames are open for this collage.'**
+  String get rewardedDone;
+
+  /// No description provided for @rewardedFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The video is not ready yet. Try again in a moment.'**
+  String get rewardedFailed;
+
+  /// No description provided for @homeTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get homeTab;
+
+  /// No description provided for @framesTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Frames'**
+  String get framesTab;
+
+  /// No description provided for @subscriptionNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscriptions renew automatically until you cancel in your store settings. Lifetime is paid once.'**
+  String get subscriptionNote;
+
+  /// No description provided for @pickPhotosStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick photos and start'**
+  String get pickPhotosStart;
+
+  /// No description provided for @pickPhotosHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick 1 to 9 photos. The layout fits your photos by itself.'**
+  String get pickPhotosHint;
+
+  /// No description provided for @chooseFrame.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a frame first'**
+  String get chooseFrame;
+
+  /// No description provided for @occasions.
+  ///
+  /// In en, this message translates to:
+  /// **'Occasions'**
+  String get occasions;
+
+  /// No description provided for @occasionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'One tap: layout, colours and caption are ready.'**
+  String get occasionsHint;
+
+  /// No description provided for @occBirthday.
+  ///
+  /// In en, this message translates to:
+  /// **'Birthday'**
+  String get occBirthday;
+
+  /// No description provided for @occWedding.
+  ///
+  /// In en, this message translates to:
+  /// **'Wedding'**
+  String get occWedding;
+
+  /// No description provided for @occBaby.
+  ///
+  /// In en, this message translates to:
+  /// **'New baby'**
+  String get occBaby;
+
+  /// No description provided for @occGraduation.
+  ///
+  /// In en, this message translates to:
+  /// **'Graduation'**
+  String get occGraduation;
+
+  /// No description provided for @occTravel.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel'**
+  String get occTravel;
+
+  /// No description provided for @occRamadan.
+  ///
+  /// In en, this message translates to:
+  /// **'Ramadan'**
+  String get occRamadan;
+
+  /// No description provided for @occFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Family'**
+  String get occFamily;
+
+  /// No description provided for @occStory.
+  ///
+  /// In en, this message translates to:
+  /// **'Story'**
+  String get occStory;
+
+  /// No description provided for @newFeatures.
+  ///
+  /// In en, this message translates to:
+  /// **'New in this version'**
+  String get newFeatures;
+
+  /// No description provided for @featGradients.
+  ///
+  /// In en, this message translates to:
+  /// **'Gradient backgrounds'**
+  String get featGradients;
+
+  /// No description provided for @featFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo filters'**
+  String get featFilters;
+
+  /// No description provided for @featOccasions.
+  ///
+  /// In en, this message translates to:
+  /// **'Occasion designs'**
+  String get featOccasions;
+
+  /// No description provided for @featUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo and redo'**
+  String get featUndo;
+
+  /// No description provided for @featShapes.
+  ///
+  /// In en, this message translates to:
+  /// **'Social sizes'**
+  String get featShapes;
+
+  /// No description provided for @featSample.
+  ///
+  /// In en, this message translates to:
+  /// **'Try sample photos'**
+  String get featSample;
+
+  /// No description provided for @samplePhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Sample photos'**
+  String get samplePhotos;
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
+  /// No description provided for @redo.
+  ///
+  /// In en, this message translates to:
+  /// **'Redo'**
+  String get redo;
+
+  /// No description provided for @shuffle.
+  ///
+  /// In en, this message translates to:
+  /// **'Shuffle photos'**
+  String get shuffle;
+
+  /// No description provided for @gap.
+  ///
+  /// In en, this message translates to:
+  /// **'Spacing'**
+  String get gap;
+
+  /// No description provided for @corners.
+  ///
+  /// In en, this message translates to:
+  /// **'Corners'**
+  String get corners;
+
+  /// No description provided for @border.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo border'**
+  String get border;
+
+  /// No description provided for @gradients.
+  ///
+  /// In en, this message translates to:
+  /// **'Gradients'**
+  String get gradients;
+
+  /// No description provided for @solidColours.
+  ///
+  /// In en, this message translates to:
+  /// **'Solid colours'**
+  String get solidColours;
+
+  /// No description provided for @filters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get filters;
+
+  /// No description provided for @filterNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Original'**
+  String get filterNone;
+
+  /// No description provided for @filterWarm.
+  ///
+  /// In en, this message translates to:
+  /// **'Warm'**
+  String get filterWarm;
+
+  /// No description provided for @filterCool.
+  ///
+  /// In en, this message translates to:
+  /// **'Cool'**
+  String get filterCool;
+
+  /// No description provided for @filterMono.
+  ///
+  /// In en, this message translates to:
+  /// **'Black and white'**
+  String get filterMono;
+
+  /// No description provided for @filterSepia.
+  ///
+  /// In en, this message translates to:
+  /// **'Sepia'**
+  String get filterSepia;
+
+  /// No description provided for @filterVivid.
+  ///
+  /// In en, this message translates to:
+  /// **'Vivid'**
+  String get filterVivid;
+
+  /// No description provided for @filterSoft.
+  ///
+  /// In en, this message translates to:
+  /// **'Soft'**
+  String get filterSoft;
+
+  /// No description provided for @saturation.
+  ///
+  /// In en, this message translates to:
+  /// **'Colour strength'**
+  String get saturation;
+
+  /// No description provided for @captionShadow.
+  ///
+  /// In en, this message translates to:
+  /// **'Text shadow'**
+  String get captionShadow;
+
+  /// No description provided for @shapePost.
+  ///
+  /// In en, this message translates to:
+  /// **'Post'**
+  String get shapePost;
+
+  /// No description provided for @shapeTall2.
+  ///
+  /// In en, this message translates to:
+  /// **'Tall'**
+  String get shapeTall2;
+
+  /// No description provided for @shapeLandscape.
+  ///
+  /// In en, this message translates to:
+  /// **'Landscape'**
+  String get shapeLandscape;
+
+  /// No description provided for @socialSizes.
+  ///
+  /// In en, this message translates to:
+  /// **'Sizes for social apps'**
+  String get socialSizes;
+
+  /// No description provided for @layoutTooSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'This layout holds fewer photos than you added. Your photos stay as they are.'**
+  String get layoutTooSmall;
+
+  /// No description provided for @photosAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} photos added'**
+  String photosAdded(int count);
+
+  /// No description provided for @somePhotosFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} photos could not be opened and were skipped.'**
+  String somePhotosFailed(int count);
+
+  /// No description provided for @maxPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'You can add up to 9 photos.'**
+  String get maxPhotos;
+
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
+  /// No description provided for @shareRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get shareRecent;
+
+  /// No description provided for @welcomeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Collage Studio'**
+  String get welcomeTitle;
+
+  /// No description provided for @welcomeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick photos and the layout fits them by itself. Then add a caption, colours and stickers, and save at full quality. No account, no watermark.'**
+  String get welcomeBody;
+
+  /// No description provided for @welcomeStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start now'**
+  String get welcomeStart;
+
+  /// No description provided for @howItWorks.
+  ///
+  /// In en, this message translates to:
+  /// **'How it works'**
+  String get howItWorks;
+
+  /// No description provided for @contactEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Email support'**
+  String get contactEmail;
+
+  /// No description provided for @contactWhatsapp.
+  ///
+  /// In en, this message translates to:
+  /// **'WhatsApp support'**
+  String get contactWhatsapp;
+
+  /// No description provided for @swapAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Swap'**
+  String get swapAction;
+
+  /// No description provided for @replaceAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get replaceAction;
+
+  /// No description provided for @deleteAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deleteAction;
+
+  /// No description provided for @adjustAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust'**
+  String get adjustAction;
+
+  /// No description provided for @addMorePhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Add more photos'**
+  String get addMorePhotos;
+
+  /// No description provided for @allFrames.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get allFrames;
+
+  /// No description provided for @byCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos: {count}'**
+  String byCount(int count);
 }
 
 class _AppLocalizationsDelegate
@@ -1034,24 +1466,4 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
     'on GitHub with a reproducible sample app and the gen-l10n configuration '
     'that was used.',
   );
-
-  String get discountTitle;
-
-  String get discountSub;
-
-  String get rewardedTitle;
-
-  String get rewardedBody;
-
-  String get rewardedWatch;
-
-  String get rewardedDone;
-
-  String get rewardedFailed;
-
-  String get homeTab;
-
-  String get framesTab;
-
-  String get subscriptionNote;
 }
