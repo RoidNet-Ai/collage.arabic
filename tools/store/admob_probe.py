@@ -14,7 +14,7 @@ try:
 except Exception as e:
     print("ADMOB oauth failed:",type(e).__name__,str(e)[:200]); raise SystemExit(0)
 def call(method,path,body=None):
-    req=urllib.request.Request("https://admob.googleapis.com/v1"+path,
+    req=urllib.request.Request("https://admob.googleapis.com/v1beta"+path if method=="POST" else "https://admob.googleapis.com/v1"+path,
         data=json.dumps(body).encode() if body else None,method=method,
         headers={"Authorization":"Bearer "+tok,"Content-Type":"application/json"})
     try:
