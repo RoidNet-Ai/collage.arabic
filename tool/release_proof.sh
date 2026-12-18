@@ -26,8 +26,10 @@ adb shell settings put secure accessibility_enabled 1 || true
 adb uninstall "$PKG" >/dev/null 2>&1 || true
 adb install "$APK" || { echo "::error::install failed"; exit 1; }
 adb logcat -c || true
-adb shell am start -W -n "$PKG/.MainActivity" >/dev/null 2>&1 || true
-sleep 10; shot 01_home; see_text "collage"
+adb shell am start -W -n "$PKG/.MainActivity" || true
+sleep 10
+adb shell pidof "$PKG" || echo "NO PID for $PKG"
+adb logcat -d 2>/dev/null | grep -iE "fatal|exception|collage|adsinit|billing" | tail -40 || true shot 01_home; see_text "collage"
 tap_text "Start a collage" || tap_text "ابدأ"
 sleep 3; shot 02_frames; see_text "Frames"
 adb shell input keyevent KEYCODE_BACK; sleep 3
@@ -42,5 +44,5 @@ adb shell am start -W -n "$PKG/.MainActivity" >/dev/null 2>&1 || true
 sleep 5; shot 11_resumed
 echo "--- ads/billing log ---"
 adb logcat -d 2>/dev/null | grep -iE 'adsinit|billing|rewarded|banner|native' | tail -30 || true
-if adb logcat -d 2>/dev/null | grep -E "FATAL EXCEPTION|ANR in $PKG" >/dev/null; then echo "::error::FATAL/ANR"; FAIL=1; else echo "OK: no FATAL/ANR"; fi
+if adb logcat -d 2>/dev/null | grep -E "FATAL EXCEPTION|ANR in $PKG" >/dev/null; then echo "::error::FATAL/ANR"; adb logcat -d 2>/dev/null | grep -A 25 "FATAL EXCEPTION" | head -40; FAIL=1; else echo "OK: no FATAL/ANR"; fi
 exit $FAIL
