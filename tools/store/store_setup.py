@@ -107,13 +107,17 @@ def play():
 
     # Subscriptions (weekly/monthly/yearly + yearly discount).
     for suf, (period, _) in PERIODS.items():
-        pid = f"{PKG}.{suf}"
+        # Play subscription ids cap at 40 chars; the discount id is plain
+        # (matches the RevenueCat store identifier).
+        pid = suf if suf == "pro_yearly_discount" else f"{PKG}.{suf}"
         plan = suf[4:] if suf != "pro_yearly_discount" else "yearly-discount"
         r, cur = call("GET", f"{base}/subscriptions/{pid}")
         listings = [{"languageCode": "en-US", "title": NAMES[suf][0],
-                     "description": DESC[0], "benefits": [DESC[0]]},
+                     "description": DESC[0],
+                     "benefits": ["All Pro frames and fonts. No ads."]},
                     {"languageCode": "ar", "title": NAMES[suf][1],
-                     "description": DESC[1], "benefits": [DESC[1]]}]
+                     "description": DESC[1],
+                     "benefits": ["كل قوالب برو، بلا إعلانات"]}]
         base_plan = {
             "basePlanId": plan, "state": "ACTIVE",
             "autoRenewingBasePlanType": {"billingPeriodDuration": period,
@@ -182,7 +186,8 @@ def play():
     print("PLAY internal track", json.dumps(d)[:400])
     call("DELETE", f"{base}/edits/{eid}")
     for suf in PERIODS:
-        r, d = call("GET", f"{base}/subscriptions/{PKG}.{suf}")
+        pid = suf if suf == "pro_yearly_discount" else f"{PKG}.{suf}"
+        r, d = call("GET", f"{base}/subscriptions/{pid}")
         plans = [(b.get("basePlanId"), b.get("state"))
                  for b in d.get("basePlans", [])]
         print("PLAY sub", suf, plans)
@@ -248,7 +253,7 @@ def asc():
     decl_id = decl["data"]["id"]
     attrs = {k: "NONE" for k in (
         "alcoholTobaccoOrDrugUseOrReferences", "contests",
-        "datingAndRelationships", "gamblingSimulated", "gunsOrOtherWeapons",
+        "gamblingSimulated", "gunsOrOtherWeapons",
         "horrorOrFearThemes", "matureOrSuggestiveThemes",
         "medicalOrTreatmentInformation", "profanityOrCrudeHumor",
         "sexualContentGraphicAndNudity", "sexualContentOrNudity",
@@ -258,7 +263,8 @@ def asc():
         "advertising", "gambling", "lootBox", "parentalControls",
         "ageAssurance", "healthOrWellnessTopics", "messagingAndChat",
         "userGeneratedContent", "unrestrictedWebAccess", "sharedLocation",
-        "socialMedia", "socialMediaAgeRestricted")})
+        "socialMedia", "socialMediaAgeRestricted",
+        "datingAndRelationships")})
     call("PATCH", f"/v1/ageRatingDeclarations/{decl_id}", {"data": {
         "type": "ageRatingDeclarations", "id": decl_id,
         "attributes": attrs}})
