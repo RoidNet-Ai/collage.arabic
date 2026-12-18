@@ -8,6 +8,7 @@ import '../collage/export.dart';
 import '../collage/files.dart';
 import '../collage/templates.dart';
 import '../pro.dart';
+import '../review_prompt.dart';
 import '../ui_shared.dart';
 
 class DoneArgs {
@@ -38,6 +39,18 @@ class DonePage extends ConsumerStatefulWidget {
 
 class _DonePageState extends ConsumerState<DonePage> {
   bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Value moment: the collage is saved. Ask a few seconds in, only
+    // while this screen is still current (90-day interval, cap 3).
+    Future.delayed(const Duration(seconds: 4), () {
+      if (!mounted) return;
+      if (ModalRoute.of(context)?.isCurrent != true) return;
+      ReviewPrompt.maybeAskAfterSave();
+    });
+  }
 
   Future<void> _saveAgain() async {
     final l = context.l;

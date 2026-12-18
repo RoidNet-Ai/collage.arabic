@@ -120,4 +120,4 @@ jobs:
           VERSION=$(grep '^version:' pubspec.yaml | awk '{print $2}')
           SEND_PATH="collage.arabic-v${VERSION}.apk"
           cp build/app/outputs/flutter-apk/app-release.apk "$SEND_PATH"
-          python .github/scripts/send_to_telegram.py "$SEND_PATH" "🚀 collage.arabic v${VERSION} — إصلاح اختيار الصور: اختر 1-9 صور والقالب يتظبط عليها، بلا اختفاء أي صورة. جديد: تصاميم مناسبات، خلفيات متدرجة، فلاتر، إطارات وتباعد وزوايا، ظل نص، تراجع وإعادة، مقاسات سوشيال، صور جاهزة للتجربة، 42 قالبًا (24 مجانًا). جرّب اختيار 4 صور أولًا."
+          python .github/scripts/send_to_telegram.py "$SEND_PATH" "🚀 collage.arabic v${VERSION} — نسخة النشر: صور المتاجر مصححة (حتى 9 صور)، قوالب 42 كلها قابلة للإكمال، تخطيط لوحي حقيقي، طلب تقييم بعد الحفظ فقط. جرّب اختيار 4 صور ثم 9 واحفظ كولاجًا."

@@ -16,7 +16,7 @@ from google.auth.transport.requests import AuthorizedSession
 
 PKG = "com.roidnet.collage.arabic"
 MODE = sys.argv[1] if len(sys.argv) > 1 else "inspect"
-CODE = os.environ.get("VERSION_CODE", "4")
+CODE = os.environ.get("VERSION_CODE", "5")
 NAME = os.environ.get("VERSION_NAME", "1.1.0")
 info = json.loads(os.environ["GOOGLE_PLAY_SERVICE_ACCOUNT_JSON"])
 creds = service_account.Credentials.from_service_account_info(

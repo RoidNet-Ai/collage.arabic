@@ -4,6 +4,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../app_config.dart';
 import '../pro.dart';
+import '../review_prompt.dart';
 import '../ui_shared.dart';
 
 class SettingsPage extends ConsumerWidget {
@@ -99,7 +100,7 @@ class SettingsPage extends ConsumerWidget {
               StudioTile(
                 icon: Icons.star_outline,
                 title: l.rateApp,
-                onTap: () => openExternal(context, AppConfig.rateApp),
+                onTap: () => ReviewPrompt.rateFromSettings(),
               ),
               StudioTile(
                 icon: Icons.apps,
