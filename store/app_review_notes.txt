@@ -1,24 +1,37 @@
-Collage Studio (com.roidnet.collage.arabic) is a photo collage maker
-for Arabic and English speakers. No account or sign-in is needed, and no
-demo account exists: every feature is reachable directly in the app.
+Photo Collage Studio Grid (com.roidnet.collage.arabic) is a photo collage
+maker for Arabic and English speakers. The in-app name is Collage Studio.
+No account or sign-in is needed, and no demo account exists: every feature
+is reachable directly in the app.
 
-How to test: open the app, tap Start, pick a free frame, add photos from
-the library or camera, add an Arabic or English caption, then save. The
+How to test: open the app, tap Start now, tap Pick photos and start (or
+choose a frame first), add 1 to 9 photos from the library or camera, add an
+Arabic or English caption, then save. Picking photos auto-fits the layout
+to the photo count, so 4 picked photos all show in a 4-photo frame. The
 first save is complete, at full quality, with no watermark, for free.
-24 of 42 frames, 4 of 8 caption fonts, 10 background colours and 6 gradient backgrounds are free. Picking 1-9 photos auto-fits the layout to the photo count; occasion presets, filters, undo/redo and social sizes are included.
+24 of 42 frames, 4 of 8 caption fonts, 10 background colours and
+6 gradient backgrounds are free. Occasion presets, photo filters,
+undo/redo and social sizes are included.
 
 Paid content: Pro frames, fonts and colours are marked Pro. Tapping one
-opens the paywall. Products: pro_weekly, pro_monthly, pro_yearly
-(auto-renewable subscriptions), pro_lifetime (non-consumable), and the
-discount products pro_yearly_discount / pro_lifetime_discount shown when
-the first paywall is closed. Every product unlocks the same Pro tier:
-all 42 frames, all 8 fonts, all colours, and no ads. Purchases and
-restore use RevenueCat. A rewarded ad can open Pro frames for one
-collage only; it does not grant Pro.
+opens the paywall. Products, all unlocking the same Pro tier (all
+42 frames, all 8 fonts, all colours, no ads):
+- com.roidnet.collage.arabic.pro_weekly, auto-renewable, $1.99/week
+- com.roidnet.collage.arabic.pro_monthly, auto-renewable, $3.99/month
+- com.roidnet.collage.arabic.pro_yearly, auto-renewable, $19.99/year
+- com.roidnet.collage.arabic.pro_lifetime, non-consumable, $39.99
+- com.roidnet.collage.arabic.pro_yearly_discount, auto-renewable,
+  $14.99/year, shown when the first paywall is closed
+- com.roidnet.collage.arabic.pro_lifetime_discount, non-consumable,
+  $29.99, shown when the first paywall is closed
+Purchases and restore use RevenueCat. A rewarded ad can open Pro frames
+for one collage only; it does not grant Pro.
 
 External services: Google AdMob (banner, interstitial, app-open, native,
-rewarded) with UMP consent and App Tracking Transparency on iOS;
+rewarded) with UMP consent; on iOS ads are non-personalised, the app
+shows no App Tracking Transparency prompt and does not track the user.
 RevenueCat for purchases. Photos are processed only on the device; the
 app has no server and uploads nothing. The app works the same in every
 region, in Arabic and English. It is not affiliated with any other
-collage app, and all frames are drawn in code.
+collage app, and all frames are drawn in code. Contact: Arabic interface
+shows a WhatsApp button; English interface shows email support first
+(info@roidnet.com).

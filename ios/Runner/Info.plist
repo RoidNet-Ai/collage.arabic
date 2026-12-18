@@ -85,7 +85,5 @@
 	</array>
 	<key>GADApplicationIdentifier</key>
 	<string>$(ADMOB_APP_ID)</string>
-	<key>NSUserTrackingUsageDescription</key>
-	<string>Allow tracking so ads can be more relevant. You can say no and keep using the app.</string>
 </dict>
 </plist>

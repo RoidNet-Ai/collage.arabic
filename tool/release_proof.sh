@@ -60,6 +60,14 @@ adb shell input keyevent KEYCODE_BACK; sleep 4; shot 09_home_again; see_text "Pi
 # Rewarded entry visible on home scroll.
 for i in 1 2 3 4 5; do adb shell input swipe 540 1800 540 700 400; sleep 1; done
 shot 10_home_scroll; see_text "Watch a video"
+# Repeated launches on the exact release build (second-launch rule):
+# force-stop relaunch twice more, home must render, no FATAL.
+for i in 2 3; do
+  adb shell am force-stop "$PKG"; sleep 2
+  adb shell am start -W -n "$PKG/.MainActivity" >/dev/null 2>&1 || true
+  sleep 8; shot "14_launch${i}"; see_text "Pick photos"
+  adb shell pidof "$PKG" || { echo "::error::no pid on launch $i"; FAIL=1; }
+done
 # Settings.
 adb shell input swipe 540 700 540 1800 400; sleep 1
 dump_ui; if grep -qi "Settings" "$OUT/ui.xml"; then tap_text "Settings" || true; else adb shell input tap 900 2250; sleep 3; fi

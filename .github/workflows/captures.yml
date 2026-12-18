@@ -1,0 +1,23 @@
+name: Raw store captures (for Omar)
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  captures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: |
+          flutter pub get
+          flutter gen-l10n
+          flutter test --dart-define=CAPTURES=true test/store_captures_test.dart
+          find fastlane/screenshots -path '*/raw/*.png' | sort
+      - uses: actions/upload-artifact@v4
+        with:
+          name: raw-captures-current
+          path: fastlane/screenshots/*/raw/*.png

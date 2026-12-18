@@ -215,4 +215,59 @@ void main() {
       expect(title.contains('عربي'), isFalse, reason: f);
     }
   });
+
+  test('ready-made texts belong to this app only (2026-12-18 yds rule)', () {
+    final notes = File('store/app_review_notes.txt').readAsStringSync();
+    expect(notes.contains('Photo Collage Studio Grid'), isTrue);
+    for (final id in [
+      'pro_weekly', 'pro_monthly', 'pro_yearly', 'pro_lifetime',
+      'pro_yearly_discount', 'pro_lifetime_discount',
+    ]) {
+      expect(notes.contains('com.roidnet.collage.arabic.$id'), isTrue,
+          reason: 'review notes must name full product id $id');
+    }
+    final texts = [
+      notes,
+      File('fastlane/metadata/ios/en-US/description.txt').readAsStringSync(),
+      File('fastlane/metadata/ios/ar-SA/description.txt').readAsStringSync(),
+      File('fastlane/metadata/android/en-US/full_description.txt')
+          .readAsStringSync(),
+      File('fastlane/metadata/android/ar/full_description.txt')
+          .readAsStringSync(),
+      files.map(read).join('\n'),
+    ].join('\n').toLowerCase();
+    for (final foreign in [
+      'home cleaning', 'budget planner', 'walking plan', 'meal plan',
+      'nclex', 'asvab', 'ielts', 'security+', 'bedtime stories',
+      'islamic quiz', 'travel packing', 'arabic photo collage',
+      'دمج الصور بالعربي', '36 frames', '18 free',
+    ]) {
+      expect(texts.contains(foreign), isFalse,
+          reason: 'foreign app text found: $foreign');
+    }
+    for (final f in [
+      'fastlane/metadata/ios/en-US/description.txt',
+      'fastlane/metadata/ios/ar-SA/description.txt',
+    ]) {
+      final d = File(f).readAsStringSync();
+      expect(d.contains('(EULA)'), isTrue, reason: f);
+      expect(d.contains('app-terms.html'), isTrue, reason: f);
+      expect(d.contains('app-privacy.html'), isTrue, reason: f);
+    }
+    // iOS ads are non-personalised: no ATT text, no tracking manifest.
+    final plist = File('ios/Runner/Info.plist').readAsStringSync();
+    expect(plist.contains('NSUserTrackingUsageDescription'), isFalse);
+    final privacy =
+        File('ios/Runner/PrivacyInfo.xcprivacy').readAsStringSync();
+    expect(privacy.contains('NSPrivacyTrackingDomains'), isFalse);
+    expect(
+        privacy.contains(
+            '<key>NSPrivacyTracking</key>\n\t<false/>'),
+        isTrue);
+    final config = File('lib/app_config.dart').readAsStringSync();
+    expect(config.contains("appStoreId = '6849205419'"), isTrue);
+    final store = File('lib/upgrade/pro_store.dart').readAsStringSync();
+    expect(store.contains('Future<void> retry()'), isTrue,
+        reason: 'paywall Retry must re-run RevenueCat init');
+  });
 }

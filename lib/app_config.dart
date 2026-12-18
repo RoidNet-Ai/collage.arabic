@@ -90,7 +90,7 @@ abstract final class AppConfig {
   static const sampleCaptionEn = 'Sweet moments';
   static const sampleCaptionAr = 'لحظات حلوة';
 
-  static const appStoreId = '';
+  static const appStoreId = '6849205419';
 
   /// Where a rate prompt should land: the App Store on iOS once the record
   /// exists, and Google Play everywhere else.
