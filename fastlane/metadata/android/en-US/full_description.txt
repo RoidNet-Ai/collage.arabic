@@ -1,4 +1,4 @@
-🎨 Photo Collage Maker & Grid — frames, Arabic captions, full-quality saves
+🎨 Photo Collage Studio Grid — frames, Arabic captions, full-quality saves
 
 Build a photo collage in a minute: pick your photos, choose a frame, fit each picture, and save the collage at full quality. This photo collage maker is built for Arabic first, so captions shape correctly from right to left and the first photo lands in the top-right frame the way Arabic reads.
 
