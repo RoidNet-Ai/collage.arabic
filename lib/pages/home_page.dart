@@ -7,6 +7,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../ads/banner_ad_bar.dart';
+import '../ads/native_ad_card.dart';
+import '../ads/rewarded_ad.dart';
 import '../app_config.dart';
 import '../collage/export.dart';
 import '../collage/files.dart';
@@ -166,7 +168,10 @@ class HomePage extends ConsumerWidget {
                     onSend: (entry) => _sendRecent(context, entry),
                   ),
                   const SizedBox(height: 20),
+                  const _RewardedCard(),
+                  const SizedBox(height: 12),
                   const _ProTeaser(),
+                  const NativeAdCard(),
                 ],
               ),
             ),
@@ -452,6 +457,66 @@ class _ReuseCard extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+
+/// Rewarded entry, visible on home before any free limit: one video opens
+/// the Pro frames, fonts and colours for this collage. Hidden for Pro.
+class _RewardedCard extends ConsumerWidget {
+  const _RewardedCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final store = ref.watch(proProvider);
+    return ListenableBuilder(
+      listenable: store,
+      builder: (context, _) {
+        if (store.pro) return const SizedBox.shrink();
+        final l = context.l;
+        final theme = Theme.of(context);
+        return Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surfaceContainerHigh,
+            borderRadius: BorderRadius.circular(18),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(Icons.play_circle_outline, color: theme.colorScheme.primary),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(l.rewardedTitle, style: theme.textTheme.titleMedium),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                l.rewardedBody,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                  height: 1.45,
+                ),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: () async {
+                  final earned = await RewardedAds.show();
+                  if (context.mounted) {
+                    notice(context, earned ? l.rewardedDone : l.rewardedFailed);
+                  }
+                },
+                icon: const Icon(Icons.play_arrow),
+                label: Text(l.rewardedWatch),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

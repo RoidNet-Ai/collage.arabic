@@ -9,6 +9,7 @@ import 'collage/model.dart';
 import 'collage/templates.dart';
 import 'collage/files.dart';
 import 'l10n/app_localizations.dart';
+import 'ads/rewarded_ad.dart';
 import 'upgrade/pro_store.dart';
 
 final prefsProvider = Provider<SharedPreferencesAsync>(
@@ -83,6 +84,10 @@ class AppThemeMode extends Notifier<ThemeMode> {
 /// The store the whole app reads: one instance, so a purchase on the paywall
 /// is seen by every screen that holds content back.
 final proProvider = Provider<ProStore>((ref) => ProStore.instance);
+
+/// Paid content is open for Pro, or for this collage after a rewarded
+/// video. Ads still show for a rewarded unlock; only Pro removes them.
+bool effectivePro(ProStore store) => store.pro || RewardUnlock.active.value;
 
 /// Collages saved on this device, newest first.
 final recentsProvider =

@@ -60,6 +60,8 @@ class AdConfig {
         iosBannerUnitId,
         androidInterstitialUnitId,
         iosInterstitialUnitId,
+        androidRewardedUnitId,
+        iosRewardedUnitId,
         androidNativeUnitId,
         iosNativeUnitId,
         androidAppOpenUnitId,

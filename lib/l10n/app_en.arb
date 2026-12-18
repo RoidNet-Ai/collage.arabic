@@ -361,5 +361,14 @@
   "resetAdjust": "Reset the adjustments",
   "stickers": "Stickers",
   "reuseTitle": "Same frame, new photos",
-  "reuseBody": "One tap brings back your last frame, shape and caption."
+  "reuseBody": "One tap brings back your last frame, shape and caption.",
+  "discountTitle": "Wait, a special offer",
+  "discountSub": "A lower price for the same Pro. This offer shows once.",
+  "rewardedTitle": "Watch a video, use a Pro frame",
+  "rewardedBody": "One video opens all Pro frames, fonts and colours for this collage.",
+  "rewardedWatch": "Watch the video",
+  "rewardedDone": "Pro frames are open for this collage.",
+  "rewardedFailed": "The video is not ready yet. Try again in a moment.",
+  "homeTab": "Home",
+  "framesTab": "Frames"
 }

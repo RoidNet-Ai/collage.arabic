@@ -66,5 +66,15 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Choose photos to put in your collage. Photos stay on your device.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Take a photo to put in your collage.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Save your finished collage to your photos.</string>
+	<key>GADApplicationIdentifier</key>
+	<string>$(ADMOB_APP_ID)</string>
+	<key>NSUserTrackingUsageDescription</key>
+	<string>Allow tracking so ads can be more relevant. You can say no and keep using the app.</string>
 </dict>
 </plist>

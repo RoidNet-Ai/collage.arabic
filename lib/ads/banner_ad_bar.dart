@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../upgrade/pro_store.dart';
 import 'ad_config.dart';
 import 'ads_init.dart';
 
@@ -23,7 +24,8 @@ class _BannerAdBarState extends State<BannerAdBar> {
   bool _requested = false;
 
   Future<void> _load() async {
-    if (_requested || !mounted || kIsWeb) return;
+    if (_requested || !mounted || kIsWeb || !AdConfig.isConfigured) return;
+    if (ProStore.instance.pro) return;
     _requested = true;
     try {
       // A fixed 320x50 banner, not an anchored adaptive one. The adaptive size

@@ -510,4 +510,31 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get reuseBody => 'بلمسة واحدة: آخر قالب وشكل وتعليق، وتختار الصور.';
+
+  @override
+  String get discountTitle => 'انتظر، عرض خاص';
+
+  @override
+  String get discountSub => 'سعر أقل لنفس Pro. يظهر هذا العرض مرة واحدة.';
+
+  @override
+  String get rewardedTitle => 'شاهد فيديو واستخدم إطار Pro';
+
+  @override
+  String get rewardedBody => 'فيديو واحد يفتح كل إطارات Pro وخطوطها وألوانها لهذه الصورة.';
+
+  @override
+  String get rewardedWatch => 'شاهد الفيديو';
+
+  @override
+  String get rewardedDone => 'إطارات Pro مفتوحة لهذه الصورة.';
+
+  @override
+  String get rewardedFailed => 'الفيديو غير جاهز بعد. حاول بعد قليل.';
+
+  @override
+  String get homeTab => 'الرئيسية';
+
+  @override
+  String get framesTab => 'الإطارات';
 }

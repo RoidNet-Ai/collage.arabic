@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'ads/ads_init.dart';
 import 'ads/app_open_ad.dart';
 import 'ads/interstitial_ad.dart';
+import 'ads/rewarded_ad.dart';
 import 'collage/templates.dart';
 import 'l10n/app_localizations.dart';
 import 'pages/done_page.dart';
@@ -76,6 +77,7 @@ class _CollageAppState extends ConsumerState<CollageApp>
     AdsInit.whenReady().then((_) {
       InterstitialAds.preload();
       AppOpenAds.preload();
+      RewardedAds.preload();
     });
   }
 

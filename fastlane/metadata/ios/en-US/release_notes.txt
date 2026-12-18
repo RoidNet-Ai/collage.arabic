@@ -1,5 +1,2 @@
-Our First Release
-- 36 frames with Arabic captions, right-to-left photo order
-- Per-photo crop with drag and pinch
-- Save as JPG or PNG up to 4096 px, on the device
-- Arabic and English interface, light and dark
+New: 36 frames (18 free), Arabic and English captions with 8 fonts, and full-quality saving with no watermark.
+If you like the app, please rate it. Thank you!

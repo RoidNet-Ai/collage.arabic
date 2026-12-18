@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../ads/native_ad_card.dart';
+import '../ads/rewarded_ad.dart';
 import '../app_config.dart';
 import '../collage/template_thumb.dart';
 import '../collage/templates.dart';
@@ -52,7 +54,7 @@ class FramesPage extends ConsumerWidget {
                 ),
                 delegate: SliverChildBuilderDelegate((context, index) {
                   final template = Templates.all[index];
-                  final locked = template.pro && !store.pro;
+                  final locked = template.pro && !effectivePro(store);
                   final thumb = TemplateThumb(
                     template: template,
                     locked: locked,
@@ -91,6 +93,13 @@ class FramesPage extends ConsumerWidget {
                 }, childCount: Templates.all.length),
               ),
             ),
+            if (!store.pro)
+              const SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: AppConfig.pagePadding),
+                  child: NativeAdCard(),
+                ),
+              ),
             const SliverToBoxAdapter(child: SizedBox(height: 24)),
           ],
         ),
@@ -100,7 +109,7 @@ class FramesPage extends ConsumerWidget {
 
   Future<void> _locked(BuildContext context) async {
     final l = context.l;
-    final go = await showModalBottomSheet<bool>(
+    final go = await showModalBottomSheet<String>(
       context: context,
       showDragHandle: true,
       builder: (sheet) => Padding(
@@ -119,21 +128,33 @@ class FramesPage extends ConsumerWidget {
             ),
             const SizedBox(height: 18),
             FilledButton(
-              onPressed: () => Navigator.of(sheet).pop(true),
+              onPressed: () => Navigator.of(sheet).pop('pro'),
               child: Text(l.seePro),
             ),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              onPressed: () => Navigator.of(sheet).pop('rewarded'),
+              icon: const Icon(Icons.play_circle_outline),
+              label: Text(l.rewardedWatch),
+            ),
             TextButton(
-              onPressed: () => Navigator.of(sheet).pop(false),
+              onPressed: () => Navigator.of(sheet).pop('later'),
               child: Text(l.notNow),
             ),
           ],
         ),
       ),
     );
-    if (go == true && context.mounted) {
+    if (!context.mounted) return;
+    if (go == 'pro') {
       await Navigator.of(context).push(
         MaterialPageRoute<void>(builder: (_) => const ProPage()),
       );
+    } else if (go == 'rewarded') {
+      final earned = await RewardedAds.show();
+      if (context.mounted) {
+        notice(context, earned ? l.rewardedDone : l.rewardedFailed);
+      }
     }
   }
 }

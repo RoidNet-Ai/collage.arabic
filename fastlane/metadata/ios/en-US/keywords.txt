@@ -1,1 +1,1 @@
-collagemaker,photogrid,picturelayout,montage,دمج,الصور,كولاج,تجميع,إطار,تعليق,خطوط,قص
+collagemaker,photogrid,picturelayout,montage,frames,caption,fonts,grid,album,card,greeting,memory
