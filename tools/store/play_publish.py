@@ -144,7 +144,7 @@ if aab and os.path.exists(aab):
     print("PLAY upload AAB ->", r.status_code, "" if r.ok else r.text[:400])
     if r.ok:
         print("PLAY AAB versionCode", r.json().get("versionCode"))
-    elif "already" not in r.text.lower():
+    elif "already" not in r.text.lower() and "version code" not in r.text.lower():
         FAIL.append("aab upload")
 notes = [{"language": lang,
           "text": read(f"fastlane/metadata/android/{folder}/changelogs/default.txt")[:500]}
@@ -156,10 +156,21 @@ call("PUT", f"{B}/edits/{eid}/tracks/production", json={
     "releases": [{"name": NAME, "status": "draft",
                   "versionCodes": [str(CODE)], "releaseNotes": notes}]})
 call("POST", f"{B}/edits/{eid}:validate", json={})
-send = "false" if MODE == "submit" else "true"
-r, d = call("POST", f"{B}/edits/{eid}:commit",
-            params={"changesNotSentForReview": send})
-print("PLAY commit mode", MODE, "changesNotSentForReview", send, r.status_code)
+if MODE == "draft":
+    # First-release app: Play rejects changesNotSentForReview ("Changes
+    # are sent for review automatically", run 50346928380), so a plain
+    # commit would send incomplete changes. Validate-only draft: delete
+    # the edit, send nothing.
+    call("DELETE", f"{B}/edits/{eid}")
+    print("PLAY draft validated, edit deleted, nothing sent for review")
+else:
+    r, d = call("POST", f"{B}/edits/{eid}:commit",
+                params={"changesNotSentForReview": "false"})
+    print("PLAY commit submit changesNotSentForReview=false", r.status_code)
+    if r.status_code == 400 and "must not be set" in json.dumps(d):
+        FAIL.remove(f"POST {B}/edits/{eid}:commit 400")
+        r, d = call("POST", f"{B}/edits/{eid}:commit", json={})
+        print("PLAY commit plain (auto-send app)", r.status_code)
 
 # Independent read-back in a fresh edit.
 r, edit = call("POST", f"{B}/edits", json={})
