@@ -124,6 +124,8 @@ def play():
                                  "newSubscriberAvailability": True,
                                  "price": money(PRICES[suf])}],
             "otherRegionsConfig": {"usdPrice": money(PRICES[suf]),
+                                   "eurPrice": {**money(PRICES[suf]),
+                                                "currencyCode": "EUR"},
                                    "newSubscriberAvailability": True}}
         body = {"packageName": PKG, "productId": pid,
                 "listings": listings, "basePlans": [base_plan]}
@@ -155,6 +157,8 @@ def play():
                         "regionCode": "US", "price": money(PRICES[suf]),
                         "availability": "AVAILABLE"}],
                     "newRegionsConfig": {"usdPrice": money(PRICES[suf]),
+                                         "eurPrice": {**money(PRICES[suf]),
+                                                      "currencyCode": "EUR"},
                                          "availability": "AVAILABLE"}}]}
         call("POST", f"{base}/oneTimeProducts:batchUpdate", json={
             "requests": [{"oneTimeProduct": body,
@@ -242,17 +246,19 @@ def asc():
     # beyond user's own export, no gambling/contests).
     _, decl = call("GET", f"/v1/appInfos/{info_id}/ageRatingDeclaration")
     decl_id = decl["data"]["id"]
-    cur_attrs = decl["data"].get("attributes", {})
-    print("ASC age rating current", cur_attrs)
-    attrs = {}
-    for k, v in cur_attrs.items():
-        if isinstance(v, bool):
-            attrs[k] = False
-        elif isinstance(v, str):
-            attrs[k] = "NONE"
-        elif isinstance(v, (int, float)):
-            attrs[k] = 0
-    attrs["gunsOrOtherWeapons"] = "NONE"
+    attrs = {k: "NONE" for k in (
+        "alcoholTobaccoOrDrugUseOrReferences", "contests",
+        "datingAndRelationships", "gamblingSimulated", "gunsOrOtherWeapons",
+        "horrorOrFearThemes", "matureOrSuggestiveThemes",
+        "medicalOrTreatmentInformation", "profanityOrCrudeHumor",
+        "sexualContentGraphicAndNudity", "sexualContentOrNudity",
+        "violenceCartoonOrFantasy", "violenceRealistic",
+        "violenceRealisticProlongedGraphicOrSadistic")}
+    attrs.update({k: False for k in (
+        "advertising", "gambling", "lootBox", "parentalControls",
+        "ageAssurance", "healthOrWellnessTopics", "messagingAndChat",
+        "userGeneratedContent", "unrestrictedWebAccess", "sharedLocation",
+        "socialMedia", "socialMediaAgeRestricted")})
     call("PATCH", f"/v1/ageRatingDeclarations/{decl_id}", {"data": {
         "type": "ageRatingDeclarations", "id": decl_id,
         "attributes": attrs}})
@@ -292,9 +298,19 @@ def asc():
                  "privacyPolicyUrl": "https://roidnet.com/links/app-privacy.html"}
         if locale in by_locale:
             lid = by_locale[locale]["id"]
-            call("PATCH", f"/v1/appInfoLocalizations/{lid}", {"data": {
-                "type": "appInfoLocalizations", "id": lid,
-                "attributes": attrs}})
+            names = [attrs["name"]]
+            if locale == "en-US":
+                names += ["Collage Studio - Photo Grid Maker",
+                          "Photo Collage Studio Grid",
+                          "Collage Studio Photo Maker"]
+            for candidate in names:
+                attrs["name"] = candidate
+                status, _ = call("PATCH", f"/v1/appInfoLocalizations/{lid}",
+                                 {"data": {"type": "appInfoLocalizations",
+                                           "id": lid, "attributes": attrs}})
+                print("ASC name try", candidate, status)
+                if status < 300:
+                    break
         else:
             call("POST", "/v1/appInfoLocalizations", {"data": {
                 "type": "appInfoLocalizations",
@@ -311,8 +327,7 @@ def asc():
                      "keywords": read(f"{m}/keywords.txt")[:100],
                      "promotionalText": read(f"{m}/promotional_text.txt")[:170],
                      "supportUrl": "https://roidnet.com",
-                     "marketingUrl": "https://roidnet.com",
-                     "whatsNew": read(f"{m}/release_notes.txt")}
+                     "marketingUrl": "https://roidnet.com"}
             if locale in by_locale:
                 lid = by_locale[locale]["id"]
                 call("PATCH", f"/v1/appStoreVersionLocalizations/{lid}",
@@ -471,12 +486,16 @@ def asc():
                                "description": desc},
                 "relationships": {"inAppPurchaseV2": {"data": {
                     "type": "inAppPurchases", "id": iid}}}}})
-        _, points = call(
-            "GET", f"/v2/inAppPurchases/{iid}/pricePoints"
-                   "?filter[territory]=USA&limit=200", quiet=True)
-        point = next((p for p in points.get("data", [])
-                      if p["attributes"].get("customerPrice") == PRICES[suf]),
-                     None)
+        point, url = None, (f"/v2/inAppPurchases/{iid}/pricePoints"
+                            "?filter[territory]=USA&limit=200")
+        points = {"data": []}
+        while url and not point:
+            _, points = call("GET", url, quiet=True)
+            point = next((p for p in points.get("data", [])
+                          if p["attributes"].get("customerPrice")
+                          == PRICES[suf]), None)
+            nxt = (points.get("links") or {}).get("next")
+            url = nxt.replace(api, "") if nxt else None
         if point:
             call("POST", "/v1/inAppPurchasePriceSchedules", {"data": {
                 "type": "inAppPurchasePriceSchedules",
