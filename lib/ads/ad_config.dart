@@ -15,16 +15,26 @@ class AdConfig {
   static const String androidAppId = 'ca-app-pub-1953373847953177~7376905361';
   static const String iosAppId = 'ca-app-pub-1953373847953177~7823270109';
 
-  static const String androidBannerUnitId = 'ca-app-pub-1953373847953177/2161071857';
-  static const String iosBannerUnitId = 'ca-app-pub-1953373847953177/4342035143';
-  static const String androidInterstitialUnitId = 'ca-app-pub-1953373847953177/1666247832';
-  static const String iosInterstitialUnitId = 'ca-app-pub-1953373847953177/9482681187';
-  static const String androidRewardedUnitId = 'ca-app-pub-1953373847953177/5388678452';
-  static const String iosRewardedUnitId = 'ca-app-pub-1953373847953177/3884025090';
-  static const String androidNativeUnitId = 'ca-app-pub-1953373847953177/9353166163';
-  static const String iosNativeUnitId = 'ca-app-pub-1953373847953177/5543436171';
-  static const String androidAppOpenUnitId = 'ca-app-pub-1953373847953177/8673317341';
-  static const String iosAppOpenUnitId = 'ca-app-pub-1953373847953177/5664010623';
+  static const String androidBannerUnitId =
+      'ca-app-pub-1953373847953177/2161071857';
+  static const String iosBannerUnitId =
+      'ca-app-pub-1953373847953177/4342035143';
+  static const String androidInterstitialUnitId =
+      'ca-app-pub-1953373847953177/1666247832';
+  static const String iosInterstitialUnitId =
+      'ca-app-pub-1953373847953177/9482681187';
+  static const String androidRewardedUnitId =
+      'ca-app-pub-1953373847953177/5388678452';
+  static const String iosRewardedUnitId =
+      'ca-app-pub-1953373847953177/3884025090';
+  static const String androidNativeUnitId =
+      'ca-app-pub-1953373847953177/9353166163';
+  static const String iosNativeUnitId =
+      'ca-app-pub-1953373847953177/5543436171';
+  static const String androidAppOpenUnitId =
+      'ca-app-pub-1953373847953177/8673317341';
+  static const String iosAppOpenUnitId =
+      'ca-app-pub-1953373847953177/5664010623';
 
   /// Ads are non-personalised on iOS, always: no tracking permission is
   /// asked for and no advertising identifier is used, so the app needs no
@@ -47,7 +57,8 @@ class AdConfig {
       isIos ? iosAppOpenUnitId : androidAppOpenUnitId;
 
   /// Capture builds run with ads off: a store screenshot may not carry an ad.
-  static const bool captureMode = bool.fromEnvironment('CAPTURE_MODE');
+  static const bool captureMode =
+      bool.fromEnvironment('CAPTURE_MODE') && !kReleaseMode;
 
   /// True only when every identifier this app uses is a real one.
   static bool get isConfigured =>
