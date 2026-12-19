@@ -27,7 +27,7 @@ class _NativeAdCardState extends State<NativeAdCard> {
     try {
       final ad = NativeAd(
         adUnitId: AdConfig.nativeUnitId,
-        request: AdRequest(nonPersonalizedAds: AdConfig.nonPersonalized),
+        request: AdRequest(nonPersonalizedAds: true),
         // Own factory (Android ListTileNativeAdFactory / iOS
         // ListTileNativeAdFactory): the main asset renders in a real
         // MediaView, never a template ImageView.

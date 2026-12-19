@@ -26,7 +26,7 @@ abstract final class RewardedAds {
       await AdsInit.whenReady();
       await RewardedAd.load(
         adUnitId: AdConfig.rewardedUnitId,
-        request: AdRequest(nonPersonalizedAds: AdConfig.nonPersonalized),
+        request: AdRequest(nonPersonalizedAds: true),
         rewardedAdLoadCallback: RewardedAdLoadCallback(
           onAdLoaded: (ad) {
             _ad = ad;

@@ -38,7 +38,7 @@ class InterstitialAds {
     try {
       await InterstitialAd.load(
         adUnitId: AdConfig.interstitialUnitId,
-        request: AdRequest(nonPersonalizedAds: AdConfig.nonPersonalized),
+        request: AdRequest(nonPersonalizedAds: true),
         adLoadCallback: InterstitialAdLoadCallback(
           onAdLoaded: (ad) {
             _preloaded = ad;
@@ -100,7 +100,7 @@ class InterstitialAds {
       try {
         await InterstitialAd.load(
           adUnitId: AdConfig.interstitialUnitId,
-          request: AdRequest(nonPersonalizedAds: AdConfig.nonPersonalized),
+          request: AdRequest(nonPersonalizedAds: true),
           adLoadCallback: InterstitialAdLoadCallback(
             onAdLoaded: (ad) {
               debugPrint('${AdsInit.logTag}: interstitial loaded');
