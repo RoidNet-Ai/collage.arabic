@@ -22,7 +22,7 @@ on:
       build_number:
         description: 'CFBundleVersion (build number)'
         required: false
-        default: '5'
+        default: '6'
 
 permissions:
   contents: read
@@ -264,6 +264,47 @@ jobs:
           test "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$APP/Info.plist")" = "$BUILD_NUMBER"
           test "$(/usr/libexec/PlistBuddy -c 'Print :GADApplicationIdentifier' "$APP/Info.plist")" = "ca-app-pub-1953373847953177~7823270109"
           codesign -dv "$APP" 2>&1 | grep -E 'Authority|TeamIdentifier|Identifier' || true
+          python3 - "$APP" <<'PY'
+          import os, plistlib, sys
+          app = sys.argv[1]
+          # No tracking usage description in the shipped Info.plist or any
+          # localized InfoPlist.strings inside the .app.
+          checked = []
+          for root, _dirs, files in os.walk(app):
+              for name in files:
+                  if name in ("Info.plist", "InfoPlist.strings"):
+                      path = os.path.join(root, name)
+                      try:
+                          with open(path, "rb") as fh:
+                              data = plistlib.load(fh)
+                      except Exception:
+                          data = {}
+                      assert "NSUserTrackingUsageDescription" not in data, path
+                      checked.append(os.path.relpath(path, app))
+          assert checked, "no Info.plist found in IPA"
+          print("IPA tracking usage description: absent in", checked)
+          with open(os.path.join(app, "PrivacyInfo.xcprivacy"), "rb") as fh:
+              manifest = plistlib.load(fh)
+          assert manifest.get("NSPrivacyTracking") is False, manifest.get("NSPrivacyTracking")
+          assert not manifest.get("NSPrivacyTrackingDomains")
+          types = manifest.get("NSPrivacyCollectedDataTypes") or []
+          names = sorted(t["NSPrivacyCollectedDataType"] for t in types)
+          expected = sorted([
+              "NSPrivacyCollectedDataTypeDeviceID",
+              "NSPrivacyCollectedDataTypeAdvertisingData",
+              "NSPrivacyCollectedDataTypeProductInteraction",
+              "NSPrivacyCollectedDataTypeCoarseLocation",
+              "NSPrivacyCollectedDataTypePerformanceData",
+              "NSPrivacyCollectedDataTypeCrashData",
+              "NSPrivacyCollectedDataTypeOtherDiagnosticData",
+              "NSPrivacyCollectedDataTypeUserID",
+              "NSPrivacyCollectedDataTypePurchaseHistory",
+          ])
+          assert names == expected, names
+          assert all(t.get("NSPrivacyCollectedDataTypeLinked") is False for t in types)
+          assert all(t.get("NSPrivacyCollectedDataTypeTracking") is False for t in types)
+          print("IPA PrivacyInfo: NSPrivacyTracking=false, 9 types, all Not Linked, Tracking No")
+          PY
           COUNT=$(strings "$APP/Frameworks/App.framework/App" | grep -c 'appl_' || true)
           echo "appl_ occurrences in App binary: $COUNT"
           test "$COUNT" -ge 1 || { echo "::error::RevenueCat iOS key not in binary"; exit 1; }

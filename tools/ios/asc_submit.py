@@ -91,13 +91,13 @@ for iap in getall(f'/v1/apps/{app}/inAppPurchasesV2'):
     print('IAP', pid, iap['attributes'].get('state'))
     for iv in getall(f"/v2/inAppPurchases/{iap['id']}/versions"):
         print(' IAPVERSION', iv['id'], iv['attributes'])
-        if iv['attributes'].get('state') in ('READY_TO_SUBMIT', 'PREPARE_FOR_SUBMISSION'):
+        if iv['attributes'].get('state') in ('READY_TO_SUBMIT', 'PREPARE_FOR_SUBMISSION', 'READY_FOR_REVIEW'):
             items.append(('inAppPurchaseVersion', 'inAppPurchaseVersions',
                           iv['id'], pid))
 for g in getall(f'/v1/apps/{app}/subscriptionGroups'):
     for gv in getall(f"/v1/subscriptionGroups/{g['id']}/versions"):
         print('GROUPVERSION', gv['id'], gv['attributes'])
-        if gv['attributes'].get('state') in ('READY_TO_SUBMIT', 'PREPARE_FOR_SUBMISSION'):
+        if gv['attributes'].get('state') in ('READY_TO_SUBMIT', 'PREPARE_FOR_SUBMISSION', 'READY_FOR_REVIEW'):
             items.append(('subscriptionGroupVersion',
                           'subscriptionGroupVersions', gv['id'], 'group'))
     for sub in getall(f"/v1/subscriptionGroups/{g['id']}/subscriptions"):
@@ -106,9 +106,21 @@ for g in getall(f'/v1/apps/{app}/subscriptionGroups'):
         print('SUB', pid, sub['attributes'].get('state'))
         for sv in getall(f"/v1/subscriptions/{sub['id']}/versions"):
             print(' SUBVERSION', sv['id'], sv['attributes'])
-            if sv['attributes'].get('state') in ('READY_TO_SUBMIT', 'PREPARE_FOR_SUBMISSION'):
+            if sv['attributes'].get('state') in ('READY_TO_SUBMIT', 'PREPARE_FOR_SUBMISSION', 'READY_FOR_REVIEW'):
                 items.append(('subscriptionVersion', 'subscriptionVersions',
                               sv['id'], pid))
+va = ver['attributes']
+print('VERSION_DETAIL', va.get('versionString'), va.get('appStoreState'),
+      'releaseType=', va.get('releaseType'), 'copyright=', va.get('copyright'))
+st, rd = call('GET', f"/v1/appStoreVersions/{ver['id']}/appStoreReviewDetail")
+rda = ((rd.get('data') or {}).get('attributes') or {})
+print('REVIEW_DETAIL', st, 'notes_len=', len(rda.get('notes') or ''),
+      'contactEmail=', rda.get('contactEmail'),
+      'contactPhone_set=', bool(rda.get('contactPhone')))
+terr = getall(f'/v2/appAvailabilities/{app}/territoryAvailabilities',
+              **{'limit': 200})
+avail = [t for t in terr if t['attributes'].get('available')]
+print('AVAILABILITY territories=', len(terr), 'available=', len(avail))
 print('ITEMS', [(i[0], i[3]) for i in items])
 subs = getall(f'/v1/apps/{app}/reviewSubmissions',
               **{'filter[platform]': 'IOS', 'limit': 20})

@@ -5,7 +5,17 @@ on:
       run_id:
         description: 'iOS build run id (blank: latest successful)'
         required: false
+      build_number:
+        description: 'CFBundleVersion to upload/attach'
+        required: false
+        default: '6'
       skip_build:
+        type: boolean
+        default: false
+      skip_metadata:
+        type: boolean
+        default: false
+      skip_screenshots:
         type: boolean
         default: false
       dry_run:
@@ -52,12 +62,15 @@ jobs:
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
+          EXTRA=""
+          if [ "${{ inputs.skip_metadata }}" = "true" ]; then EXTRA="$EXTRA --skip-metadata"; fi
+          if [ "${{ inputs.skip_screenshots }}" = "true" ]; then EXTRA="$EXTRA --skip-screenshots"; fi
           if [ "${{ inputs.dry_run }}" = "true" ]; then
-            python3 tools/ios/asc_publish.py --skip-build --dry-run --short-version 1.1.0 --build-number 5
+            python3 tools/ios/asc_publish.py --skip-build --dry-run --short-version 1.1.0 --build-number "${{ inputs.build_number }}" $EXTRA
           elif [ "${{ inputs.skip_build }}" = "true" ]; then
-            python3 tools/ios/asc_publish.py --skip-build --short-version 1.1.0 --build-number 5
+            python3 tools/ios/asc_publish.py --skip-build --short-version 1.1.0 --build-number "${{ inputs.build_number }}" $EXTRA
           else
             IPA=$(ls build/ios/ipa/*.ipa | head -1)
             test -n "$IPA" || { echo "no .ipa"; exit 1; }
-            python3 tools/ios/asc_publish.py --ipa "$IPA" --short-version 1.1.0 --build-number 5
+            python3 tools/ios/asc_publish.py --ipa "$IPA" --short-version 1.1.0 --build-number "${{ inputs.build_number }}" $EXTRA
           fi
