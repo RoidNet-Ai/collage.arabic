@@ -265,13 +265,18 @@ for rel, typ, rid, label in items:
     if rid in existing:
         print('ADD ITEM (already)', rel, label)
         continue
-    st, _ = call('POST', '/v1/reviewSubmissionItems', {'data': {
+    st, d = call('POST', '/v1/reviewSubmissionItems', {'data': {
         'type': 'reviewSubmissionItems',
         'relationships': {
             'reviewSubmission': {'data': {'type': 'reviewSubmissions', 'id': rs_id}},
             rel: {'data': {'type': typ, 'id': rid}}}}})
     print('ADD ITEM', rel, label, st)
-    failed += 1 if st >= 300 else 0
+    # Already in this submission is the desired end state, not a failure:
+    # the items list does not always echo relationships back.
+    already = st == 409 and 'already added to this reviewSubmission' in json.dumps(d)
+    if already:
+        print('ADD ITEM (already in submission)', rel, label)
+    failed += 1 if st >= 300 and not already else 0
 st, d = call('PATCH', f'/v1/reviewSubmissions/{rs_id}', {'data': {
     'type': 'reviewSubmissions', 'id': rs_id,
     'attributes': {'submitted': True}}})
