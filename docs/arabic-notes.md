@@ -19,15 +19,17 @@ border" is إطار الصور - so the tab bar named the app's central object w
 word for a border, while every screen behind it said القالب. The tab and the
 three Pro strings say قالب / قوالب now; إطار is left for the border alone.
 
-## Open item, not changed
+## The central noun: كولاج, decided
 
-"Collage" itself is named three ways: دمج in the start and new-collage lines
-(ابدأ دمج الصور, دمج جديد), تصميم in Recent and the editor title (أحدث
-التصاميم, تصميمك), and الصورة المدموجة in the save and discard dialogs. It is
-the app's central noun and it should have one name. It was left alone because
-all three read naturally in their own sentence and choosing one is a product
-decision, not a correction - but a reader who saves a الصورة المدموجة and then
-looks for it under أحدث التصاميم is being asked to guess.
+"Collage" was named three ways - دمج in the start lines, تصميم in Recent and the
+editor title, الصورة المدموجة in the save and discard dialogs. It has one name
+now: كولاج for the object everywhere (hero, start, Recent, editor title, save,
+save error, saved, discard, new, and the two rewarded strings). دمج is kept for
+the act of merging - aboutBody's "استوديو لدمج الصور" - and for nothing else.
+
+The transliteration is deliberate: it is the word people search for, and unlike
+إطار or قالب it cannot be confused with a border or a template. القالب is the
+template, إطار is the photo border, and neither means a collage.
 
 ## How the audit was done, and what it did not do
 

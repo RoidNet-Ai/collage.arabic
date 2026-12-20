@@ -15,13 +15,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tagline => 'قوالب وخطوط عربية وحفظ بجودة أصلية. كل شيء على هاتفك.';
 
   @override
-  String get heroTitle => 'دمج صورك في دقيقة';
+  String get heroTitle => 'كولاج في دقيقة';
 
   @override
   String get heroBody => 'اختر صورك، واختر القالب، واضبط كل صورة، ثم احفظ.';
 
   @override
-  String get startCollage => 'ابدأ دمج الصور';
+  String get startCollage => 'ابدأ كولاج';
 
   @override
   String get templatesTitle => 'القوالب';
@@ -43,11 +43,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get recent => 'أحدث التصاميم';
+  String get recent => 'أحدث الكولاجات';
 
   @override
   String get recentEmpty =>
-      'التصاميم التي تحفظها تظهر هنا، جاهزة للإرسال مرة أخرى.';
+      'الكولاجات التي تحفظها تظهر هنا، جاهزة للإرسال مرة أخرى.';
 
   @override
   String get howTitle => 'كيف يعمل التطبيق';
@@ -143,7 +143,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get export => 'حفظ';
 
   @override
-  String get exportTitle => 'حفظ الصورة المدموجة';
+  String get exportTitle => 'حفظ الكولاج';
 
   @override
   String get formatLabel => 'الصيغة';
@@ -164,16 +164,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get saved => 'تم الحفظ على جهازك.';
 
   @override
-  String get exportError => 'تعذر حفظ الصورة المدموجة. حاول مرة أخرى.';
+  String get exportError => 'تعذر حفظ الكولاج. حاول مرة أخرى.';
 
   @override
-  String get savedTitle => 'تم حفظ صورتك المدموجة';
+  String get savedTitle => 'تم حفظ كولاجك';
 
   @override
   String get savedBody => 'تجده في المعرض، وفي أحدث التصاميم داخل التطبيق.';
 
   @override
-  String get newCollage => 'دمج جديد';
+  String get newCollage => 'كولاج جديد';
 
   @override
   String get shareError => 'تعذر الإرسال. حاول مرة أخرى.';
@@ -224,7 +224,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get discardTitle => 'الخروج بلا حفظ؟';
 
   @override
-  String get discardBody => 'لم تُحفظ الصورة المدموجة بعد.';
+  String get discardBody => 'لم يُحفظ الكولاج بعد.';
 
   @override
   String get discard => 'خروج';
@@ -412,7 +412,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tapToSelect => 'اضغط على صورة لتعديلها.';
 
   @override
-  String get editorTitle => 'تصميمك';
+  String get editorTitle => 'كولاجك';
 
   @override
   String get fillAll => 'املأ جميع القوالب';
@@ -522,13 +522,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get rewardedBody =>
-      'فيديو واحد يفتح كل قوالب Pro وخطوطها وألوانها لهذه الصورة.';
+      'فيديو واحد يفتح كل قوالب Pro وخطوطها وألوانها لهذا الكولاج.';
 
   @override
   String get rewardedWatch => 'شاهد الفيديو';
 
   @override
-  String get rewardedDone => 'قوالب Pro مفتوحة لهذه الصورة.';
+  String get rewardedDone => 'قوالب Pro مفتوحة لهذا الكولاج.';
 
   @override
   String get rewardedFailed => 'الفيديو غير جاهز بعد. حاول بعد قليل.';
