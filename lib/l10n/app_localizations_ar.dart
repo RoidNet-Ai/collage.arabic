@@ -518,17 +518,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get discountSub => 'سعر أقل لنفس Pro. يظهر هذا العرض مرة واحدة.';
 
   @override
-  String get rewardedTitle => 'شاهد فيديو واستخدم إطار Pro';
+  String get rewardedTitle => 'شاهد فيديو واستخدم قالب Pro';
 
   @override
   String get rewardedBody =>
-      'فيديو واحد يفتح كل إطارات Pro وخطوطها وألوانها لهذه الصورة.';
+      'فيديو واحد يفتح كل قوالب Pro وخطوطها وألوانها لهذه الصورة.';
 
   @override
   String get rewardedWatch => 'شاهد الفيديو';
 
   @override
-  String get rewardedDone => 'إطارات Pro مفتوحة لهذه الصورة.';
+  String get rewardedDone => 'قوالب Pro مفتوحة لهذه الصورة.';
 
   @override
   String get rewardedFailed => 'الفيديو غير جاهز بعد. حاول بعد قليل.';
@@ -537,7 +537,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get homeTab => 'الرئيسية';
 
   @override
-  String get framesTab => 'الإطارات';
+  String get framesTab => 'القوالب';
 
   @override
   String get subscriptionNote =>
@@ -548,7 +548,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pickPhotosHint =>
-      'اختر من 1 إلى 9 صور، والقالب يتظبط على عدد صورك بنفسه.';
+      'اختر من 1 إلى 9 صور، والقالب يضبط نفسه على عدد صورك.';
 
   @override
   String get chooseFrame => 'اختر قالبًا أولًا';
@@ -721,7 +721,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get welcomeBody =>
-      'اختر صورك وسيتظبط القالب على عددها بنفسه. ثم أضف تعليقًا وألوانًا وملصقات، واحفظ بجودة أصلية. بلا حساب وبلا علامة مائية.';
+      'اختر صورك وسيضبط القالب نفسه على عددها. ثم أضف تعليقًا وألوانًا وملصقات، واحفظ بجودة أصلية. بلا حساب وبلا علامة مائية.';
 
   @override
   String get welcomeStart => 'ابدأ الآن';
