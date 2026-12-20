@@ -9,6 +9,7 @@ on:
     branches: [main]
     paths:
       - "lib/**"
+      - "ios/**"
       - "test/**"
       - "pubspec.yaml"
       - "pubspec.lock"
@@ -17,6 +18,7 @@ on:
   pull_request:
     paths:
       - "lib/**"
+      - "ios/**"
       - "test/**"
       - "pubspec.yaml"
       - "pubspec.lock"
