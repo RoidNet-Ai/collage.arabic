@@ -49,3 +49,39 @@ of 85. `flutter gen-l10n` regenerated `app_localizations_ar.dart` and changed
 only the six strings above. `app_localizations.dart` (the generated base class)
 was left as committed: the newer SDK rewrites its delegate imports, which is
 toolchain drift and not this change.
+
+## Third read, 21 December 2026 (a third reader, full ARB, gates run)
+
+222 keys in en and 222 in ar, all read again by key. The Arabic outside the ARB
+(`lib/collage/templates.dart` frame names, `lib/app_config.dart` app name) was
+read again too.
+
+Strings changed: 3, all Arabic.
+
+- wrong name, and it is the same one the earlier pass retired: `savedBody` said
+  تجده في المعرض، وفي أحدث التصاميم داخل التطبيق. "Recent" is أحدث الكولاجات in
+  `recent`, and تصميم is one of the three names this app gave up for كولاج. One
+  string kept the old name. Now أحدث الكولاجات.
+- grammar: `swapPhoto` said استبدال مع قالب آخر and `swapHint` said القالب الذي
+  تريد الاستبدال معه. استبدال governs ب, not مع - استبدال بقالب آخر, الاستبدال به.
+  Meaning was never in doubt; it read as a translation of "swap with".
+
+Left alone on purpose: `shapeStory` says قصة for the 9:16 "Story" shape. It is the
+product's own naming, the way ستوري is what people say, and it is consistent with
+itself; it is not a defect. `textColour` (لون الخط) duplicates `captionColour`
+(لون التعليق) for one object, but `textColour` is defined in the ARB and read by
+no widget - a dead key, so renaming it would change nothing a reader sees.
+
+## How much was looked at (third read)
+
+222 of 222 ARB keys, plus the two places Arabic lives outside it. No sample. The
+frame names in `templates.dart` are short labels with no sentences to get wrong.
+
+Gates, run here on Flutter 3.50.3: `flutter gen-l10n` regenerated
+`app_localizations_ar.dart` from the ARB and changed only the three strings above;
+`app_localizations.dart` (the generated base class) was reverted to what is
+committed, because the newer SDK rewrites its delegate imports and that is
+toolchain drift, not this change. `flutter analyze --no-fatal-infos` no issues.
+`flutter test -j 4` 85 of 85 pass; with 8 parallel workers the Dart compiler
+crashed loading `reuse_test.dart` ("The Dart compiler exited unexpectedly"), which
+is this machine's memory, not the code - the same suite passes at four workers.

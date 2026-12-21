@@ -122,10 +122,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get fitPhoto => 'إعادة ضبط القص';
 
   @override
-  String get swapPhoto => 'استبدال مع قالب آخر';
+  String get swapPhoto => 'استبدال بقالب آخر';
 
   @override
-  String get swapHint => 'اضغط على القالب الذي تريد الاستبدال معه.';
+  String get swapHint => 'اضغط على القالب الذي تريد الاستبدال به.';
 
   @override
   String get choosePhotos => 'اختيار الصور';
@@ -170,7 +170,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get savedTitle => 'تم حفظ كولاجك';
 
   @override
-  String get savedBody => 'تجده في المعرض، وفي أحدث التصاميم داخل التطبيق.';
+  String get savedBody => 'تجده في المعرض، وفي أحدث الكولاجات داخل التطبيق.';
 
   @override
   String get newCollage => 'كولاج جديد';
