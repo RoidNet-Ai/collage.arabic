@@ -56,6 +56,9 @@ const _size = _tablet ? _tabletSize : _phoneSize;
 const _ratio = _tablet ? _tabletRatio : _phoneRatio;
 const _rawDir = _tablet ? 'raw-ipad' : 'raw';
 
+/// When this run started, so a frame older than it is one this run did not write.
+final DateTime runStart = DateTime.now();
+
 void main() {
   setUp(() {
     SharedPreferencesAsyncPlatform.instance =
@@ -303,7 +306,19 @@ Future<void> save(WidgetTester tester, String locale, String name) async {
   image!.dispose();
   final dir = Directory('fastlane/screenshots/${_shot[locale]}/$_rawDir')
     ..createSync(recursive: true);
-  File('${dir.path}/$name.png').writeAsBytesSync(png!.buffer.asUint8List());
+  final frame = File('${dir.path}/$name.png')
+    ..writeAsBytesSync(png!.buffer.asUint8List());
+  // The capture is on, so this frame is the output of the test. If it is not
+  // there, or older than this run, the shot was asked for and nothing was
+  // captured - which the test would otherwise report as a pass.
+  expect(frame.existsSync(), isTrue,
+      reason: 'CAPTURES is on and ${frame.path} was not written - the shot was '
+          'asked for and the run produced nothing');
+  expect(
+      frame.lastModifiedSync()
+          .isAfter(runStart.subtract(const Duration(seconds: 5))),
+      isTrue,
+      reason: '${frame.path} is older than this run, so this run did not write it');
 }
 
 /// Closes a modal sheet by tapping the barrier above it.
