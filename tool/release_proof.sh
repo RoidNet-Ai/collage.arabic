@@ -8,7 +8,7 @@ set -uo pipefail
 PKG=com.roidnet.collage.arabic
 OUT=release-shots; mkdir -p "$OUT"; FAIL=0
 APK="${APK:-build/app/outputs/flutter-apk/app-release.apk}"
-shot() { adb exec-out screencap -p > "$OUT/$1.png" || true; echo "captured $1"; }
+shot() { local f="$OUT/$1.png"; for i in 1 2; do adb exec-out screencap -p > "$f" 2>/dev/null; [ -s "$f" ] && break; sleep 2; done; [ -s "$f" ] || { echo "::error::screencap wrote nothing for $1 after two attempts; this lane's evidence would be missing that frame"; exit 1; }; echo "captured $1"; }
 dump_ui() { adb shell rm -f /sdcard/ui.xml >/dev/null 2>&1; adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml "$OUT/ui.xml" >/dev/null 2>&1; [ -s "$OUT/ui.xml" ]; }
 tap_text() { local needle="$1" xy; dump_ui; xy=$(python3 - "$needle" <<'PY'
 import re,sys
